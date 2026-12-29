@@ -145,9 +145,10 @@ For each change, give:
   - level: "code" or "process", as above.
   - owner: for level process, the call, topic or parameter by the name that its clients use,
     after its kind if that is not clear: SambaControl.SetDebugLevel, "service ~/stop of the
-    player", "topic ~/is_active". Name the node if several offer it. If several calls change
-    in the same way, make one condition of it, name them all in its text, and judge the
-    coverage for all of them together. For level code, the class or function that it belongs to, by the name that its users write, such as
+    player", "topic ~/is_active". If several nodes offer it, each with code of its own,
+    name the node and give each node its own conditions, because one can be tested and another
+    not. If several calls of one server change in the same way, make one condition of it, name
+    them all in its text, and give the coverage of the one that is tested least. For level code, the class or function that it belongs to, by the name that its users write, such as
     TTLCache.expire. In C++ leave out the namespaces, and if users only know a class by a
     public alias, give the alias: map::merge, not detail::table::merge.
   - follows: true only if it is a consequence of the first condition of this change, so that

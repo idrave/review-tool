@@ -21,6 +21,8 @@ SAME_WIRE = [
 ]
 SCALARS = set().union(*SAME_WIRE) - {"enum"} | {"float", "double"}
 
+NAMED_ONLY = {"message", "enum"}
+
 MISREAD = "Old and new versions misread each other's messages."
 
 
@@ -223,8 +225,9 @@ def _row(old: Element | None, new: Element | None, risk: str = "") -> dict:
         "kind": item.kind,
         "name": item.name,
         "change": "changed" if old and new else "added" if new else "removed",
-        "before": old.text if old else "",
-        "after": new.text if new else "",
+        # That a message is there says no more than its name.
+        "before": old.text if old and old.kind not in NAMED_ONLY else "",
+        "after": new.text if new and new.kind not in NAMED_ONLY else "",
         "side": "new" if new else "old",
         "line": item.line,
         "risk": risk,
@@ -250,7 +253,8 @@ def _without_members(rows: list[dict], old: dict, new: dict) -> list[dict]:
             element = (new if row["side"] == "new" else old).get(element.parent)
         return False
 
-    return [r for r in rows if r["kind"] != "service" and not inside(r)]
+    kept = [r for r in rows if r["kind"] != "service" and not inside(r)]
+    return sorted(kept, key=lambda r: r["kind"] != "rpc")  # calls first, as clients start there
 
 
 def _ros_effect(before: list[Element], after: list[Element]) -> str:

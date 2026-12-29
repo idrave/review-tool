@@ -47,7 +47,7 @@
     ...i.elements.map((e) => el('button', { className: 'test', onclick: send({ type: 'line', path: i.path, side: e.side, line: e.line }) },
       el('span', { className: 'row' }, el('code', {}, e.name), el('span', { className: 'changed' }, `${e.kind} ${e.change}`)),
       e.before && e.after ? el('code', { className: 'dim' }, `Before: ${e.before}`) : '',
-      el('code', { className: 'dim' }, e.after || e.before),
+      e.after || e.before ? el('code', { className: 'dim' }, e.after || e.before) : '',
       e.risk ? el('span', { className: 'gap' }, e.risk) : '')),
     i.effect ? el('p', { className: 'gap' }, i.effect) : ''];
 

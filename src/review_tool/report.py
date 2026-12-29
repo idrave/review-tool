@@ -45,7 +45,7 @@ def render(review: dict) -> str:
             out += ["", f"{interface['path']}:"]
         for e in interface["elements"]:
             text = " -> ".join(filter(None, [e["before"], e["after"]]))
-            out += [f"    {e['change']} {e['kind']} {e['name']}: {text}"] + ([f"      {e['risk']}"] if e["risk"] else [])
+            out += [f"    {e['change']} {e['kind']} {e['name']}{': ' if text else ''}{text}"] + ([f"      {e['risk']}"] if e["risk"] else [])
         out += [f"    {interface['effect']}"] if interface["effect"] else []
     for change in review["changes"]:
         sort = "behaviour" if change["conditions"] else "internal only"

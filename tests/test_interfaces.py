@@ -69,7 +69,7 @@ def test_what_a_proto_change_does_to_clients(old, new, change, name, risk):
 
 def test_calls_are_listed_even_when_their_service_is_new_or_gone():
     assert [e["name"] for e in compare(None, PROTO, "shop.proto")["elements"]] == [
-        "package", "Shop.Buy", "Shop.Watch", "BuyRequest"]
+        "Shop.Buy", "Shop.Watch", "package", "BuyRequest"]
     gone = proto(PROTO[PROTO.index("service"):PROTO.index("message BuyRequest")], "")
     assert [g[:2] for g in gone] == [("removed", "Shop.Buy"), ("removed", "Shop.Watch")]
     assert "UNIMPLEMENTED" in gone[0][2]
