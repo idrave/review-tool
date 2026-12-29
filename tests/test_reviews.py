@@ -37,7 +37,6 @@ def setup(tmp_path, monkeypatch):
 
     push("def a():\n    return 2\n")
     monkeypatch.setenv("REVIEW_TOOL_HOME", str(tmp_path / "home"))
-    monkeypatch.setenv("REVIEW_TOOL_CONFIG", str(tmp_path / "config.toml"))
     # insteadOf also changes what `remote get-url` prints, so give the real address.
     monkeypatch.setattr(github, "remotes", lambda repo: {("github.com", "acme/app"): "origin"}
                         if repo.path.resolve() == (clones / "app").resolve() else {})
@@ -82,9 +81,10 @@ def test_prepare_a_pull_request_by_number(setup, capsys):
 
 def test_the_same_version_is_prepared_once(setup, capsys):
     link = "https://github.com/acme/app/pull/7/files"
-    run = lambda *more: cli.main(["prepare", link, "--clones", str(setup["clones"]), *more])
+    run = lambda *more: cli.main(["prepare", link, "-C", str(setup["app"]), *more])
     assert run() == run() == 0
     assert len(setup["asked"]) == 1
+    assert cli.main(["prepare", link, "-C", "/nowhere"]) == 0  # no clone is needed for it now
     run("--again")
     setup["push"]("def a():\n    return 3\n")
     run()
@@ -92,28 +92,32 @@ def test_the_same_version_is_prepared_once(setup, capsys):
     assert reviews.find(link)["head"] == reviews.saved()[0]["head"] == reviews.find("7")["head"]
 
 
-def test_pending(setup, capsys, tmp_path):
-    def run(*more):
-        code = cli.main(["pending", "--json", *more])
-        return code, json.loads(capsys.readouterr().out)[0]
-    code, found = run("--prepare")
-    assert code == 1 and found["status"] == "not prepared" and "No clone" in found["error"]
-    (tmp_path / "config.toml").write_text(f'clones = ["{setup["clones"]}"]\n')
-    assert run()[1]["status"] == "not prepared"
-    code, found = run("--prepare")
-    assert code == 0 and found["status"] == "ready" and Path(found["workspace"]).exists()
+def test_pending(setup, capsys):
+    def run():
+        assert cli.main(["pending", "--json"]) == 0
+        return json.loads(capsys.readouterr().out)[0]
+    found = run()
+    assert (found["status"], found["repo"], found["workspace"]) == ("not prepared", "acme/app", None)
+    cli.main(["prepare", found["url"], "-C", str(setup["app"])])
+    capsys.readouterr()
+    found = run()
+    assert found["status"] == "ready" and Path(found["workspace"]).exists()
     setup["push"]("def a():\n    return 3\n")
-    assert run()[1]["status"] == "outdated"
+    assert run()["status"] == "outdated"
 
 
-def test_one_failure_does_not_stop_the_others(setup, monkeypatch, capsys):
+def test_a_failure_leaves_nothing_behind(setup, monkeypatch, capsys):
     def fail(prompt, tree, model):
         raise cli.ClaudeError("Not signed in")
     monkeypatch.setattr(cli, "ask", fail)
-    assert cli.main(["pending", "--prepare", "--clones", str(setup["clones"])]) == 1
-    assert "Not signed in" in capsys.readouterr().out
+    link = "https://github.com/acme/app/pull/7"
+    assert cli.main(["prepare", link, "-C", str(setup["app"])]) == 1
+    assert "Not signed in" in capsys.readouterr().err
     assert reviews.saved() == [] and list(reviews.root().iterdir()) == []
     assert len(git(setup["app"], "worktree", "list").splitlines()) == 1
+    git(setup["clones"], "init", "-q", "other")
+    assert cli.main(["prepare", link, "-C", str(setup["clones"] / "other")]) == 1
+    assert "is not a clone of acme/app" in capsys.readouterr().err
 
 
 def test_open_and_delete(setup, monkeypatch, tmp_path, capsys):

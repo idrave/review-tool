@@ -44,9 +44,8 @@ judge coverage, but are not listed as something to review.
 These commands need the [GitHub CLI](https://cli.github.com), signed in.
 
 ```sh
-review-tool prepare https://github.com/owner/name/pull/12   # save a review of a pull request
 review-tool pending                      # list the pull requests that wait for your review
-review-tool pending --prepare            # also prepare those that are not ready
+review-tool prepare https://github.com/owner/name/pull/12 -C path/to/clone
 review-tool open owner/name#12           # open a prepared review in VS Code
 ```
 
@@ -54,17 +53,15 @@ review-tool open owner/name#12           # open a prepared review in VS Code
 pull request is analysed again only when it has new commits. `list` and `delete` manage what
 is saved, which is in `~/.local/share/review-tool`. Your branches and files are not changed.
 
-The tool needs a local clone of each repository. Say where yours are in
-`~/.config/review-tool/config.toml`:
+An agent can do this for you, on the computer where you review and as you, since it uses your
+GitHub and Claude Code logins:
 
-```toml
-clones = ["~/Documents"]   # clones, or folders that have clones directly in them
-```
-
-For an agent or a scheduled job, add `--json` to `pending`, `prepare` or `list`. In `pending`,
-`status` is `ready`, `outdated` (there are new commits since) or `not prepared`, and `error`
-says why one could not be prepared. The job has to run on the computer with the clones, as you,
-since it uses your GitHub and Claude Code logins.
+1. Run `review-tool pending --json`. For each pull request, `status` is `ready`, `outdated`
+   (there are new commits since) or `not prepared`.
+2. For each one that is not `ready`, run `review-tool prepare URL -C CLONE`. The agent has to
+   know where your clone is, or make one. A new clone needs the full history, not
+   `--depth 1`, and has to stay, as the review uses it.
+3. Tell you what is waiting, and run `review-tool open URL` for the one you pick.
 
 ### Ask a question
 

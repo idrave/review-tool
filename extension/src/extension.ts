@@ -12,10 +12,10 @@ import { Saved, sharedRoot, Store, WORKSPACE } from './store';
 const setting = (name: string) => vscode.workspace.getConfiguration('reviewTool').get<string>(name, '').trim();
 
 /** Runs review-tool. Its notes on stderr go to `onLine`, and it stops if the token is cancelled. */
-function reviewTool(args: string[], options: { cwd?: string; input?: string; onLine?: (line: string) => void; token?: vscode.CancellationToken } = {}): Promise<string> {
+function reviewTool(args: string[], options: { input?: string; onLine?: (line: string) => void; token?: vscode.CancellationToken } = {}): Promise<string> {
   const command = setting('command') || 'review-tool';
   return new Promise((resolve, reject) => {
-    const child = spawn(command, args, { cwd: options.cwd, stdio: ['pipe', 'pipe', 'pipe'] });
+    const child = spawn(command, args, { stdio: ['pipe', 'pipe', 'pipe'] });
     let out = '', err = '';
     child.stdout.setEncoding('utf8').on('data', (s: string) => { out += s; });
     child.stderr.setEncoding('utf8').on('data', (s: string) => {
@@ -72,9 +72,7 @@ async function prepare(store: Store, repo: string | undefined, change: string[],
     async (progress, token) => {
       const model = setting('model');
       const args = ['prepare', '--json', ...(model ? [`--model=${model}`] : []), ...(repo ? ['-C', repo] : []), '--', ...change];
-      // Without a repository, review-tool looks for a clone here and in the folders it is set to.
-      const cwd = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
-      const out = await reviewTool(args, { token, cwd, onLine: (message) => { if (/^(Asking|Fetching)/.test(message)) progress.report({ message }); } });
+      const out = await reviewTool(args, { token, onLine: (message) => { if (/^(Asking|Fetching)/.test(message)) progress.report({ message }); } });
       return store.get(path.dirname(JSON.parse(out).workspace as string));
     });
   await openSaved(saved);
@@ -92,7 +90,17 @@ async function startPullRequest(store: Store) {
     if (repo) await prepare(store, repo, [target], `#${target.replace('#', '')}`);
     return;
   }
-  await prepare(store, undefined, [target], target.replace(/^.*?\/\/[^/]+\/(.+)\/pull\/(\d+).*$/, '$1#$2'));
+  const name = target.replace(/^.*?\/\/[^/]+\/(.+)\/pull\/(\d+).*$/, '$1#$2');
+  try {
+    // This is enough if it is prepared already, or if the open folder is a clone of its repository.
+    await prepare(store, vscode.workspace.workspaceFolders?.[0]?.uri.fsPath, [target], name);
+  } catch (error) {
+    if (!/is not a clone of|not a git repository/.test((error as Error).message)) throw error;
+    const clone = await vscode.window.showOpenDialog({
+      title: `Choose your clone of ${name.split('#')[0]}`, openLabel: 'Use This Clone', canSelectFolders: true, canSelectFiles: false,
+    });
+    if (clone) await prepare(store, clone[0].fsPath, [target], name);
+  }
 }
 
 async function start(store: Store) {

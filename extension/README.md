@@ -23,7 +23,7 @@ uv tool install --editable .   # the review-tool command, or: pip install -e .
 cd extension
 npm install
 npm run package
-code --install-extension review-tool-0.3.0.vsix
+code --install-extension review-tool-0.3.1.vsix
 ```
 
 If `review-tool` is in a virtual environment, set **Review Tool: Command** to its full path,
@@ -32,7 +32,7 @@ such as `/home/me/review-tool/.venv/bin/review-tool`.
 ## Use
 
 1. Run **Review Tool: Review a Pull Request...** and give its link, or its number if its
-   repository is open. This needs the [GitHub CLI](https://cli.github.com), signed in. For a
+   repository is open. For a link to another repository, it asks where your clone is. This needs the [GitHub CLI](https://cli.github.com), signed in. For a
    change that is not a pull request, open its repository and run **Review Tool: Review a
    Change...**, then choose the branch or commit and what to compare it with.
 2. Claude's analysis takes a minute or more. A pull request that was already prepared opens

@@ -4,7 +4,6 @@ import json
 import re
 import subprocess
 from dataclasses import asdict, dataclass
-from pathlib import Path
 
 from .git import GitError, Repo
 
@@ -111,27 +110,12 @@ def look_up(target: str, repo: Repo | None) -> PullRequest:
     return _pull_request(data["repository"]["pullRequest"])
 
 
-def find_clone(pr: PullRequest, folders: list[Path]) -> Path | None:
-    """The clone of a pull request's repository, among some folders and those directly in them."""
-    host, _, _ = split_url(pr.url)
-    for folder in folders:
-        inside = sorted(folder.iterdir()) if folder.is_dir() else []
-        for path in [folder, *inside]:
-            if (path / ".git").exists():
-                try:
-                    if (host, pr.repo.lower()) in remotes(Repo(path)):
-                        return path.resolve()
-                except GitError:
-                    continue
-    return None
-
-
 def fetch(pr: PullRequest, repo: Repo) -> None:
     """Get a pull request's commits, without changing any branch or ref of the clone."""
     host, _, _ = split_url(pr.url)
     remote = remotes(repo).get((host, pr.repo.lower()))
     if not remote:
-        raise GitHubError(f"{repo.path} is not a clone of {pr.repo}")
+        raise GitHubError(f"{repo.path.resolve()} is not a clone of {pr.repo}. Give a clone of it with -C.")
     repo.run("fetch", "--quiet", "--no-tags", "--no-write-fetch-head", "--refmap=", remote,
              f"refs/pull/{pr.number}/head", f"refs/heads/{pr.base}")
     for commit in (pr.head_commit, pr.base_commit):
