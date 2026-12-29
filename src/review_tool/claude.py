@@ -2,6 +2,7 @@
 
 import json
 import os
+import shutil
 import subprocess
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -110,6 +111,7 @@ def _forget(session: str) -> None:
     home = Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude")
     for file in home.glob(f"projects/*/{session}.jsonl"):
         file.unlink(missing_ok=True)
+        shutil.rmtree(file.with_suffix(""), ignore_errors=True)  # what tools gave, if it was long
         if not any(file.parent.iterdir()):
             file.parent.rmdir()
 

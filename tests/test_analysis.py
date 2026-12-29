@@ -487,3 +487,14 @@ def test_each_workflow_gives_the_same_review(repo, monkeypatch, tmp_path, workfl
 def test_a_condition_that_the_tests_step_skipped_is_not_called_untested(repo):
     found = check(repo, cases=None)
     assert found["coverage"] == "unconfirmed" and "did not say" in found["missing"]
+
+
+def test_a_conversation_leaves_nothing_behind(monkeypatch, tmp_path):
+    monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(tmp_path))
+    mine, other = tmp_path / "projects" / "a", tmp_path / "projects" / "b"
+    for folder, name in ((mine, "s1"), (other, "s1"), (other, "s2")):
+        (folder / name / "tool-results").mkdir(parents=True)
+        (folder / f"{name}.jsonl").write_text("x")
+    claude._forget("s1")
+    assert not mine.exists()
+    assert sorted(p.name for p in other.iterdir()) == ["s2", "s2.jsonl"]
