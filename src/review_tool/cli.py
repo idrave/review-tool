@@ -29,7 +29,7 @@ def main(argv: list[str] | None = None) -> int:
     question = commands.add_parser("ask", help="ask about one part of a review; the question is read from stdin")
     question.add_argument("file", help="the review.json")
     question.add_argument("symbol", help="the id of the function or class in it, such as s1")
-    question.add_argument("-C", "--repo", default=".", help="a checkout of the change (default: here)")
+    question.add_argument("-C", "--repo", default=".", help="the repository (default: here)")
     question.add_argument("--model", help="the Claude model to use")
 
     show = commands.add_parser("show", help="print a review.json as text")
@@ -49,7 +49,10 @@ def main(argv: list[str] | None = None) -> int:
             file = next((f for f in review["files"] if symbol["path"] in (f["new_path"], f["old_path"])), {})
             paths = sorted({symbol["path"], *filter(None, (file.get("old_path"), file.get("new_path")))})
             diff = repo.diff(review["base"], review["head"], paths)
-            print(ask_text(build_question(symbol, diff, sys.stdin.read()), Path(args.repo), args.model))
+            # The repository may have another version checked out than the one under review.
+            prompt = build_question(symbol, diff, sys.stdin.read())
+            with repo.checkout(review["head"]) as tree:
+                print(ask_text(prompt, tree, args.model))
             return 0
         analysis = Analysis(repo, args.base, args.head, merge_base=not args.exact_base)
         if args.list:

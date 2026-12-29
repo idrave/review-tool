@@ -4,6 +4,7 @@ import subprocess
 
 import pytest
 
+from review_tool import analysis as analysis_module
 from review_tool import claude, cli
 from review_tool.analysis import Analysis, find_line
 from review_tool.cli import main
@@ -151,9 +152,12 @@ def test_ask_sends_the_symbol_its_diff_and_the_question(repo, tmp_path, monkeypa
     file = tmp_path / "review.json"
     file.write_text(json.dumps(review))
     asked = []
-    monkeypatch.setattr(cli, "ask_text", lambda prompt, tree, model: asked.append(prompt) or "Because.")
+    monkeypatch.setattr(cli, "ask_text", lambda prompt, tree, model: asked.append(
+        prompt + (tree / "half.py").read_text()) or "Because.")
+    repo.run("checkout", "-q", "HEAD^")  # the user may be on another version
     monkeypatch.setattr("sys.stdin", io.StringIO("Why this?"))
     assert cli.main(["ask", str(file), "s1", "-C", str(repo.path)]) == 0
+    assert asked[0].endswith(NEW)
     assert capsys.readouterr().out == "Because.\n"
     assert "Why this?" in asked[0] and "@@" in asked[0] and review["symbols"][0]["name"] in asked[0]
     assert cli.main(["ask", str(file), "s99", "-C", str(repo.path)]) == 1
@@ -164,3 +168,33 @@ def test_internal_code_gets_no_conditions(repo):
     analysis.changes[0].old.internal = analysis.changes[0].new.internal = True
     symbol = analysis.run(lambda prompt: answer())["symbols"][0]
     assert symbol["internal"] and symbol["summary"] and symbol["conditions"] == []
+
+
+def test_lines_of_the_next_test_do_not_count(repo):
+    test = {"path": "test_half.py", "name": "test_half", "lines": ["with raises(ValueError):"]}
+    found = check(repo, tests=[test])["tests"][0]
+    assert found["line"] == 1 and not found["found"]
+
+
+@pytest.mark.parametrize("text, end", [
+    ("  def test_a(self):\n    def inner(): pass\n    x\n  async def test_b(self): y\n", 3),
+    ("fn a() {\n  x\n}\npub(crate) fn b() {}\n", 3),
+    ("TEST_CASE(\"a\") {\n  x\n}\nTEST_CASE(\"b\") {}\n", 3),
+    ("def test_a():\n  x\n", 2),
+])
+def test_where_a_test_ends(text, end):
+    assert analysis_module._end_of_test(text, 1) == end
+
+
+def test_a_line_elsewhere_in_the_file_counts_only_if_it_is_unique(repo):
+    path = repo.path / "half.py"
+    commit = lambda: repo.run("-c", "user.name=t", "-c", "user.email=t@example.com", "-c",
+                              "commit.gpgsign=false", "commit", "-qam", "more")
+    path.write_text(NEW + "\ndef other(n):\n    if n > 9:\n        pass\n")
+    commit()
+    line = lambda base: Analysis(repo, base, "HEAD").run(
+        lambda prompt: answer(line="if n > 9:"))["symbols"][0]["conditions"][0]["line"]
+    assert line("HEAD^^") == 7
+    path.write_text(path.read_text() + "    if n > 9:\n        pass\n")
+    commit()
+    assert line("HEAD^^^") is None

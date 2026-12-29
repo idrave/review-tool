@@ -86,7 +86,8 @@ For each symbol listed below, give:
     only for code that the change removed.
   - tests: the tests that check it. For a precondition, look for tests of the error. In
     lines, give the lines that would fail if the condition did not hold: the assertions,
-    not the setup. Copy the test's name exactly as it is written in the file.
+    not the setup. Take them from the body of that test. If a helper does the asserting,
+    give the line that calls it. Copy the test's name exactly as it is written in the file.
   - coverage: "full" if the tests would catch a violation, "partial" if they would miss a
     realistic one, "none" if no test checks it.
   - missing: for "partial" or "none", the case that no test covers. Otherwise "".

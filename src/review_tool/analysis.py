@@ -15,6 +15,20 @@ def _same(a: str, b: str) -> bool:
     return " ".join(a.split()) == " ".join(b.split())
 
 
+# The start of a function or a test macro, such as TEST(...) or TEST_CASE(...).
+DEFINITION = re.compile(r"\s*((\w[\w()]*\s+)*(def|fn)\s|TEST\w*\s*\()")
+
+
+def _end_of_test(text: str, start: int) -> int:
+    """The line before the next test or function that is not inside the one at `start`."""
+    lines = text.splitlines()
+    indent = lambda line: len(line) - len(line.lstrip())
+    for number, line in enumerate(lines[start:], start + 1):
+        if DEFINITION.match(line) and indent(line) <= indent(lines[start - 1]):
+            return number - 1
+    return len(lines)
+
+
 def find_line(text: str, line: str, start: int = 1, end: int | None = None) -> int | None:
     """The number of the first line equal to `line`, spacing aside, from start to end."""
     if not line.strip():
@@ -101,8 +115,9 @@ class Analysis:
                 if at := next(matches, None):
                     break
         lines = []
+        end = _end_of_test(text, at) if text and at else None
         for line in test["lines"]:
-            number = find_line(text, line, at) if text and at else None
+            number = find_line(text, line, at, end) if text and at else None
             lines.append({"text": line, "line": number})
         found = bool(at and lines and all(l["line"] for l in lines))
         return {"path": test["path"], "name": test["name"], "line": at, "lines": lines, "found": found}
@@ -121,6 +136,12 @@ class Analysis:
                 # A class may be bound by code outside its own lines, as a Rust impl is.
                 if line is None and target["kind"] == "class":
                     line = find_line(text, given["line"])
+                # A method may get a condition from code it inherits or calls in the file.
+                # Accept that only when there is one such line, so it cannot be mistaken.
+                elif line is None:
+                    first = find_line(text, given["line"])
+                    if first and find_line(text, given["line"], first + 1) is None:
+                        line = first
             tests = [self._check_test(t) for t in given["tests"]]
             coverage = given["coverage"]
             if coverage != "none" and not any(t["found"] for t in tests):

@@ -36,10 +36,10 @@ Add `--list` to see what changed without asking Claude.
 `review.json` also lists the changed files, other than tests, in which it found nothing to
 analyse.
 
-To ask about one function or class in a review, pass its id and a checkout of the change:
+To ask about one function or class in a review, pass its id and the repository:
 
 ```sh
-echo "Why is this needed?" | review-tool ask review.json s1 -C path/to/checkout
+echo "Why is this needed?" | review-tool ask review.json s1 -C path/to/repo
 ```
 
 The VS Code extension in [`extension/`](extension/README.md) shows a review beside its diff.
