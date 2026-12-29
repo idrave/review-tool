@@ -110,6 +110,8 @@ def _forget(session: str) -> None:
     home = Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude")
     for file in home.glob(f"projects/*/{session}.jsonl"):
         file.unlink(missing_ok=True)
+        if not any(file.parent.iterdir()):
+            file.parent.rmdir()
 
 
 def _instructions(modules: list[str]) -> str:
@@ -247,6 +249,8 @@ def ask(material: str, tree: Path, model: str | None = None, timeout: int = 1800
         wanted = ["changes"] if "changes" in modules else modules
         if any(key not in reply.get("structured_output", {}) for key in wanted):
             raise ClaudeError(str(reply.get("result") or "Claude gave no structured answer"))
+        if talk and usage:  # what Claude Code reports covers the whole conversation so far
+            reply["total_cost_usd"] = (reply.get("total_cost_usd") or 0) - (usage[0]["total_cost_usd"] or 0)
         usage.append({"step": name, **{k: reply.get(k) for k in (
             "duration_ms", "num_turns", "total_cost_usd", "usage", "modelUsage")}})
         return reply["structured_output"]

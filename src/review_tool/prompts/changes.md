@@ -90,7 +90,8 @@ For each change, give:
     a reviewer who is satisfied with that one has little left to check here. false for the
     first one, for any precondition, and for anything that has to be right on its own.
   - text: the condition as it is after the change, in one sentence. If it was removed, as
-    it was before. Write it for someone who sees only the public interface, in terms of
+    it was before. If the code seems to break it in some case because of a mistake, state what it is
+    meant to promise, and leave the mistake to the possible bugs. Write it for someone who sees only the public interface, in terms of
     parameters, results, errors and public members. Never name or describe private members,
     helpers, data structures or algorithms. If a condition cannot be put that way, the
     change is internal. The same goes for before, on_violation and cases. In C++, what is

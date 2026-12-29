@@ -14,8 +14,7 @@ Then read the code of each change closely, for what the reviewer could miss or n
 
   When you find one, look for the same fault in
   similar code of this change, and list it there too. A missing test, a matter of style and a mere
-  possibility are not bugs. [] if there are none. A condition with a problem still says what the
-  code is meant to promise. For each:
+  possibility are not bugs. [] if there are none. For each:
   - condition: the number of the condition of this change that it breaks, counting from 1 in
     the order of its list. 0 if it breaks none of them.
   - path and line: the line that has to change, or the first of them, after the change.
