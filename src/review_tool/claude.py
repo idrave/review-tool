@@ -131,8 +131,9 @@ For each change, give:
     lines, give the lines that would fail if the condition did not hold: the assertions,
     not the setup. Take them from the body of that test. If a helper does the asserting,
     give the line that calls it. Copy the test's name exactly as it is written in the file.
-  - coverage: "full" if the tests would catch a violation, "partial" if they would miss a
-    realistic one, "none" if no test checks it.
+  - coverage: "full" if the tests would catch any realistic violation, on every path through
+    the code that matters, "partial" if they would catch some and miss others, "none" only
+    if they would catch none.
   - missing: for "partial" or "none", the case that no test covers. Otherwise "".
 - untested: for an internal change, the behaviour it has to preserve that no test would catch
   it breaking, in one sentence. "" if the tests would catch it, or for a change in behaviour.
