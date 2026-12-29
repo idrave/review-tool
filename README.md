@@ -22,7 +22,8 @@ Add `--list` to see what changed without asking Claude.
 ## How it works
 
 1. **Find what changed.** The tool splits the diff into parts, each a run of changed lines, and
-   uses tree-sitter to tell which function or class each part is in.
+   uses tree-sitter to tell which function or class each part is in. A file with no changed
+   lines to show, such as a binary or renamed one, is one part.
 2. **Ask Claude.** Claude Code runs in a temporary checkout of the change, with its normal
    login. It can only read files there. Hooks, MCP servers and `CLAUDE.md` files in the
    checkout are not loaded, since the change may be a stranger's.
@@ -36,8 +37,10 @@ Add `--list` to see what changed without asking Claude.
    `unconfirmed`. This shows that a test exists, not that Claude judged it correctly. Parts
    that Claude left out are listed as `unexplained`.
 
-`review.json` also lists the changed files that are not code. Changes to tests are used to
-judge coverage, but are not listed as something to review.
+Every changed line and file is in some change or in `unexplained`, whatever its kind. Claude
+puts tests, documentation and configuration with the change that they serve. A file that is
+neither code nor a test is not sent if it changes more than 400 lines, as lock files often do.
+Those are in `not_analysed` too.
 
 ### Prepare pull requests ahead of time
 

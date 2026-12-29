@@ -14,6 +14,8 @@ export interface HardPart { path: string; line: number; code: string; explanatio
 export interface Part {
   id: string; path: string; symbol: string;
   old: [number, number] | null; new: [number, number] | null;
+  kind?: 'code' | 'test' | 'other';
+  what?: string; // how a file changed that has no changed lines, such as a binary one
 }
 /** One thing to review: a change in behaviour with all that follows from it, or an internal change. */
 export interface Change {
@@ -32,23 +34,33 @@ export interface Note {
   code: string; text: string; sent: boolean;
 }
 
-/** The id of the entry for changed code that Claude put in no change. */
-export const REST = 'rest';
+/** Entries for what Claude put in no change, so that the list always has everything. */
+const REST = [
+  { kind: 'code', title: 'Not explained', summary: 'Claude put this changed code in none of the changes above. Review it from the diff.' },
+  { kind: 'test', title: 'Other test changes', summary: 'Claude tied these changes to tests to none of the changes above.' },
+  { kind: 'other', title: 'Other files', summary: 'These files are not part of any change above, or are too long to analyse. Review them from the diff.' },
+];
+export const isRest = (id: string) => id.startsWith('rest-');
 
 export function parseReview(text: string): Review {
   const review = JSON.parse(text) as Review;
   if (review?.version === 1) {
     throw new Error('An older review-tool made this review. Update review-tool, then review the change again.');
   }
-  if (review?.version !== 2 || !Array.isArray(review.changes)) {
-    throw new Error('This file was not written by a version of review-tool that this extension knows.');
+  if ((review?.version !== 2 && review?.version !== 3) || !Array.isArray(review.changes)) {
+    throw new Error('This file was not written by a version of review-tool that this extension knows. Update the extension.');
   }
-  if (review.unexplained.length) {
-    review.changes.push({
-      id: REST, title: 'Not explained', conditions: [], hard_parts: [], untested: '',
-      summary: 'Claude put this changed code in none of the changes above. Review it from the diff.',
-      parts: review.unexplained.map((id) => ({ id, note: '' })),
-    });
+  // Reviews from before every file had a part are missing some of them.
+  for (const file of review.files) {
+    const path = (file.new_path ?? file.old_path)!;
+    if (review.parts.some((p) => p.path === path)) continue;
+    review.parts.push({ id: `file-${path}`, path, symbol: '', old: null, new: null, kind: 'other', what: 'not analysed' });
+  }
+  const placed = new Set(review.changes.flatMap((c) => c.parts.map((p) => p.id)));
+  const left = review.parts.filter((p) => !placed.has(p.id));
+  for (const { kind, title, summary } of REST) {
+    const parts = left.filter((p) => (p.kind ?? 'code') === kind).map((p) => ({ id: p.id, note: '' }));
+    if (parts.length) review.changes.push({ id: `rest-${kind}`, title, summary, parts, conditions: [], hard_parts: [], untested: '' });
   }
   return review;
 }
@@ -62,7 +74,7 @@ export function shortName(name: string): string {
 }
 
 export function describe(change: Change): string {
-  if (change.id === REST) return '';
+  if (isRest(change.id)) return '';
   const missing = change.conditions.filter(needsTest).length + (change.untested ? 1 : 0);
   return [missing ? `${missing} to test` : '', change.conditions.length ? '' : 'internal'].filter(Boolean).join(', ');
 }
@@ -82,7 +94,8 @@ export function placesOf(review: Review, change: Change): Place[] {
 
 /** Where to go first to see a part. */
 export function startOf(part: Part): { side: 'new' | 'old'; line: number } {
-  return part.new ? { side: 'new', line: part.new[0] } : { side: 'old', line: part.old![0] };
+  if (part.new) return { side: 'new', line: part.new[0] };
+  return part.old ? { side: 'old', line: part.old[0] } : { side: 'new', line: 1 };
 }
 
 /** Where a line of the old file is in the new one, from a diff made with no context lines. */

@@ -11,6 +11,16 @@ from .symbols import Symbol, SymbolChange, changed_symbols, is_test_path, langua
 HUNK = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@", re.M)
 
 
+# A changed file that is not code or a test goes to Claude unless it changes more lines than this.
+# Lock files and generated files are long, and say little.
+MOST_LINES = 400
+
+
+def _lines(text: str) -> list[str]:
+    # As git and editors count them. splitlines() also breaks at form feeds and the like.
+    return text.removesuffix("\n").split("\n")
+
+
 def _same(a: str, b: str) -> bool:
     return " ".join(a.split()) == " ".join(b.split())
 
@@ -21,7 +31,7 @@ DEFINITION = re.compile(r"\s*((\w[\w()]*\s+)*(def|fn)\s|TEST\w*\s*\()")
 
 def _end_of_test(text: str, start: int) -> int:
     """The line before the next test or function that is not inside the one at `start`."""
-    lines = text.splitlines()
+    lines = _lines(text)
     indent = lambda line: len(line) - len(line.lstrip())
     for number, line in enumerate(lines[start:], start + 1):
         if DEFINITION.match(line) and indent(line) <= indent(lines[start - 1]):
@@ -43,7 +53,7 @@ def find_line(text: str, line: str, start: int = 1, end: int | None = None) -> i
     """The number of the first line equal to `line`, spacing aside, from start to end."""
     if not line.strip():
         return None
-    for number, candidate in enumerate(text.splitlines()[start - 1 : end], start):
+    for number, candidate in enumerate(_lines(text)[start - 1 : end], start):
         if _same(candidate, line):
             return number
     return None
@@ -66,31 +76,42 @@ class Analysis:
         for file in self.files:
             path = file.new_path or file.old_path
             language = language_of(path)
-            if is_test_path(path):
-                continue
+            kind = "test" if is_test_path(path) else "code" if language else "other"
             if not language:
-                self.skipped.append(path)
+                parts = self._parts(file, kind, [], [])
+                size = sum(b - a + 1 for p in parts for a, b in filter(None, (p["old"], p["new"])))
+                if kind == "other" and size > MOST_LINES:
+                    self.skipped.append(path)
+                self.parts += parts
                 continue
             old = repo.show(self.base, file.old_path) if file.old_path else None
             new = repo.show(self.head, file.new_path) if file.new_path else None
-            self.changes += changed_symbols(old, new, path, language)
             before = symbols(old, language) if old is not None else []
             after = symbols(new, language) if new is not None else []
+            self.parts += self._parts(file, kind, before, after)
+            if kind == "test":
+                continue
+            self.changes += changed_symbols(old, new, path, language)
             self.ranges["old", file.old_path] = before
             self.ranges["new", file.new_path] = after
             for symbol in before + after:
                 self.known[symbol.name] = self.known.get(symbol.name, True) and symbol.internal
-            self.parts += self._parts(file, before, after)
         for number, part in enumerate(self.parts, 1):
             part["id"] = f"p{number}"
 
-    def _parts(self, file, before: list[Symbol], after: list[Symbol]) -> list[dict]:
-        """The changed lines of a file, with no unchanged ones between them."""
+    def _parts(self, file, kind: str, before: list[Symbol], after: list[Symbol]) -> list[dict]:
+        """The changed lines of a file, with no unchanged ones between them.
+
+        A file always has at least one part, so that no change can be overlooked. If git shows
+        no lines for it, `what` says how it changed.
+        """
+        path = file.new_path or file.old_path
         paths = sorted({p for p in (file.old_path, file.new_path) if p})
-        lines = {side: (self.text(side, p) or "").splitlines() if p else []
+        lines = {side: _lines(self.text(side, p) or "") if p else []
                  for side, p in (("old", file.old_path), ("new", file.new_path))}
         parts = []
-        for match in HUNK.finditer(self.repo.diff(self.base, self.head, paths, context=0)):
+        diff = self.repo.diff(self.base, self.head, paths, context=0)
+        for match in HUNK.finditer(diff):
             old_start, old_count, start, count = (int(g) if g else 1 for g in match.groups())
             known, first, size = (after, start, count) if count else (before, old_start, old_count)
             # New or deleted code can hold many functions. Each is a part of its own.
@@ -99,19 +120,33 @@ class Analysis:
                 cuts += sorted({s.start for s in known if first < s.start < first + size})
             for a, b in zip(cuts, [*cuts[1:], first + size]):
                 # Blank lines at the ends say nothing about which function this is.
-                full = [n for n in range(a, b) if lines["new" if count else "old"][n - 1].strip()]
+                here = lines["new" if count else "old"]
+                full = [n for n in range(a, b) if n <= len(here) and here[n - 1].strip()]
                 top, bottom = (full[0], full[-1]) if full else (a, b - 1)
                 around = [s for s in known if s.start <= top and bottom <= s.end]
                 around = around or [s for s in known if s.start <= top <= s.end]
                 inside = min(around, key=lambda s: s.end - s.start, default=None)
                 parts.append({
                     "id": "",
-                    "path": file.new_path or file.old_path,
+                    "path": path,
+                    "kind": kind,
                     "symbol": inside.name if inside else "",
                     "old": (None if not old_count else [old_start, old_start + old_count - 1]
                             if count else [a, b - 1]),
                     "new": [a, b - 1] if count else None,
+                    "what": "",
                 })
+        if not parts:
+            how = {"A": "added", "D": "removed", "R": "renamed", "C": "copied"}.get(file.status, "changed")
+            what = f"{how} from {file.old_path}" if file.status in "RC" else how
+            if re.search(r"^(Binary files .* differ|GIT binary patch)$", diff, re.M):
+                what = f"binary, {what}"
+            elif file.status in "AD":
+                what = f"empty file, {what}"
+            elif modes := re.search(r"^old mode (\d+)\nnew mode (\d+)$", diff, re.M):
+                what = f"{'' if how == 'changed' else what + ', '}mode {modes[1]} to {modes[2]}"
+            parts.append({"id": "", "path": path, "kind": kind, "symbol": "", "old": None,
+                          "new": None, "what": what})
         return parts
 
     def text(self, side: str, path: str) -> str | None:
@@ -159,7 +194,7 @@ class Analysis:
             name = rf"(?<!\w){re.escape(test['name'].strip())}(?!\w)"
             # The definition if there is one, before a comment that mentions the name.
             for pattern in (rf"\b(def|fn)\s+{name}|\bTEST\w*\s*\(.*{name}", name):
-                matches = (n for n, l in enumerate(text.splitlines(), 1) if re.search(pattern, l))
+                matches = (n for n, l in enumerate(_lines(text), 1) if re.search(pattern, l))
                 if at := next(matches, None):
                     break
         lines = []
@@ -237,18 +272,18 @@ class Analysis:
     def run(self, ask: Callable[[str], dict], progress: Callable[[str], None] = lambda _: None) -> dict:
         targets = self.targets()
         changes = []
-        if self.parts:
-            progress(f"Asking about {len(self.parts)} changed parts in "
-                     f"{len({p['path'] for p in self.parts})} files")
-            paths = {p for f in self.files for p in (f.old_path, f.new_path)
-                     if p and (is_test_path(p) or p not in self.skipped)}
+        shown = [p for p in self.parts if p["path"] not in self.skipped]
+        if shown:
+            files = [f for f in self.files if (f.new_path or f.old_path) not in self.skipped]
+            progress(f"Asking about {len(shown)} changed parts in {len(files)} files")
+            paths = {p for f in files for p in (f.old_path, f.new_path) if p}
             diff = self.repo.diff(self.base, self.head, sorted(paths))
-            changes = [self._check(c) for c in ask(build_prompt(self.parts, targets, diff))["changes"]]
+            changes = [self._check(c) for c in ask(build_prompt(shown, targets, diff))["changes"]]
         # Changes in behaviour first, whatever order they came in.
         changes.sort(key=lambda c: not c["conditions"])
         explained = {p["id"] for c in changes for p in c["parts"]}
         return {
-            "version": 2,
+            "version": 3,
             "base": self.base,
             "head": self.head,
             "files": [asdict(f) for f in self.files],

@@ -88,11 +88,15 @@ def test_a_line_outside_the_function_is_not_located(repo):
 
 def test_code_that_is_in_no_change_is_reported(repo):
     review = Analysis(repo, "HEAD^", "HEAD").run(lambda prompt: {"changes": []})
-    assert review["unexplained"] == ["p1"]
-    assert review["parts"][0] == {"id": "p1", "path": "half.py", "symbol": "half", "old": None, "new": [2, 3]}
-    assert review["not_analysed"] == ["notes.txt"]
+    assert review["unexplained"] == ["p1", "p2", "p3", "p4"]
+    assert review["parts"][0] == {"id": "p1", "path": "half.py", "kind": "code", "symbol": "half",
+                                  "old": None, "new": [2, 3], "what": ""}
+    assert [(p["path"], p["kind"], p["symbol"]) for p in review["parts"][1:]] == [
+        ("notes.txt", "other", ""), ("test_half.py", "test", "test_half"),
+        ("test_half.py", "test", "test_negative")]
+    assert review["not_analysed"] == []
     assert "put in no change:\n    half.py:2-3  half" in render(review)
-    assert Analysis(repo, "HEAD^", "HEAD").run(lambda prompt: answer())["unexplained"] == []
+    assert Analysis(repo, "HEAD^", "HEAD").run(lambda prompt: answer())["unexplained"] == ["p2", "p3", "p4"]
 
 
 def test_changes_in_behaviour_come_first(repo):
@@ -248,3 +252,40 @@ def test_a_line_elsewhere_in_the_file_counts_only_if_it_is_unique(repo):
     path.write_text(path.read_text() + "    if n > 9:\n        pass\n")
     commit()
     assert line("HEAD^^^") is None
+
+
+def test_every_changed_line_and_file_is_in_a_part(repo):
+    path, run = repo.path, repo.run
+    commit = lambda: (run("add", "-A"), run("-c", "user.name=t", "-c", "user.email=t@example.com", "-c",
+                                            "commit.gpgsign=false", "commit", "-qm", "more"))
+    (path / "logo.png").write_bytes(b"\0\1")
+    (path / "run.sh").write_text("echo\n")
+    (path / "move.txt").write_text("a long enough line to be found again\n" * 5)
+    (path / "gone.toml").write_text("x = 1\n")
+    (path / "page.md").write_text("one\n\ftwo\nthree\n")
+    commit()
+    (path / "logo.png").write_bytes(b"\0\2")
+    (path / "run.sh").chmod(0o755)
+    (path / "move.txt").rename(path / "moved.txt")
+    (path / "gone.toml").unlink()
+    (path / "page.md").write_text("one\n\ftwo\n3\n")
+    (path / "empty.txt").write_text("")
+    (path / "big.lock").write_text("x\n" * 500)
+    (path / "half.py").write_text("LIMIT = 3\n" + NEW)
+    commit()
+    prompts = []
+    analysis = Analysis(repo, "HEAD^", "HEAD")
+    review = analysis.run(lambda p: prompts.append(p) or {"changes": []})
+    assert {p["path"]: p["what"] or (p["old"], p["new"]) for p in review["parts"]} == {
+        "logo.png": "binary, changed", "run.sh": "mode 100644 to 100755",
+        "moved.txt": "renamed from move.txt", "gone.toml": ([1, 1], None),
+        "page.md": ([3, 3], [3, 3]), "empty.txt": "empty file, added",
+        "big.lock": (None, [1, 500]), "half.py": (None, [1, 1])}
+    assert review["unexplained"] == [p["id"] for p in review["parts"]]
+    assert review["not_analysed"] == ["big.lock"] and "big.lock" not in prompts[0]
+    assert "logo.png  (binary, changed)" in render(review)
+    # The parts add up to what git counts.
+    counts = [l.split("\t") for l in run("diff", "--numstat", "HEAD^", "HEAD").decode().splitlines()]
+    lines = lambda side: sum(p[side][1] - p[side][0] + 1 for p in review["parts"] if p[side])
+    assert lines("new") == sum(int(c[0]) for c in counts if c[0] != "-")
+    assert lines("old") == sum(int(c[1]) for c in counts if c[1] != "-")

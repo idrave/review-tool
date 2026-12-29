@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import { Change, describe, FileChange, needsTest, Place, placesOf, REST, Review, shortName, startOf } from './model';
+import { Change, describe, FileChange, isRest, needsTest, Place, placesOf, Review, shortName, startOf } from './model';
 
 /** The changes to review, each with the code it is in and a checkbox. */
 export class ChangeList implements vscode.TreeDataProvider<Change | Place> {
@@ -20,7 +20,7 @@ export class ChangeList implements vscode.TreeDataProvider<Change | Place> {
     item.id = change.id;
     item.description = describe(change);
     item.tooltip = change.summary;
-    item.iconPath = change.id === REST ? new vscode.ThemeIcon('question')
+    item.iconPath = isRest(change.id) ? new vscode.ThemeIcon('question')
       : !change.conditions.length ? new vscode.ThemeIcon('wrench')
         : change.conditions.some(needsTest)
           ? new vscode.ThemeIcon('warning', new vscode.ThemeColor('list.warningForeground'))
@@ -36,7 +36,9 @@ export class ChangeList implements vscode.TreeDataProvider<Change | Place> {
     const item = new vscode.TreeItem(place.symbol ? shortName(place.symbol) : place.path.split('/').pop()!);
     const { side, line } = startOf(place.parts[0]);
     item.id = `${place.change}/${place.path}/${place.symbol}`;
-    item.description = place.parts.every((p) => !p.new) ? 'removed' : `line ${line}`;
+    const more = place.parts.length - 1;
+    const at = `line ${line}${more ? ` and ${more} more place${more > 1 ? 's' : ''}` : ''}`;
+    item.description = place.parts[0].what || (place.parts.every((p) => !p.new) ? 'removed' : at);
     item.tooltip = [`${place.path}:${line}`, ...place.notes].join('\n');
     item.command = { command: 'reviewTool.showChange', title: 'Show', arguments: [place.change, place.path, side, line] };
     return item;

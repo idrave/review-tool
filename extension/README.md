@@ -4,8 +4,9 @@ Shows a code change beside the conditions it alters and the tests that check the
 
 - **Changes** lists what there is to review, one entry for each separate change. Changes in
   behaviour come first, then internal ones, which leave everything that callers rely on as it
-  was. Under each one is the code it is in. Tick it when you have reviewed it. Changed code
-  that Claude put in no change is listed last, so that you do not miss it.
+  was. Under each one is the code it is in. Tick it when you have reviewed it. The list has
+  every changed line and file, documentation and tests included. What Claude put in no change
+  is at the end.
 - **The diff** marks the lines of the selected change and fades those of the others. Its right
   side has the real files, so Go to Definition and other language features work there.
 - **Conditions** has the invariants, preconditions and postconditions that the change alters.
@@ -23,7 +24,7 @@ uv tool install --editable .   # the review-tool command, or: pip install -e .
 cd extension
 npm install
 npm run package
-code --install-extension review-tool-0.3.1.vsix
+code --install-extension review-tool-0.4.0.vsix
 ```
 
 If `review-tool` is in a virtual environment, set **Review Tool: Command** to its full path,

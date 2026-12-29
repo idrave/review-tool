@@ -63,7 +63,7 @@
     main.replaceChildren(
       el('h1', {}, c.title),
       el('p', {}, c.summary),
-      c.conditions.length || c.id === 'rest' ? '' : el('p', { className: 'dim' }, 'This is an internal change. What callers can rely on stays the same.'),
+      c.conditions.length || c.id.startsWith('rest-') ? '' : el('p', { className: 'dim' }, 'This is an internal change. What callers can rely on stays the same.'),
       c.untested ? el('p', { className: 'gap' }, `No test would catch a break in this: ${c.untested}`) : '',
       ...cards(c.conditions, (k) => !folded(k)),
       follow.length ? el('details', {}, el('summary', {}, summaryOf(follow)), ...cards(c.conditions, folded)) : '',

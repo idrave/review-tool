@@ -72,7 +72,7 @@ There are two sorts:
   precondition or postcondition of something that other code can call. Group by cause. If
   one altered condition brings about others, they are all one change, with the cause first.
 - An internal change leaves every such condition as it was: a refactoring, an optimisation,
-  a rename, a comment. Its conditions are empty. Keep it apart even if it touches the same
+  a rename, a comment, documentation. Its conditions are empty. Keep it apart even if it touches the same
   functions as a change in behaviour. To tell, ask whether the new behaviour would hold
   without it.
 
@@ -88,7 +88,10 @@ For each change, give:
 - parts: the ids of the parts of the diff, from the list below, that belong to it, each with
   a note of at most one sentence on what that part does for this change. When parts of one
   function do one thing together, note it on the first and give the others "". Every part
-  should be in some change. A part that serves two changes goes in both.
+  should be in some change. A part that serves two changes goes in both. Parts of kind "test"
+  are in tests, and those of kind "other" in documentation, configuration and other files. Put
+  them with the change that they test, document or support, and give them the note "" unless
+  there is something to say. If they serve none, they are an internal change of their own.
 - conditions: only those that the change adds, removes or alters. Never list one that stays
   the same. Besides the main one, check what the changed lines newly require of a caller,
   such as an operation that a value they pass must support, and list that as a precondition.

@@ -8,10 +8,21 @@ COVERAGE = {
 }
 
 
+# What is in no change, by its kind.
+REST = {
+    "code": "Changed code that Claude put in no change",
+    "test": "Other changes to tests",
+    "other": "Other files",
+}
+
+
 def _place(part: dict) -> str:
+    if not (part["new"] or part["old"]):
+        return f"{part['path']}  ({part['what']})"
     start, end = part["new"] or part["old"]
     lines = f"{start}-{end}" if end > start else str(start)
-    return f"{part['path']}:{lines}{'' if part['new'] else ' (removed)'}  {'::'.join(part['symbol'].split('::')[-2:])}".rstrip()
+    name = "::".join(part["symbol"].split("::")[-2:])
+    return f"{part['path']}:{lines}{'' if part['new'] else ' (removed)'}  {name}".rstrip()
 
 
 def render(review: dict) -> str:
@@ -37,9 +48,10 @@ def render(review: dict) -> str:
             out += [f"    {_place(parts[p['id']])}"] + ([f"      {p['note']}"] if p["note"] else [])
         for hard in change["hard_parts"]:
             out += ["", f"  {hard['path']}:{hard['line']}: {hard['explanation']}"]
-    if review["unexplained"]:
-        out += ["", "Changed code that Claude put in no change:"]
-        out += [f"    {_place(parts[p])}" for p in review["unexplained"]]
+    left = [parts[p] for p in review["unexplained"]]
+    for kind, title in REST.items():
+        if some := [p for p in left if p.get("kind", "code") == kind]:
+            out += ["", f"{title}:"] + [f"    {_place(p)}" for p in some]
     if review["not_analysed"]:
-        out += ["", "Changed files that were not analysed: " + ", ".join(review["not_analysed"])]
+        out += ["", "Claude was not shown: " + ", ".join(review["not_analysed"])]
     return "\n".join(out)

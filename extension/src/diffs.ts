@@ -75,6 +75,12 @@ export class Diffs implements vscode.TextDocumentContentProvider {
 
   async show(p: string, side: 'new' | 'old' = 'new', line = 1, mark = false): Promise<void> {
     const file = this.file(p);
+    if (this.review.parts.some((part) => part.path === p && part.what?.startsWith('binary'))) {
+      // Its old version cannot be shown as text, so show the new one alone, such as an image.
+      if (file?.new_path) await vscode.commands.executeCommand('vscode.open', this.uri('new', p), { viewColumn: vscode.ViewColumn.One, preview: true });
+      else void vscode.window.showInformationMessage(`${p} is a binary file that this change removes.`);
+      return;
+    }
     const [left, right] = [this.uri('old', p), this.uri('new', p)];
     let target = line;
     if (side === 'old' && file?.new_path && file.old_path) {

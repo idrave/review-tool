@@ -4,7 +4,7 @@ import * as vscode from 'vscode';
 import { BASE, Diffs } from './diffs';
 import { git } from './git';
 import { ChangeList, FileList } from './lists';
-import { Change, Note, notesPrompt, Place, placesOf, REST, startOf } from './model';
+import { Change, isRest, Note, notesPrompt, Place, placesOf, startOf } from './model';
 import { NoteComment, Notes } from './notes';
 import { FromPanel, Panel } from './panel';
 import { Saved, sharedRoot, Store, WORKSPACE } from './store';
@@ -189,7 +189,7 @@ async function activateReview(context: vscode.ExtensionContext, store: Store, sa
         `Please add a test for this ${c.kind} of ${c.owner}: ${c.text}${c.missing ? `\nNot covered: ${c.missing}` : ''}`);
       await diffs.show(at.path, at.side, at.line);
     } else if (m.type === 'ask') {
-      if (current.id === REST) panel.answer(`${REST}/${++asked}`, m.question, 'Claude has no summary of this code to start from. Select one of the other changes to ask about it.', 'failed');
+      if (isRest(current.id)) panel.answer(`${current.id}/${++asked}`, m.question, 'Claude has no summary of this code to start from. Select one of the other changes to ask about it.', 'failed');
       else await ask(current, m.question);
     }
   });
@@ -197,7 +197,7 @@ async function activateReview(context: vscode.ExtensionContext, store: Store, sa
 
   const list = vscode.window.createTreeView('reviewTool.changes', { treeDataProvider: new ChangeList(review, done), manageCheckboxStateManually: true });
   const progress = () => {
-    list.message = review.changes.length ? `${done.size} of ${review.changes.length} reviewed` : 'No code to analyse. See the changed files below.';
+    list.message = review.changes.length ? `${done.size} of ${review.changes.length} reviewed. Every changed line and file is in this list.` : 'Nothing changed.';
   };
   progress();
   list.title = 'Changes';
