@@ -43,13 +43,20 @@
     return box;
   };
 
-  const changed = (i) => [
-    ...i.elements.map((e) => el('button', { className: 'test', onclick: send({ type: 'line', path: i.path, side: e.side, line: e.line }) },
+  const row = (i) => (e) => el('button', { className: 'test', onclick: send({ type: 'line', path: i.path, side: e.side, line: e.line }) },
       el('span', { className: 'row' }, el('code', {}, e.name), el('span', { className: 'changed' }, `${e.kind} ${e.change}`)),
       e.before && e.after ? el('code', { className: 'dim' }, `Before: ${e.before}`) : '',
       e.after || e.before ? el('code', { className: 'dim' }, e.after || e.before) : '',
-      e.risk ? el('span', { className: 'gap' }, e.risk) : '')),
-    i.effect ? el('p', { className: 'gap' }, i.effect) : ''];
+      e.risk ? el('span', { className: 'gap' }, e.risk) : '');
+  // New types say little without the calls that use them, so many of them are folded.
+  const changed = (i) => {
+    const types = i.elements.filter((e) => ['message', 'enum'].includes(e.kind) && e.change === 'added');
+    const fold = types.length > 3;
+    return [
+      ...i.elements.filter((e) => !fold || !types.includes(e)).map(row(i)),
+      fold ? el('details', {}, el('summary', {}, `${types.length} new message and enum types`), ...types.map(row(i))) : '',
+      i.effect ? el('p', { className: 'gap' }, i.effect) : ''];
+  };
 
   const cards = (all, wanted) => all.map((c, i) => wanted(c) && card(c, i)).filter(Boolean);
   const summaryOf = (list) => {
@@ -79,7 +86,7 @@
     main.replaceChildren(
       el('h1', {}, c.title),
       el('p', {}, c.summary),
-      c.conditions.length || c.id.startsWith('rest-') ? '' : el('p', { className: 'dim' }, 'This is an internal change. What callers can rely on stays the same.'),
+      c.conditions.length || interfaces.length || c.id.startsWith('rest-') ? '' : el('p', { className: 'dim' }, 'This is an internal change. What callers can rely on stays the same.'),
       c.untested ? el('p', { className: 'gap' }, `No test would catch a break in this: ${c.untested}`) : '',
       ...cards(c.conditions, (k) => !folded(k)),
       follow.length ? el('details', {}, el('summary', {}, summaryOf(follow)), ...cards(c.conditions, folded)) : '',
