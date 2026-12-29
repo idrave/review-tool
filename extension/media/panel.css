@@ -1,7 +1,7 @@
 body { padding: 0 14px 24px; color: var(--vscode-foreground); font: var(--vscode-font-size)/1.5 var(--vscode-font-family); }
 main, .card, .signature, .answer { display: flex; flex-direction: column; gap: 10px; }
 h1, h2, p { margin: 0; overflow-wrap: anywhere; }
-h1 { margin-top: 12px; font: 600 1.15em var(--vscode-editor-font-family); }
+h1 { margin-top: 12px; font-size: 1.2em; font-weight: 600; }
 h2 { margin-top: 10px; font-size: 1em; font-weight: 600; }
 code { font: 0.92em var(--vscode-editor-font-family); overflow-wrap: anywhere; }
 button { font: inherit; color: inherit; text-align: left; background: none; border: 0; padding: 0; cursor: pointer; }

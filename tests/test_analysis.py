@@ -9,6 +9,7 @@ from review_tool import claude, cli
 from review_tool.analysis import Analysis, find_line
 from review_tool.cli import main
 from review_tool.git import GitError, Repo
+from review_tool.report import render
 
 OLD = "def half(n):\n    return n // 2\n"
 NEW = "def half(n):\n    if n < 0:\n        raise ValueError(n)\n    return n // 2\n"
@@ -35,16 +36,19 @@ def repo(tmp_path):
 def answer(**changes):
     condition = {
         "kind": "precondition", "change": "added", "text": "n is not negative.", "before": "",
-        "on_violation": "Raises ValueError.", "side": "new", "line": "if n < 0:",
+        "owner": "half", "on_violation": "Raises ValueError.", "path": "half.py", "side": "new", "line": "if n < 0:",
         "tests": [{"path": "test_half.py", "name": "test_negative", "lines": ["with raises(ValueError):"]}],
         "coverage": "full", "missing": "", **changes,
     }
-    return {"symbols": [{"id": "s1", "summary": "Halves n.", "conditions": [condition], "hard_parts": []}]}
+    return {"changes": [{
+        "title": "Negative numbers are refused", "summary": "Halves n.", "conditions": [condition],
+        "untested": "", "parts": [{"id": "p1", "note": "Checks n."}], "hard_parts": [],
+    }]}
 
 
 def check(repo, **changes):
     review = Analysis(repo, "HEAD^", "HEAD").run(lambda prompt: answer(**changes))
-    return review["symbols"][0]["conditions"][0]
+    return review["changes"][0]["conditions"][0]
 
 
 def test_cited_lines_are_located(repo):
@@ -75,23 +79,47 @@ def test_a_definition_wins_over_a_mention(repo):
     repo.run("-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "commit.gpgsign=false",
              "commit", "-qam", "three")
     review = Analysis(repo, "HEAD^^", "HEAD").run(lambda prompt: answer())
-    assert review["symbols"][0]["conditions"][0]["tests"][0]["line"] == 5
+    assert review["changes"][0]["conditions"][0]["tests"][0]["line"] == 5
 
 
 def test_a_line_outside_the_function_is_not_located(repo):
     assert check(repo, line="import os")["line"] is None
 
 
-def test_unanswered_symbols_and_other_files_are_reported(repo):
-    review = Analysis(repo, "HEAD^", "HEAD").run(lambda prompt: {"symbols": []})
-    assert review["symbols"][0]["answered"] is False
+def test_code_that_is_in_no_change_is_reported(repo):
+    review = Analysis(repo, "HEAD^", "HEAD").run(lambda prompt: {"changes": []})
+    assert review["unexplained"] == ["p1"]
+    assert review["parts"][0] == {"id": "p1", "path": "half.py", "symbol": "half", "old": None, "new": [2, 3]}
     assert review["not_analysed"] == ["notes.txt"]
+    assert "put in no change:\n    half.py:2-3  half" in render(review)
+    assert Analysis(repo, "HEAD^", "HEAD").run(lambda prompt: answer())["unexplained"] == []
+
+
+def test_changes_in_behaviour_come_first(repo):
+    both = answer()["changes"]
+    both.insert(0, {**both[0], "title": "Tidying", "conditions": [], "parts": [{"id": "p9", "note": ""}]})
+    review = Analysis(repo, "HEAD^", "HEAD").run(lambda prompt: {"changes": both})
+    assert [(c["id"], c["title"]) for c in review["changes"]] == [
+        ("c1", "Negative numbers are refused"), ("c2", "Tidying")]
+    assert review["changes"][1]["parts"] == []  # there is no p9
+
+
+def test_new_code_is_split_at_its_functions(repo):
+    (repo.path / "new.py").write_text("import os\n\ndef a():\n    pass\n\ndef b():\n    pass\n")
+    (repo.path / "half.py").unlink()
+    repo.run("add", "-A")
+    repo.run("-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "commit.gpgsign=false",
+             "commit", "-qm", "more")
+    parts = Analysis(repo, "HEAD^", "HEAD").parts
+    assert [(p["path"], p["symbol"], p["old"], p["new"]) for p in parts] == [
+        ("half.py", "half", [1, 4], None), ("new.py", "", None, [1, 2]),
+        ("new.py", "a", None, [3, 5]), ("new.py", "b", None, [6, 7])]
 
 
 def test_prompt_has_the_symbol_the_change_and_its_tests(repo):
     prompts = []
     Analysis(repo, "HEAD^", "HEAD").run(lambda p: prompts.append(p) or answer())
-    assert '"id": "s1"' in prompts[0]
+    assert '"id": "p1"' in prompts[0]
     assert "+    if n < 0:" in prompts[0]
     assert "+def test_negative():" in prompts[0]
 
@@ -123,8 +151,8 @@ def fake_claude(monkeypatch, reply, seen):
 
 def test_claude_can_only_read(monkeypatch, tmp_path):
     seen = {}
-    fake_claude(monkeypatch, {"structured_output": {"symbols": []}}, seen)
-    assert claude.ask("hi", tmp_path) == {"symbols": []}
+    fake_claude(monkeypatch, {"structured_output": {"changes": []}}, seen)
+    assert claude.ask("hi", tmp_path) == {"changes": []}
     command = seen["command"]
     assert command[command.index("--tools") + 1] == "Read,Grep,Glob"
     assert {"--restricted", "--safe-mode", "--strict-mcp-config"} <= set(command)
@@ -148,7 +176,7 @@ def test_command_line(repo, tmp_path, capsys):
 
 
 def test_ask_sends_the_symbol_its_diff_and_the_question(repo, tmp_path, monkeypatch, capsys):
-    review = Analysis(repo, "HEAD^", "HEAD").run(lambda prompt: {"symbols": []})
+    review = Analysis(repo, "HEAD^", "HEAD").run(lambda prompt: answer())
     file = tmp_path / "review.json"
     file.write_text(json.dumps(review))
     asked = []
@@ -156,18 +184,20 @@ def test_ask_sends_the_symbol_its_diff_and_the_question(repo, tmp_path, monkeypa
         prompt + (tree / "half.py").read_text()) or "Because.")
     repo.run("checkout", "-q", "HEAD^")  # the user may be on another version
     monkeypatch.setattr("sys.stdin", io.StringIO("Why this?"))
-    assert cli.main(["ask", str(file), "s1", "-C", str(repo.path)]) == 0
+    assert cli.main(["ask", str(file), "c1", "-C", str(repo.path)]) == 0
     assert asked[0].endswith(NEW)
     assert capsys.readouterr().out == "Because.\n"
-    assert "Why this?" in asked[0] and "@@" in asked[0] and review["symbols"][0]["name"] in asked[0]
-    assert cli.main(["ask", str(file), "s99", "-C", str(repo.path)]) == 1
+    assert "Why this?" in asked[0] and "@@" in asked[0] and "n is not negative." in asked[0]
+    assert cli.main(["ask", str(file), "c99", "-C", str(repo.path)]) == 1
 
 
 def test_internal_code_gets_no_conditions(repo):
     analysis = Analysis(repo, "HEAD^", "HEAD")
-    analysis.changes[0].old.internal = analysis.changes[0].new.internal = True
-    symbol = analysis.run(lambda prompt: answer())["symbols"][0]
-    assert symbol["internal"] and symbol["summary"] and symbol["conditions"] == []
+    analysis.known.update({"half": True, "a::b::open": False, "a::b::shut": True})
+    change = analysis.run(lambda prompt: answer())["changes"][0]
+    assert change["summary"] and change["conditions"] == []
+    assert analysis._is_internal("b::shut") and not analysis._is_internal("b::open")
+    assert not analysis._is_internal("not_in_the_diff")
 
 
 def test_lines_of_the_next_test_do_not_count(repo):
@@ -193,24 +223,8 @@ def test_a_line_elsewhere_in_the_file_counts_only_if_it_is_unique(repo):
     path.write_text(NEW + "\ndef other(n):\n    if n > 9:\n        pass\n")
     commit()
     line = lambda base: Analysis(repo, base, "HEAD").run(
-        lambda prompt: answer(line="if n > 9:"))["symbols"][0]["conditions"][0]["line"]
+        lambda prompt: answer(line="if n > 9:"))["changes"][0]["conditions"][0]["line"]
     assert line("HEAD^^") == 7
     path.write_text(path.read_text() + "    if n > 9:\n        pass\n")
     commit()
     assert line("HEAD^^^") is None
-
-
-def test_a_condition_under_a_class_can_belong_to_a_method(repo):
-    path = repo.path / "half.py"
-    path.write_text("class A:\n    def f(self):\n        return 1\n")
-    repo.run("-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "commit.gpgsign=false",
-             "commit", "-qam", "a class")
-    def method(symbol, kind):
-        reply = answer(kind=kind, method="g")
-        reply["symbols"][0]["id"] = symbol
-        found = Analysis(repo, "HEAD^", "HEAD").run(lambda prompt: reply)["symbols"]
-        return next(s for s in found if s["answered"])["conditions"][0]["method"]
-    ids = {t["name"]: t["id"] for t in Analysis(repo, "HEAD^", "HEAD").targets()}
-    assert method(ids["A"], "postcondition") == "g"
-    assert method(ids["A"], "invariant") == ""
-    assert method(ids["A.f"], "postcondition") == ""

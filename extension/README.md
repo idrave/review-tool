@@ -1,13 +1,15 @@
 # Review Tool for VS Code
 
-Shows a code change beside its conditions and the tests that check them.
+Shows a code change beside the conditions it alters and the tests that check them.
 
-- **Changed code** lists the changed functions and classes, public ones first, with how many
-  conditions still need a test. Tick each one as you review it.
-- **The diff** has the real files of the change on its right side, so Go to Definition and
-  the other language features work there.
-- **Conditions** has the preconditions, postconditions and invariants of the public
-  interface. Select one to see its line and its test. You can also ask Claude about the code.
+- **Changes** lists what there is to review, one entry for each separate change. Changes in
+  behaviour come first, then internal ones, which leave everything that callers rely on as it
+  was. Under each one is the code it is in. Tick it when you have reviewed it. Changed code
+  that Claude put in no change is listed last, so that you do not miss it.
+- **The diff** marks the lines of the selected change and fades those of the others. Its right
+  side has the real files, so Go to Definition and other language features work there.
+- **Conditions** has the invariants, preconditions and postconditions that the change alters.
+  Select one to see its line and its test. You can also ask Claude about the change.
 - **Notes** are drafts on lines of the diff. Send them to Claude when you are done, and it
   works through them in a terminal in your repository, with its usual permission prompts.
 
@@ -21,7 +23,7 @@ uv tool install --editable .   # the review-tool command, or: pip install -e .
 cd extension
 npm install
 npm run package
-code --install-extension review-tool-0.1.1.vsix
+code --install-extension review-tool-0.2.0.vsix
 ```
 
 If `review-tool` is in a virtual environment, set **Review Tool: Command** to its full path,

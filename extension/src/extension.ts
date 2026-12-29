@@ -3,8 +3,8 @@ import * as path from 'node:path';
 import * as vscode from 'vscode';
 import { BASE, Diffs } from './diffs';
 import { git } from './git';
-import { FileList, SymbolList } from './lists';
-import { Note, notesPrompt, ReviewSymbol } from './model';
+import { ChangeList, FileList } from './lists';
+import { Change, Note, notesPrompt, Place, placesOf, REST, startOf } from './model';
 import { NoteComment, Notes } from './notes';
 import { FromPanel, Panel } from './panel';
 import { Saved, Store, WORKSPACE } from './store';
@@ -114,7 +114,7 @@ async function activateReview(context: vscode.ExtensionContext, store: Store, sa
   const done = new Set(await store.load<string[]>(saved.dir, 'done.json', []));
   const diffs = new Diffs(saved.tree, review);
   const notes = new Notes(await store.notes(saved.dir), diffs, (all) => store.save(saved.dir, 'notes.json', all));
-  let current: ReviewSymbol | undefined;
+  let current: Change | undefined;
   let asked = 0;
 
   const showTest = async (index: number, test: number) => {
@@ -122,12 +122,12 @@ async function activateReview(context: vscode.ExtensionContext, store: Store, sa
     if (t?.line) await diffs.showTest(t.path, t.line, t.lines.flatMap((l) => l.line ?? []));
   };
 
-  const ask = async (symbol: ReviewSymbol, question: string) => {
-    const id = `${symbol.id}/${++asked}`;
+  const ask = async (change: Change, question: string) => {
+    const id = `${change.id}/${++asked}`;
     panel.answer(id, question, '', 'waiting');
     try {
       const model = setting('model');
-      const text = await reviewTool(['ask', '-C', saved.tree, ...(model ? [`--model=${model}`] : []), path.join(saved.dir, 'review.json'), symbol.id], { input: question });
+      const text = await reviewTool(['ask', '-C', saved.tree, ...(model ? [`--model=${model}`] : []), path.join(saved.dir, 'review.json'), change.id], { input: question });
       panel.answer(id, question, text.trim(), 'done');
     } catch (error) {
       panel.answer(id, question, (error as Error).message, 'failed');
@@ -140,37 +140,47 @@ async function activateReview(context: vscode.ExtensionContext, store: Store, sa
     if (m.type === 'condition' && c) {
       const first = c.tests.findIndex((t) => t.line);
       if (first >= 0) await showTest(m.index, first);
-      if (c.line) await diffs.show(current.path, c.side, c.line, true);
+      if (c.line) await diffs.show(c.path, c.side, c.line, true);
     } else if (m.type === 'test') await showTest(m.index, m.test);
-    else if (m.type === 'line') await diffs.show(current.path, 'new', m.line, true);
+    else if (m.type === 'line') await diffs.show(m.path, m.side, m.line);
     else if (m.type === 'note' && c) {
-      const old = c.side === 'old' || current.change === 'removed';
-      const line = c.line ?? current.start;
-      await notes.add(old ? 'old' : 'new', current.path, line, line, `Please add a test for this${c.method ? ` (${c.kind} of ${c.method})` : ''}: ${c.text}${c.missing ? `\nNot covered: ${c.missing}` : ''}`);
-      await diffs.show(current.path, old ? 'old' : 'new', line);
-    } else if (m.type === 'ask') await ask(current, m.question);
+      const part = review.parts.find((p) => p.id === current!.parts[0]?.id);
+      const at = c.line ? { path: c.path, side: c.side, line: c.line } : part && { path: part.path, ...startOf(part) };
+      if (!at) return;
+      await notes.add(at.side, at.path, at.line, at.line,
+        `Please add a test for this ${c.kind} of ${c.owner}: ${c.text}${c.missing ? `\nNot covered: ${c.missing}` : ''}`);
+      await diffs.show(at.path, at.side, at.line);
+    } else if (m.type === 'ask') {
+      if (current.id === REST) panel.answer(`${REST}/${++asked}`, m.question, 'Claude has no summary of this code to start from. Select one of the other changes to ask about it.', 'failed');
+      else await ask(current, m.question);
+    }
   });
   const panel = new Panel(vscode.Uri.joinPath(context.extensionUri, 'media'), onPanel);
 
-  const symbols = vscode.window.createTreeView('reviewTool.changes', { treeDataProvider: new SymbolList(review, done), manageCheckboxStateManually: true });
+  const list = vscode.window.createTreeView('reviewTool.changes', { treeDataProvider: new ChangeList(review, done), manageCheckboxStateManually: true });
   const progress = () => {
-    symbols.message = review.symbols.length ? `${done.size} of ${review.symbols.length} reviewed` : 'No changed functions or classes. See the changed files below.';
+    list.message = review.changes.length ? `${done.size} of ${review.changes.length} reviewed` : 'No code to analyse. See the changed files below.';
   };
   progress();
-  symbols.title = 'Changed code';
-  symbols.description = saved.meta.title;
-  symbols.onDidChangeCheckboxState(guard(async ({ items }: vscode.TreeCheckboxChangeEvent<ReviewSymbol>) => {
-    for (const [s, state] of items) state === vscode.TreeItemCheckboxState.Checked ? done.add(s.id) : done.delete(s.id);
+  list.title = 'Changes';
+  list.description = saved.meta.title;
+  list.onDidChangeCheckboxState(guard(async ({ items }: vscode.TreeCheckboxChangeEvent<Change | Place>) => {
+    for (const [s, state] of items) if ('id' in s) state === vscode.TreeItemCheckboxState.Checked ? done.add(s.id) : done.delete(s.id);
     progress();
     await store.save(saved.dir, 'done.json', [...done]);
   }));
 
-  const showSymbol = async (id: string) => {
-    const symbol = review.symbols.find((s) => s.id === id);
-    if (!symbol) return;
-    current = symbol;
-    panel.show(symbol);
-    await diffs.show(symbol.path, symbol.change === 'removed' ? 'old' : 'new', symbol.start);
+  const showChange = async (id: string, path?: string, side: 'new' | 'old' = 'new', line = 1) => {
+    const change = review.changes.find((c) => c.id === id);
+    if (!change) return;
+    if (current !== change) {
+      current = change;
+      panel.show(change, placesOf(review, change));
+      diffs.setFocus(change.parts.map((p) => p.id));
+    }
+    const first = review.parts.find((p) => p.id === change.parts[0]?.id);
+    if (path) await diffs.show(path, side, line);
+    else if (first) await diffs.show(first.path, startOf(first).side, startOf(first).line);
   };
 
   const send = async () => {
@@ -203,7 +213,7 @@ async function activateReview(context: vscode.ExtensionContext, store: Store, sa
   };
 
   context.subscriptions.push(
-    diffs, notes, symbols,
+    diffs, notes, list,
     vscode.workspace.registerTextDocumentContentProvider(BASE, diffs),
     vscode.window.registerWebviewViewProvider('reviewTool.conditions', panel, { webviewOptions: { retainContextWhenHidden: true } }),
     vscode.window.registerTreeDataProvider('reviewTool.files', new FileList(review)),
@@ -211,12 +221,12 @@ async function activateReview(context: vscode.ExtensionContext, store: Store, sa
     vscode.languages.registerHoverProvider({ scheme: 'file' }, {
       provideHover: (doc, position) => {
         const at = diffs.locate(doc.uri);
-        const parts = review.symbols.filter((s) => at?.side === 'new' && s.path === at.path)
-          .flatMap((s) => s.hard_parts).filter((h) => h.line === position.line + 1);
+        const parts = review.changes.flatMap((c) => c.hard_parts)
+          .filter((h) => at?.side === 'new' && h.path === at.path && h.line === position.line + 1);
         return parts.length ? new vscode.Hover(parts.map((h) => new vscode.MarkdownString().appendText(h.explanation))) : undefined;
       },
     }),
-    command('reviewTool.showSymbol', showSymbol),
+    command('reviewTool.showChange', showChange),
     command('reviewTool.showFile', (p: string) => diffs.show(p)),
     command('reviewTool.showNote', (n: Note) => diffs.show(n.path, n.side, n.start)),
     command('reviewTool.send', send),
@@ -230,7 +240,7 @@ async function activateReview(context: vscode.ExtensionContext, store: Store, sa
   await vscode.commands.executeCommand('setContext', 'reviewTool.active', true);
   await vscode.commands.executeCommand('reviewTool.conditions.focus');
   await vscode.commands.executeCommand('reviewTool.changes.focus');
-  if (review.symbols[0]) await showSymbol(review.symbols[0].id);
+  if (review.changes[0]) await showChange(review.changes[0].id);
 }
 
 /** Reports a failure to the user, and says nothing when they cancelled. */

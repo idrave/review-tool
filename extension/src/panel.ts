@@ -1,19 +1,19 @@
 import { randomBytes } from 'node:crypto';
 import * as vscode from 'vscode';
-import { arrange, ReviewSymbol, shortName } from './model';
+import { Change, Place, shortName, startOf } from './model';
 
 export type FromPanel =
   | { type: 'ready' }
   | { type: 'condition'; index: number }
   | { type: 'test'; index: number; test: number }
-  | { type: 'line'; line: number }
+  | { type: 'line'; path: string; side: 'new' | 'old'; line: number }
   | { type: 'note'; index: number }
   | { type: 'ask'; question: string };
 
-/** The conditions of the selected function or class. */
+/** The conditions, code and tests of the selected change. */
 export class Panel implements vscode.WebviewViewProvider {
   private view?: vscode.WebviewView;
-  private symbol?: ReviewSymbol;
+  private shown?: { change: Change; places: Place[] };
   constructor(private readonly media: vscode.Uri, private readonly handle: (message: FromPanel) => unknown) {}
 
   resolveWebviewView(view: vscode.WebviewView) {
@@ -30,16 +30,18 @@ export class Panel implements vscode.WebviewViewProvider {
 <script nonce="${nonce}" src="${uri('panel.js')}"></script></body></html>`;
   }
 
-  show(symbol: ReviewSymbol) { this.symbol = symbol; this.draw(); }
+  show(change: Change, places: Place[]) { this.shown = { change, places }; this.draw(); }
 
   answer(id: string, question: string, text: string, state: 'waiting' | 'done' | 'failed') {
     void this.view?.webview.postMessage({ type: 'answer', id, question, text, state });
   }
 
   private draw() {
-    if (!this.symbol) return;
+    if (!this.shown) return;
+    const { change, places } = this.shown;
     void this.view?.webview.postMessage({
-      type: 'symbol', symbol: this.symbol, name: shortName(this.symbol.name), ...arrange(this.symbol.conditions),
+      type: 'change', change,
+      places: places.map((p) => ({ name: p.symbol ? shortName(p.symbol) : p.path, path: p.path, notes: p.notes, ...startOf(p.parts[0]) })),
     });
   }
 }

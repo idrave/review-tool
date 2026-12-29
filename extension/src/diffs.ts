@@ -1,7 +1,7 @@
 import * as path from 'node:path';
 import * as vscode from 'vscode';
 import { git } from './git';
-import { FileChange, mapLine, Review } from './model';
+import { FileChange, mapLine, Part, Review } from './model';
 
 export const BASE = 'review-tool-base';
 
@@ -17,6 +17,14 @@ export class Diffs implements vscode.TextDocumentContentProvider {
     backgroundColor: new vscode.ThemeColor('editor.findMatchHighlightBackground'),
     overviewRulerColor: new vscode.ThemeColor('editorOverviewRuler.findMatchForeground'),
   });
+
+  private readonly faded = vscode.window.createTextEditorDecorationType({ isWholeLine: true, opacity: '0.35' });
+  private readonly focused = vscode.window.createTextEditorDecorationType({
+    isWholeLine: true,
+    borderStyle: 'solid', borderWidth: '0 0 0 4px', borderColor: new vscode.ThemeColor('focusBorder'),
+  });
+  private focus = new Set<string>();
+  private readonly onEditors = vscode.window.onDidChangeVisibleTextEditors(() => this.drawFocus());
 
   constructor(private readonly tree: string, private readonly review: Review) {}
 
@@ -46,6 +54,25 @@ export class Diffs implements vscode.TextDocumentContentProvider {
     return { side: 'new', path: relative.split(path.sep).join('/') };
   }
 
+  /** Makes the parts of one change stand out, and fades those of the others. */
+  setFocus(ids: string[]) {
+    this.focus = new Set(ids);
+    this.drawFocus();
+  }
+
+  private drawFocus() {
+    for (const editor of vscode.window.visibleTextEditors) {
+      const at = this.locate(editor.document.uri);
+      if (!at) continue;
+      const file = this.file(at.path);
+      const path = file?.new_path ?? file?.old_path;
+      const parts = this.review.parts.filter((p) => p.path === path && p[at.side]);
+      const ranges = (list: Part[]) => list.map((p) => new vscode.Range(p[at.side]![0] - 1, 0, p[at.side]![1] - 1, 0));
+      editor.setDecorations(this.focused, ranges(parts.filter((p) => this.focus.has(p.id))));
+      editor.setDecorations(this.faded, ranges(parts.filter((p) => !this.focus.has(p.id))));
+    }
+  }
+
   async show(p: string, side: 'new' | 'old' = 'new', line = 1, mark = false): Promise<void> {
     const file = this.file(p);
     const [left, right] = [this.uri('old', p), this.uri('new', p)];
@@ -65,6 +92,7 @@ export class Diffs implements vscode.TextDocumentContentProvider {
     const same = (uri: vscode.Uri) => editors.filter((e) => e.document.uri.toString() === uri.toString());
     for (const e of [...same(left), ...same(right)]) e.setDecorations(this.cited, []);
     for (const e of same(right)) e.revealRange(at, vscode.TextEditorRevealType.InCenterIfOutsideViewport);
+    this.drawFocus();
     if (mark) {
       const range = new vscode.Range(line - 1, 0, line - 1, 0);
       for (const e of same(side === 'old' ? left : right)) e.setDecorations(this.cited, [range]);
@@ -83,5 +111,5 @@ export class Diffs implements vscode.TextDocumentContentProvider {
     editor.revealRange(new vscode.Range(line - 1, 0, line - 1, 0), vscode.TextEditorRevealType.AtTop);
   }
 
-  dispose() { this.cited.dispose(); this.asserted.dispose(); }
+  dispose() { for (const d of [this.cited, this.asserted, this.faded, this.focused, this.onEditors]) d.dispose(); }
 }

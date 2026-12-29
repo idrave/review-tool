@@ -4,51 +4,56 @@ export interface TestLine { text: string; line: number | null }
 export interface TestRef { path: string; name: string; line: number | null; lines: TestLine[]; found: boolean }
 export interface Condition {
   kind: 'precondition' | 'postcondition' | 'invariant';
-  change: 'added' | 'removed' | 'changed' | 'unchanged';
-  method?: string; // for a condition under a class that belongs to one of its methods
+  owner: string; change: 'added' | 'removed' | 'changed';
   text: string; before: string; on_violation: string; missing: string;
-  side: 'new' | 'old'; code: string; line: number | null;
+  path: string; side: 'new' | 'old'; code: string; line: number | null;
   tests: TestRef[]; coverage: 'full' | 'partial' | 'none' | 'unconfirmed';
 }
-export interface HardPart { line: number; code: string; explanation: string }
-export interface ReviewSymbol {
-  id: string; name: string; kind: 'function' | 'class'; change: 'added' | 'removed' | 'modified';
-  internal: boolean;
-  path: string; language: string; start: number; end: number;
-  signature: string; old_signature: string | null; old_start: number | null; old_end: number | null;
-  changed_methods: string[]; constructor_changed: boolean;
-  answered: boolean; summary: string; conditions: Condition[]; hard_parts: HardPart[];
+export interface HardPart { path: string; line: number; code: string; explanation: string }
+/** Changed lines with no unchanged ones between them. The numbers are the first and last line. */
+export interface Part {
+  id: string; path: string; symbol: string;
+  old: [number, number] | null; new: [number, number] | null;
 }
+/** One thing to review: a change in behaviour with all that follows from it, or an internal change. */
+export interface Change {
+  id: string; title: string; summary: string; untested: string;
+  conditions: Condition[]; parts: { id: string; note: string }[]; hard_parts: HardPart[];
+}
+/** The parts of a change that are in one function, or in one file outside any function. */
+export interface Place { change: string; symbol: string; path: string; parts: Part[]; notes: string[] }
 export interface FileChange { status: string; old_path: string | null; new_path: string | null }
 export interface Review {
   version: number; base: string; head: string;
-  files: FileChange[]; not_analysed: string[]; symbols: ReviewSymbol[];
+  files: FileChange[]; not_analysed: string[]; parts: Part[]; changes: Change[]; unexplained: string[];
 }
 export interface Note {
   id: string; side: 'new' | 'old'; path: string; start: number; end: number;
   code: string; text: string; sent: boolean;
 }
 
+/** The id of the entry for changed code that Claude put in no change. */
+export const REST = 'rest';
+
 export function parseReview(text: string): Review {
   const review = JSON.parse(text) as Review;
-  if (review?.version !== 1 || !Array.isArray(review.symbols)) {
+  if (review?.version === 1) {
+    throw new Error('An older review-tool made this review. Update review-tool, then review the change again.');
+  }
+  if (review?.version !== 2 || !Array.isArray(review.changes)) {
     throw new Error('This file was not written by a version of review-tool that this extension knows.');
+  }
+  if (review.unexplained.length) {
+    review.changes.push({
+      id: REST, title: 'Not explained', conditions: [], hard_parts: [], untested: '',
+      summary: 'Claude put this changed code in none of the changes above. Review it from the diff.',
+      parts: review.unexplained.map((id) => ({ id, note: '' })),
+    });
   }
   return review;
 }
 
 export const needsTest = (c: Condition) => c.coverage !== 'full' && c.change !== 'removed';
-
-/** Changed conditions first, then those that need a test; the rest can wait. */
-export function arrange(conditions: Condition[]): { first: number[]; rest: number[] } {
-  const rank = (c: Condition) => (c.change === 'unchanged' ? 2 : 0) + (needsTest(c) ? 0 : 1);
-  const order = conditions.map((_, i) => i).sort((a, b) => rank(conditions[a]) - rank(conditions[b])
-    || Number(!!conditions[a].method) - Number(!!conditions[b].method) || a - b);
-  return {
-    first: order.filter((i) => rank(conditions[i]) < 3),
-    rest: order.filter((i) => rank(conditions[i]) === 3),
-  };
-}
 
 /** The name without the scopes around its class, which can be long in C++. */
 export function shortName(name: string): string {
@@ -56,15 +61,28 @@ export function shortName(name: string): string {
   return parts.length > 2 ? parts.slice(-2).join('::') : name;
 }
 
-export function describe(symbol: ReviewSymbol): string {
-  const missing = symbol.conditions.filter(needsTest).length;
-  const changed = symbol.conditions.filter((c) => c.change !== 'unchanged').length;
-  return [
-    missing ? `${missing} to test` : '',
-    symbol.internal ? 'internal' : '',
-    symbol.change === 'modified' ? '' : symbol.change,
-    changed ? `${changed} changed` : symbol.change === 'modified' && !symbol.internal && symbol.answered ? 'conditions unchanged' : '',
-  ].filter(Boolean).join(', ');
+export function describe(change: Change): string {
+  if (change.id === REST) return '';
+  const missing = change.conditions.filter(needsTest).length + (change.untested ? 1 : 0);
+  return [missing ? `${missing} to test` : '', change.conditions.length ? '' : 'internal'].filter(Boolean).join(', ');
+}
+
+export function placesOf(review: Review, change: Change): Place[] {
+  const places: Place[] = [];
+  for (const { id, note } of change.parts) {
+    const part = review.parts.find((p) => p.id === id);
+    if (!part) continue;
+    let place = places.find((p) => p.path === part.path && p.symbol === part.symbol);
+    if (!place) places.push(place = { change: change.id, symbol: part.symbol, path: part.path, parts: [], notes: [] });
+    place.parts.push(part);
+    if (note) place.notes.push(note);
+  }
+  return places;
+}
+
+/** Where to go first to see a part. */
+export function startOf(part: Part): { side: 'new' | 'old'; line: number } {
+  return part.new ? { side: 'new', line: part.new[0] } : { side: 'old', line: part.old![0] };
 }
 
 /** Where a line of the old file is in the new one, from a diff made with no context lines. */

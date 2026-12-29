@@ -4,18 +4,19 @@ import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { test } from 'node:test';
-import { arrange, Condition, mapLine, Note, notesPrompt, parseReview, shortName } from '../src/model';
+import { mapLine, Note, notesPrompt, parseReview, placesOf, REST, shortName } from '../src/model';
 import { Store } from '../src/store';
 
-const condition = (change: Condition['change'], coverage: Condition['coverage']): Condition => ({
-  kind: 'postcondition', change, coverage, text: '', before: '', on_violation: '', missing: '', side: 'new', code: '', line: 1, tests: [],
-});
-
-test('changed and untested conditions come first, and the rest are set apart', () => {
-  const all = [condition('unchanged', 'full'), condition('unchanged', 'none'), condition('changed', 'full'), condition('added', 'partial')];
-  assert.deepEqual(arrange(all), { first: [3, 2, 1], rest: [0] });
-  const ofMethod = { ...condition('changed', 'full'), method: 'expire' };
-  assert.deepEqual(arrange([ofMethod, condition('changed', 'full')]).first, [1, 0]);
+test('parts are grouped by function, and code in no change gets an entry of its own', () => {
+  const part = (id: string, symbol: string) => ({ id, symbol, path: 'a.py', old: null, new: [1, 2] });
+  const review = parseReview(JSON.stringify({
+    version: 2, unexplained: ['p4'], parts: [part('p1', 'f'), part('p2', 'g'), part('p3', 'f'), part('p4', '')],
+    changes: [{ id: 'c1', parts: [{ id: 'p1', note: 'One.' }, { id: 'p2', note: '' }, { id: 'p3', note: 'Two.' }] }],
+  }));
+  const places = placesOf(review, review.changes[0]);
+  assert.deepEqual(places.map((p) => [p.symbol, p.parts.length, p.notes]), [['f', 2, ['One.', 'Two.']], ['g', 1, []]]);
+  assert.equal(review.changes[1].id, REST);
+  assert.equal(placesOf(review, review.changes[1]).length, 1);
 });
 
 test('long C++ scopes are shortened', () => {
@@ -35,7 +36,8 @@ test('old lines map to where they are now', () => {
 });
 
 test('a file from another program is refused', () => {
-  assert.throws(() => parseReview('{"version": 2}'));
+  assert.throws(() => parseReview('{"version": 3}'), /knows/);
+  assert.throws(() => parseReview('{"version": 1}'), /older/);
 });
 
 test('the prompt has every note with its place and code', () => {
@@ -61,7 +63,7 @@ test('a review is saved with its own checkout, found again, and deleted without 
   assert.deepEqual(await store.list(), []);
 
   const saved = await store.create(repo, 'main', async (output) => {
-    fs.writeFileSync(output, JSON.stringify({ version: 1, base: head, head, files: [], not_analysed: [], symbols: [] }));
+    fs.writeFileSync(output, JSON.stringify({ version: 2, base: head, head, files: [], not_analysed: [], parts: [], changes: [], unexplained: [] }));
   });
   assert.equal(saved.meta.title, 'First');
   assert.equal(fs.readFileSync(path.join(saved.tree, 'a.txt'), 'utf8'), 'one\n');

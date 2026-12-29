@@ -1,8 +1,9 @@
 # review-tool
 
-Prepares a code change for review. It finds the functions and classes that changed, then
-asks Claude for the preconditions, postconditions and invariants of the public ones, and for
-the tests that check each condition. The result is a JSON file that a review interface can show beside the diff.
+Prepares a code change for review. It asks Claude to sort the change into the separate things
+to review: each change in behaviour, with the preconditions, postconditions and invariants
+that it alters and the tests that check them, and each internal change. The result is a JSON
+file that a review interface can show beside the diff.
 
 It works on Python, C++ and Rust. It does not build or run the code.
 
@@ -20,44 +21,44 @@ Add `--list` to see what changed without asking Claude.
 
 ## How it works
 
-1. **Find what changed.** Tree-sitter parses both versions of each file, and functions and
-   classes are matched by name. Moved code that is otherwise the same is not reported.
+1. **Find what changed.** The tool splits the diff into parts, each a run of changed lines, and
+   uses tree-sitter to tell which function or class each part is in.
 2. **Ask Claude.** Claude Code runs in a temporary checkout of the change, with its normal
    login. It can only read files there. Hooks, MCP servers and `CLAUDE.md` files in the
    checkout are not loaded, since the change may be a stranger's.
-   Conditions are asked for in terms of the public interface only. Private code still gets a
-   summary, but no conditions: names with a leading underscore in Python, private and
-   protected members, unnamed namespaces and `static` functions in C++, and
-   anything without a `pub` in Rust.
+
+   Claude puts each part in the change it belongs to, or in more than one. Conditions are
+   those of the public interface, in its terms, and only those that the change alters. Private
+   code has none: names with a leading underscore in Python, private and protected members,
+   unnamed namespaces and `static` functions in C++, and anything without a `pub` in Rust.
 3. **Check the answer.** Claude has to copy each line it relies on. The tool looks those
    lines up, so line numbers are real, and a test that is not in the code is marked
-   `unconfirmed`. This shows that a test exists, not that Claude judged it correctly.
+   `unconfirmed`. This shows that a test exists, not that Claude judged it correctly. Parts
+   that Claude left out are listed as `unexplained`.
 
-`review.json` also lists the changed files, other than tests, in which it found nothing to
-analyse.
+`review.json` also lists the changed files that are not code. Changes to tests are used to
+judge coverage, but are not listed as something to review.
 
-To ask about one function or class in a review, pass its id and the repository:
+To ask about one change in a review, pass its id and the repository:
 
 ```sh
-echo "Why is this needed?" | review-tool ask review.json s1 -C path/to/repo
+echo "Why is this needed?" | review-tool ask review.json c1 -C path/to/repo
 ```
 
 The VS Code extension in [`extension/`](extension/README.md) shows a review beside its diff.
 
 ## Limits
 
-- Changes outside functions and classes, such as to constants and imports, are not reported
-  if the same file also has a changed function or class.
+- The whole change goes to Claude in one request, so that it can be sorted. A very large one
+  may not fit.
+- Two changes made on neighbouring lines are one part. It is then listed under both.
 - C++ is parsed before the preprocessor runs. When macros or `#if` get in the way, the tool
   reads only the longest branch of each `#if`. A
-  function that exists only in another branch is missed.
-- A change to a private function that is not in a class is only summarised. Its unchanged
-  public callers are not analysed.
+  function that exists only in another branch is not named.
 - Libraries do put public classes in a `detail` namespace, so what is in one is also left to
   Claude.
 - When a C++ function is defined outside its class, the tool does not know whether it is
   private, and leaves that to Claude.
-- C++ functions that are declared but not defined in a file are not reported as functions.
 
 ## Example
 

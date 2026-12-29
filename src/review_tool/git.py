@@ -60,9 +60,9 @@ class Repo:
     def show(self, commit: str, path: str) -> bytes:
         return self.run("cat-file", "blob", f"{commit}:{path}")
 
-    def diff(self, base: str, head: str, paths: list[str]) -> str:
+    def diff(self, base: str, head: str, paths: list[str], context: int = 3) -> str:
         out = self.run(
-            "diff", "-M", "--no-ext-diff", "--no-textconv", base, head, "--", *paths
+            "diff", "-M", f"-U{context}", "--no-color", "--no-ext-diff", "--no-textconv", base, head, "--", *paths
         )
         return out.decode(errors="replace")
 

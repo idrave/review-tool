@@ -2,7 +2,7 @@
 {
   const vscode = acquireVsCodeApi();
   const main = document.getElementById('main');
-  const answers = new Map(); // by symbol
+  const answers = new Map(); // by change
   let current;
 
   const el = (tag, props = {}, ...children) => {
@@ -23,7 +23,7 @@
         vscode.postMessage({ type: 'condition', index });
       } },
         el('span', { className: 'row' },
-          el('span', {}, `${title(c.kind)}${c.method ? ` of ${c.method}` : ''}, `, el('span', { className: c.change === 'unchanged' ? 'dim' : 'changed' }, c.change)),
+          el('span', {}, `${title(c.kind)} of ${c.owner.split('::').slice(-2).join('::')}, `, el('span', { className: 'changed' }, c.change)),
           el('span', { className: gap ? 'gap' : 'ok' }, c.change === 'removed' ? '' : coverage[c.coverage])),
         el('span', { className: 'text' }, c.text)),
       c.before ? el('p', { className: 'dim' }, `Before: ${c.before}`) : '',
@@ -43,8 +43,8 @@
       el('p', { className: a.state === 'failed' ? 'gap' : a.state === 'waiting' ? 'dim' : '' }, a.state === 'waiting' ? 'Claude is reading the code...' : a.text))));
   };
 
-  const draw = ({ symbol: s, name, first, rest }) => {
-    current = s.id;
+  const draw = ({ change: c, places }) => {
+    current = c.id;
     const input = el('textarea', { id: 'question', rows: 2, placeholder: 'Why is this needed?' });
     const ask = () => {
       const question = input.value.trim();
@@ -52,18 +52,19 @@
     };
     input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ask(); } });
     main.replaceChildren(
-      el('h1', {}, name),
-      el('p', {}, s.answered ? s.summary : 'Claude gave no answer for this one. Review it from the diff.'),
-      s.old_signature ? el('div', { className: 'signature' },
-        el('p', { className: 'dim' }, 'Signature before and after'), el('code', {}, s.old_signature), el('code', {}, s.signature)) : '',
-      s.internal ? el('p', { className: 'dim' }, 'This is internal code, so it has no conditions of its own. What it changes for callers is listed with the public code.') : '',
-      ...first.map((i) => card(s.conditions[i], i)),
-      rest.length ? el('details', {}, el('summary', {}, `${rest.length} unchanged and tested`), ...rest.map((i) => card(s.conditions[i], i))) : '',
-      s.hard_parts.length ? el('h2', {}, 'Hard to follow') : '',
-      ...s.hard_parts.map((h) => el('button', { className: 'test', onclick: send({ type: 'line', line: h.line }) },
+      el('h1', {}, c.title),
+      el('p', {}, c.summary),
+      c.conditions.length || c.id === 'rest' ? '' : el('p', { className: 'dim' }, 'This is an internal change. What callers can rely on stays the same.'),
+      c.untested ? el('p', { className: 'gap' }, `No test would catch a break in this: ${c.untested}`) : '',
+      ...c.conditions.map((condition, i) => card(condition, i)),
+      el('h2', {}, 'Code in this change'),
+      ...places.map((p) => el('button', { className: 'test', onclick: send({ type: 'line', path: p.path, side: p.side, line: p.line }) },
+        el('code', {}, p.name), ...p.notes.map((note) => el('span', { className: 'dim' }, note)))),
+      c.hard_parts.length ? el('h2', {}, 'Hard to follow') : '',
+      ...c.hard_parts.map((h) => el('button', { className: 'test', onclick: send({ type: 'line', path: h.path, side: 'new', line: h.line }) },
         el('span', { className: 'dim' }, `Line ${h.line}`), el('span', {}, h.explanation))),
       el('h2', {}, 'Ask Claude'),
-      el('label', { htmlFor: 'question', className: 'dim' }, 'A question about this code'),
+      el('label', { htmlFor: 'question', className: 'dim' }, 'A question about this change'),
       input, el('button', { className: 'primary', onclick: ask }, 'Ask'),
       el('div', { id: 'answers' }));
     drawAnswers();
@@ -71,13 +72,13 @@
   };
 
   addEventListener('message', ({ data }) => {
-    if (data.type === 'symbol') draw(data);
+    if (data.type === 'change') draw(data);
     else if (data.type === 'answer') {
-      const [symbol] = data.id.split('/');
-      if (!answers.has(symbol)) answers.set(symbol, new Map());
-      answers.get(symbol).set(data.id, data);
+      const [change] = data.id.split('/');
+      if (!answers.has(change)) answers.set(change, new Map());
+      answers.get(change).set(data.id, data);
       drawAnswers();
-      if (symbol === current) document.querySelector('#answers > :last-child')?.scrollIntoView({ block: 'nearest' });
+      if (change === current) document.querySelector('#answers > :last-child')?.scrollIntoView({ block: 'nearest' });
     }
   });
   vscode.postMessage({ type: 'ready' });

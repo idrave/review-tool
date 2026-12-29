@@ -1,24 +1,44 @@
 import * as vscode from 'vscode';
-import { describe, FileChange, needsTest, Review, ReviewSymbol, shortName } from './model';
+import { Change, describe, FileChange, needsTest, Place, placesOf, REST, Review, shortName, startOf } from './model';
 
-/** The changed functions and classes, with a checkbox for each one reviewed. */
-export class SymbolList implements vscode.TreeDataProvider<ReviewSymbol> {
-  constructor(private readonly review: Review, private readonly done: Set<string>) {}
-  getChildren(symbol?: ReviewSymbol) { return symbol ? [] : [...this.review.symbols].sort((a, b) => Number(a.internal) - Number(b.internal)); }
-  getParent() { return undefined; }
-  getTreeItem(symbol: ReviewSymbol): vscode.TreeItem {
-    const item = new vscode.TreeItem(shortName(symbol.name));
-    item.id = symbol.id;
-    item.description = describe(symbol);
-    item.tooltip = `${symbol.signature}\n${symbol.path}:${symbol.start}`;
-    item.iconPath = symbol.conditions.some(needsTest)
-      ? new vscode.ThemeIcon('warning', new vscode.ThemeColor('list.warningForeground'))
-      : new vscode.ThemeIcon(symbol.kind === 'class' ? 'symbol-class' : 'symbol-method');
+/** The changes to review, each with the code it is in and a checkbox. */
+export class ChangeList implements vscode.TreeDataProvider<Change | Place> {
+  private readonly places: Map<string, Place[]>;
+  constructor(private readonly review: Review, private readonly done: Set<string>) {
+    this.places = new Map(review.changes.map((c) => [c.id, placesOf(review, c)]));
+  }
+  getChildren(item?: Change | Place): (Change | Place)[] {
+    if (!item) return this.review.changes;
+    return 'id' in item ? this.places.get(item.id)! : [];
+  }
+  getParent(item: Change | Place) { return 'id' in item ? undefined : this.review.changes.find((c) => c.id === item.change); }
+  getTreeItem(item: Change | Place): vscode.TreeItem {
+    return 'id' in item ? this.changeItem(item) : this.placeItem(item);
+  }
+  private changeItem(change: Change) {
+    const item = new vscode.TreeItem(change.title, vscode.TreeItemCollapsibleState.Expanded);
+    item.id = change.id;
+    item.description = describe(change);
+    item.tooltip = change.summary;
+    item.iconPath = change.id === REST ? new vscode.ThemeIcon('question')
+      : !change.conditions.length ? new vscode.ThemeIcon('wrench')
+        : change.conditions.some(needsTest)
+          ? new vscode.ThemeIcon('warning', new vscode.ThemeColor('list.warningForeground'))
+          : new vscode.ThemeIcon('symbol-event');
     item.checkboxState = {
-      state: this.done.has(symbol.id) ? vscode.TreeItemCheckboxState.Checked : vscode.TreeItemCheckboxState.Unchecked,
+      state: this.done.has(change.id) ? vscode.TreeItemCheckboxState.Checked : vscode.TreeItemCheckboxState.Unchecked,
       tooltip: 'Reviewed',
     };
-    item.command = { command: 'reviewTool.showSymbol', title: 'Show', arguments: [symbol.id] };
+    item.command = { command: 'reviewTool.showChange', title: 'Show', arguments: [change.id] };
+    return item;
+  }
+  private placeItem(place: Place) {
+    const item = new vscode.TreeItem(place.symbol ? shortName(place.symbol) : place.path.split('/').pop()!);
+    const { side, line } = startOf(place.parts[0]);
+    item.id = `${place.change}/${place.path}/${place.symbol}`;
+    item.description = place.parts.every((p) => !p.new) ? 'removed' : `line ${line}`;
+    item.tooltip = [`${place.path}:${line}`, ...place.notes].join('\n');
+    item.command = { command: 'reviewTool.showChange', title: 'Show', arguments: [place.change, place.path, side, line] };
     return item;
   }
 }
