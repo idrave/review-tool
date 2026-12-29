@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 from .analysis import Analysis
-from .claude import ClaudeError, ask, ask_text, build_question
+from .claude import WORKFLOWS, ClaudeError, ask, ask_text, build_question
 from . import github, reviews
 from .git import GitError, Repo
 from .report import render
@@ -66,6 +66,10 @@ def main(argv: list[str] | None = None) -> int:
     analyse.add_argument("-C", "--repo", default=".", help="the repository (default: here)")
     analyse.add_argument("-o", "--output", default="review.json")
     analyse.add_argument("--model", help="the Claude model to use")
+    analyse.add_argument("--workflow", choices=WORKFLOWS, default="one", help="how many steps to ask Claude in")
+    analyse.add_argument("--effort", help="how hard Claude works at it, such as medium or high")
+    analyse.add_argument("--model-for", action="append", default=[], metavar="STEP=MODEL",
+                         help="another model for one step, such as tests=sonnet")
     analyse.add_argument("--exact-base", action="store_true",
                          help="compare with base itself, not with where head branched off")
     analyse.add_argument("--list", action="store_true",
@@ -179,7 +183,9 @@ def main(argv: list[str] | None = None) -> int:
             review = analysis.run(lambda prompt: {"changes": []})
         else:
             with repo.checkout(analysis.head) as tree:
-                review = analysis.run(lambda prompt: ask(prompt, tree, args.model), note)
+                models = dict(m.split("=", 1) for m in args.model_for)
+                review = analysis.run(lambda prompt: ask(prompt, tree, args.model, workflow=args.workflow,
+                                                         models=models, effort=args.effort), note)
         Path(args.output).write_text(json.dumps(review, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         print(f"Wrote {args.output}", file=sys.stderr)
         return 0
