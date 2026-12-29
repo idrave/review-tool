@@ -29,11 +29,13 @@ Add `--list` to see what changed without asking Claude.
    lines up, so line numbers are real, and a test that is not in the code is marked
    `unconfirmed`. This shows that a test exists, not that Claude judged it correctly.
 
-`review.json` also lists the changed files that were not analysed, so nothing is dropped
-silently.
+`review.json` also lists the changed files, other than tests, in which it found nothing to
+analyse.
 
 ## Limits
 
+- Changes outside functions and classes, such as to constants and imports, are not reported
+  if the same file also has a changed function or class.
 - C++ is parsed before the preprocessor runs. When macros or `#if` get in the way, the tool
   reads only the longest branch of each `#if`. A
   function that exists only in another branch is missed.
