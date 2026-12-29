@@ -5,7 +5,6 @@ import subprocess
 from pathlib import Path
 
 LINE = {"type": "string", "description": "One whole line, copied exactly from the file."}
-COVERAGE = ["full", "partial", "none"]
 
 
 def _object(**properties):
@@ -38,18 +37,23 @@ SCHEMA = _object(
                     path={"type": "string"},
                     side={"enum": ["new", "old"]},
                     line=LINE,
-                    tests={
+                    cases={
                         "type": "array",
                         "items": _object(
-                            path={"type": "string"},
-                            name={"type": "string"},
-                            level={"enum": ["unit", "component", "integration"]},
-                            through=_object(path={"type": "string"}, line=LINE),
-                            lines={"type": "array", "items": LINE},
+                            text={"type": "string"},
+                            tests={
+                                "type": "array",
+                                "items": _object(
+                                    path={"type": "string"},
+                                    name={"type": "string"},
+                                    level={"enum": ["unit", "component", "integration"]},
+                                    through=_object(path={"type": "string"}, line=LINE),
+                                    lines={"type": "array", "items": LINE},
+                                ),
+                            },
+                            weak={"type": "string"},
                         ),
                     },
-                    coverage={"enum": COVERAGE},
-                    missing={"type": "string"},
                 ),
             },
             untested={"type": "string"},
@@ -121,10 +125,16 @@ For each change, give:
   caller sees through the other methods afterwards. For one that reorders entries, that is
   whether every entry is still there and whether lookups find it at its new position.
   If the change alters what is left when an operation fails, list what a caller can still
-  rely on after each kind of failure. Give each guarantee a condition of its own when it
-  could break without the others, so that a tested one does not hide an untested one.
-  What happens when a caller breaks a precondition belongs in on_violation of that
-  precondition, never in a condition of its own. A condition is something that a caller can
+  rely on after each kind of failure.
+  Split them by this rule, so that two reviewers would get the same list: one condition for
+  each owner and each situation that a caller can be in, such as "stopping while recording",
+  "stopping when nothing is recorded" and "stopping fails". All that a caller sees in one
+  situation is one condition, and each thing to check in it is one of its cases. Never split
+  one situation over several conditions, and never join two.
+  When a call refuses to act because of its arguments or the state it is called in, that is a
+  precondition, and what the caller gets, such as an error or a return code, is its
+  on_violation. A failure that the caller could not prevent is a postcondition. What happens
+  when a caller breaks a precondition is never in a condition of its own. A condition is something that a caller can
   rely on or must do, so do not list a warning that something is not guaranteed. List a cost
   in time or memory only if it is new for a method that existed before and could catch a
   caller out.
@@ -147,8 +157,8 @@ For each change, give:
     after its kind if that is not clear: SambaControl.SetDebugLevel, "service ~/stop of the
     player", "topic ~/is_active". If several nodes offer it, each with code of its own,
     name the node and give each node its own conditions, because one can be tested and another
-    not. If several calls of one server change in the same way, make one condition of it, name
-    them all in its text, and give the coverage of the one that is tested least. For level code, the class or function that it belongs to, by the name that its users write, such as
+    not. If several calls of one server change in the same way, make one condition of it,
+    and name them all in its text. For level code, the class or function that it belongs to, by the name that its users write, such as
     TTLCache.expire. In C++ leave out the namespaces, and if users only know a class by a
     public alias, give the alias: map::merge, not detail::table::merge.
   - follows: true only if it is a consequence of the first condition of this change, so that
@@ -159,7 +169,7 @@ For each change, give:
     it was before. Write it for someone who sees only the public interface, in terms of
     parameters, results, errors and public members. Never name or describe private members,
     helpers, data structures or algorithms. If a condition cannot be put that way, the
-    change is internal. The same goes for before, on_violation and missing. In C++, what is
+    change is internal. The same goes for before, on_violation and cases. In C++, what is
     in a namespace such as detail is internal, except for a class that a public alias names.
   - before: what held before the change. "" if nothing did.
   - on_violation: for a precondition, what happens when it is not met, such as the error
@@ -169,9 +179,24 @@ For each change, give:
     and the change does not update them, name them. "" if they notice nothing, or for level code.
   - path, side and line: the one line of code that best shows the condition, and its file.
     This may be internal code. Use side "old" only for code that the change removed.
-  - tests: the tests that check it. For a precondition, look for tests of the error. In
-    lines, give the lines that would fail if the condition did not hold: the assertions,
-    not the setup. Take them from the body of that test. If a helper does the asserting,
+  - cases: what a test would have to check for this condition to be safe, one by one. The tool
+    counts these to say how well the condition is tested, so list all of them, also the ones
+    without a test. Go through this list and add nothing else:
+    1. each thing that the caller sees in this situation, such as a return code, an error text,
+       a field or an effect: one case each. For a precondition that is what on_violation says.
+    2. each call or method that the condition is for, if there are several with code of their
+       own: one case each, instead of those of 1 if they all give the same result.
+    3. each different way into the situation that has a branch of its own in the changed code.
+    For an invariant, the cases are instead the changed methods that could break it.
+    Do not add combinations of these, unusual inputs that take the same path, or anything that
+    did not change.
+    For each case:
+    - text: what is checked, in at most fifteen words, such as "return_code is 1".
+    - weak: a wrong result for this very case that the tests given would let pass, such as "any
+      nonzero code passes". "" if there is none, or no tests. Do not name what other cases check.
+    - tests: the tests that check this case. [] if none does. One test can check several cases.
+    For each test, lines are the lines that would fail if this case did not hold: the
+    assertions, not the setup. Take them from the body of that test. If a helper does the asserting,
     give the line that calls it. Copy the test's name exactly as it is written in the file. If a
     whole script is one test, its name is the file's name.
     level says how the test reaches the code:
@@ -186,18 +211,13 @@ For each change, give:
     For a condition at the process level, look for all three. Component and integration tests
     are often in a folder, package or language of their own, such as system_tests, e2e, launch
     tests or shell scripts, and name the call, topic or service and not the code behind it.
-  - coverage: "full" if the tests would catch any realistic violation, on every path through
-    the code that matters, "partial" if they would catch some and miss others, "none" only
-    if they would catch none.
-    Judge it from the tests of every level together.
-  - missing: for "partial" or "none", the case that no test covers. Otherwise "".
 - untested: for an internal change, the behaviour it has to preserve that no test would catch
   it breaking, in one sentence. "" if the tests would catch it, or for a change in behaviour.
 - hard_parts: changed lines a competent reader would still find hard to follow, each with a
   short explanation. Leave it empty if there are none.
 
-Judge coverage from what a test does, not from its name. A test that only runs the code
-does not cover a condition. Only state what the code supports. Leave out a condition that
+Judge a test by what it does, not by its name. A test that only runs the code
+does not check a case. Only state what the code supports. Leave out a condition that
 you are unsure of. The reviewer never sees the ids of the parts, so name code by its function
 or file in every text.
 

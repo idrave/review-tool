@@ -28,6 +28,17 @@ def only_unit_tested(condition: dict) -> bool:
             and not any(t["found"] and t["level"] in {"component", "integration"} for t in condition["tests"]))
 
 
+MARK = {"full": "x", "partial": "~", "none": " ", "unconfirmed": "?"}
+
+
+def _tests(tests: list[dict]) -> list[str]:
+    out = []
+    for t in tests:
+        lines = ", ".join(str(l["line"] or "?") for l in t["lines"])
+        out.append(f"    {TESTED_BY[t.get('level', 'unit')]}: {t['path']}:{t['line'] or '?'} {t['name']} (lines {lines})")
+    return out
+
+
 def _place(part: dict) -> str:
     if not (part["new"] or part["old"]):
         return f"{part['path']}  ({part['what']})"
@@ -57,11 +68,13 @@ def render(review: dict) -> str:
             out += [f"    before: {c['before']}"] if c["before"] else []
             out += [f"    otherwise: {c['on_violation']}"] if c["on_violation"] else []
             out += [f"    existing clients: {c['clients']}"] if c.get("clients") else []
-            for t in c["tests"]:
-                lines = ", ".join(str(l["line"] or "?") for l in t["lines"])
-                out.append(f"    {TESTED_BY[t.get('level', 'unit')]}: {t['path']}:{t['line'] or '?'} {t['name']} (lines {lines})")
+            for case in c.get("cases") or [{"tests": c["tests"]}]:
+                if "text" in case:
+                    weak = f" (would pass: {case['weak']})" if case["weak"] else ""
+                    out.append(f"    [{MARK[case['checked']]}] {case['text']}{weak}")
+                out += _tests(case["tests"])
             out += ["    NO COMPONENT TEST: only unit tests check this"] if only_unit_tested(c) else []
-            out += [f"    missing: {c['missing']}"] if c["missing"] else []
+            out += [f"    missing: {c['missing']}"] if c["missing"] and not c.get("cases") else []
         if change["untested"]:
             out += ["", f"  NO TEST would catch: {change['untested']}"]
         out += ["", "  code:"]

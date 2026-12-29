@@ -5,12 +5,15 @@ export interface TestRef {
   path: string; name: string; line: number | null; lines: TestLine[]; found: boolean;
   level?: 'unit' | 'component' | 'integration' | 'unconfirmed'; through?: string;
 }
+/** One thing that a test would have to check for a condition to be safe. */
+export interface Case { text: string; weak: string; checked: Condition['coverage']; tests: TestRef[] }
 export interface Condition {
   kind: 'precondition' | 'postcondition' | 'invariant';
   level?: 'code' | 'process'; clients?: string; // what clients that are not updated notice
   owner: string; follows?: boolean; change: 'added' | 'removed' | 'changed';
   text: string; before: string; on_violation: string; missing: string;
   path: string; side: 'new' | 'old'; code: string; line: number | null;
+  cases?: Case[]; // absent in older reviews, where Claude judged the coverage itself
   tests: TestRef[]; coverage: 'full' | 'partial' | 'none' | 'unconfirmed';
 }
 export interface HardPart { path: string; line: number; code: string; explanation: string }

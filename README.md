@@ -33,6 +33,9 @@ Add `--list` to see what changed without asking Claude.
    those of the public interface, in its terms, and only those that the change alters. Private
    code has none: names with a leading underscore in Python, private and protected members,
    unnamed namespaces and `static` functions in C++, and anything without a `pub` in Rust.
+   For each condition it lists the cases that a test has to check, and the tests of each. The
+   tool counts those to call a condition tested, partly tested or not tested, so that you can
+   see what a label rests on.
 3. **Check the answer.** Claude has to copy each line it relies on. The tool looks those
    lines up, so line numbers are real, and a test that is not in the code is marked
    `unconfirmed`. This shows that a test exists, not that Claude judged it correctly. Parts

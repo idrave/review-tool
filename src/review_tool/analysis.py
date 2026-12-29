@@ -41,6 +41,33 @@ def _end_of_test(text: str, start: int) -> int:
     return len(lines)
 
 
+def _coverage(cases: list[dict]) -> str:
+    """How well a condition is tested, counted from its cases and not judged by Claude."""
+    checked = {c["checked"] for c in cases} or {"none"}
+    if checked <= {"full"}:
+        return "full"
+    if checked & {"full", "partial"}:
+        return "partial"
+    return "unconfirmed" if "unconfirmed" in checked else "none"
+
+
+def _missing(cases: list[dict]) -> str:
+    says = lambda text: text.strip().rstrip(".")
+    none = "; ".join(says(c["text"]) for c in cases if c["checked"] in {"none", "unconfirmed"})
+    weak = [f"Weakly tested: {says(c['text'])} ({says(c['weak'])})." for c in cases if c["checked"] == "partial"]
+    return " ".join(([f"Not tested: {none}."] if none else []) + weak)
+
+
+def _merged(tests: list[dict]) -> list[dict]:
+    """The tests of all cases, each once, with the lines from all of them."""
+    merged: dict[tuple[str, str], dict] = {}
+    for test in tests:
+        known = merged.setdefault((test["path"], test["name"]), {**test, "lines": []})
+        known["lines"] += [l for l in test["lines"] if l not in known["lines"]]
+        known["found"] = known["found"] or test["found"]
+    return list(merged.values())
+
+
 def _last_name(name: str) -> str:
     return re.split(r"::|\.", name.removesuffix("()"))[-1]
 
@@ -256,6 +283,12 @@ class Analysis:
         return {"path": test["path"], "name": test["name"], "line": at, "lines": lines, "found": found,
                 "level": level, "through": through["line"].strip() if level != "unit" else ""}
 
+    def _check_case(self, case: dict) -> dict:
+        tests = [self._check_test(t) for t in case["tests"]]
+        found = [t for t in tests if t["found"]]
+        checked = "none" if not tests else "unconfirmed" if not found else "partial" if case["weak"] else "full"
+        return {"text": case["text"], "weak": case["weak"] if found else "", "checked": checked, "tests": tests}
+
     def _locate(self, path: str, side: str, line: str, parts: list[dict], owner="") -> int | None:
         """Where a cited line is: in the change's parts, in its owner, or the only one in the file."""
         path_then = self._old_path(path) if side == "old" else path
@@ -291,14 +324,12 @@ class Analysis:
             level = given.get("level", "code")
             if level == "code" and self._is_internal(given["owner"]):
                 continue
-            tests = [self._check_test(t) for t in given["tests"]]
-            coverage = given["coverage"]
-            if coverage != "none" and not any(t["found"] for t in tests):
-                coverage = "unconfirmed"
+            cases = [self._check_case(c) for c in given["cases"]]
+            tests = _merged([t for c in cases for t in c["tests"]])
             conditions.append(
                 {
                     **{k: given[k] for k in ("kind", "owner", "change", "text", "before",
-                                             "on_violation", "path", "side", "missing")},
+                                             "on_violation", "path", "side")},
                     "level": level,
                     "clients": given.get("clients", "") if level == "process" else "",
                     "code": given["line"],
@@ -306,8 +337,10 @@ class Analysis:
                                           given["owner"]),
                     "follows": given.get("follows", False) and bool(conditions)
                     and given["kind"] != "precondition",
+                    "cases": cases,
                     "tests": tests,
-                    "coverage": coverage,
+                    "coverage": _coverage(cases),
+                    "missing": _missing(cases),
                 }
             )
         hard = []

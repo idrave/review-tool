@@ -38,8 +38,11 @@ def answer(**changes):
         "kind": "precondition", "change": "added", "text": "n is not negative.", "before": "",
         "owner": "half", "on_violation": "Raises ValueError.", "path": "half.py", "side": "new", "line": "if n < 0:",
         "tests": [{"path": "test_half.py", "name": "test_negative", "lines": ["with raises(ValueError):"]}],
-        "coverage": "full", "missing": "", **changes,
+        **changes,
     }
+    # Most of these tests need only one case.
+    tests = condition.pop("tests")
+    condition.setdefault("cases", [{"text": "ValueError is raised", "weak": "", "tests": tests}])
     return {"changes": [{
         "title": "Negative numbers are refused", "summary": "Halves n.", "conditions": [condition],
         "untested": "", "parts": [{"id": "p1", "note": "Checks n."}], "hard_parts": [],
@@ -71,6 +74,23 @@ def test_a_test_that_is_not_there_does_not_count(repo, test):
     found = check(repo, tests=[test])
     assert not found["tests"][0]["found"]
     assert found["coverage"] == "unconfirmed"
+
+
+def test_coverage_is_counted_from_the_cases(repo):
+    good = {"path": "test_half.py", "name": "test_negative", "lines": ["with raises(ValueError):"]}
+    case = lambda text, tests=(), weak="": {"text": text, "weak": weak, "tests": list(tests)}
+    covered = lambda *cases: check(repo, cases=list(cases))
+    assert covered(case("a", [good]), case("b", [good]))["coverage"] == "full"
+    found = covered(case("a", [good]), case("b."), case("c", [good], "any error passes"))
+    assert found["coverage"] == "partial"
+    assert [c["checked"] for c in found["cases"]] == ["full", "none", "partial"]
+    assert found["missing"] == "Not tested: b. Weakly tested: c (any error passes)."
+    assert len(found["tests"]) == 1  # one test for two cases is one test
+    assert covered(case("a", [good], "any error passes"))["coverage"] == "partial"
+    assert covered(case("a"), case("b", weak="x"))["coverage"] == "none"
+    assert covered()["coverage"] == "none"
+    review = Analysis(repo, "HEAD^", "HEAD").run(lambda p: answer(cases=[case("a", [good]), case("b")]))
+    assert "[x] a\n" in render(review) and "[ ] b\n" in render(review)
 
 
 def test_a_definition_wins_over_a_mention(repo):
@@ -345,7 +365,7 @@ def service(repo):
 
 def of_service(service, level="component", through="start_server", **changes):
     given = {"level": "process", "owner": "service ~/stop", "clients": "They have to be rebuilt.",
-             "path": "server.py", "line": "return 2", "coverage": "full",
+             "path": "server.py", "line": "return 2",
              "tests": [{"path": "e2e/stop.sh", "name": "stop.sh", "lines": ["call stop | grep 2"],
                         "level": level, "through": {"path": "e2e/stop.sh", "line": through}}], **changes}
     seen = []

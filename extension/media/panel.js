@@ -17,6 +17,16 @@
   const testLevel = { unit: 'Unit test', component: 'Component test', integration: 'Integration test', unconfirmed: 'Not confirmed that it goes through the interface' };
   let unitOnly = []; // for each condition, whether no test checks it as a client
 
+  const mark = { full: '✓', partial: '~', none: '✗', unconfirmed: '?' };
+  // The extension knows a test by its place in the condition's own list.
+  const testOf = (c, index, t) => el('button', {
+    className: 'test', disabled: !t.line,
+    onclick: send({ type: 'test', index, test: c.tests.findIndex((o) => o.path === t.path && o.name === t.name) }),
+  },
+  el('code', {}, t.name),
+  c.level === 'process' && testLevel[t.level] ? el('span', {}, testLevel[t.level]) : '',
+  el('span', { className: 'dim' }, t.found ? t.path : `${t.path}, not confirmed`));
+
   const card = (c, index) => {
     const gap = c.coverage !== 'full' && c.change !== 'removed';
     const box = el('section', { className: 'card' });
@@ -33,12 +43,14 @@
       c.on_violation ? el('p', { className: 'dim' }, `Otherwise: ${c.on_violation}`) : '',
       c.clients ? el('p', { className: 'dim' }, `Existing clients: ${c.clients}`) : '',
       c.line ? '' : el('p', { className: 'gap' }, 'The line that Claude cited for this was not found in the code.'),
-      ...c.tests.map((t, test) => el('button', { className: 'test', disabled: !t.line, onclick: send({ type: 'test', index, test }) },
-        el('code', {}, t.name),
-        c.level === 'process' && testLevel[t.level] ? el('span', {}, testLevel[t.level]) : '',
-        el('span', { className: 'dim' }, t.found ? t.path : `${t.path}, not confirmed`))),
+      ...(c.cases ?? []).map((k) => el('div', { className: `case ${k.checked === 'full' ? 'covered' : 'open'}` },
+        el('span', { className: k.checked === 'full' ? 'ok' : 'gap' }, mark[k.checked]),
+        el('div', {}, el('span', {}, k.text),
+          k.checked === 'full' ? '' : el('span', { className: 'gap' }, k.weak && k.checked === 'partial' ? `Weakly tested: ${k.weak}` : k.checked === 'unconfirmed' ? 'The cited test was not found' : 'No test'),
+          ...k.tests.map((t) => testOf(c, index, t))))),
+      ...(c.cases?.length ? [] : c.tests).map((t) => testOf(c, index, t)),
       unitOnly[index] ? el('p', { className: 'gap' }, 'Only unit tests check this. No test found goes through the interface as a client does.') : '',
-      gap && c.missing ? el('p', { className: 'gap' }, c.missing) : '',
+      gap && c.missing && !c.cases?.length ? el('p', { className: 'gap' }, c.missing) : '',
       gap || unitOnly[index] ? el('button', { className: 'secondary', onclick: send({ type: 'note', index }) }, 'Draft a note asking for a test') : '');
     return box;
   };

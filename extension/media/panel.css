@@ -30,6 +30,9 @@ p.gap { font-weight: 400; }
 .secondary:hover { background: var(--vscode-button-secondaryHoverBackground); }
 textarea { font: inherit; resize: vertical; padding: 6px 8px; color: var(--vscode-input-foreground); background: var(--vscode-input-background); border: 1px solid var(--vscode-input-border, transparent); border-radius: 3px; }
 details { display: flex; flex-direction: column; }
+.case { display: flex; gap: 8px; }
+.case > div { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 4px; }
+.case > div > .gap { font-weight: 400; }
 details .card, details .test { margin-top: 10px; }
 details > .test { width: 100%; box-sizing: border-box; }
 summary { cursor: pointer; padding: 4px 0; }
