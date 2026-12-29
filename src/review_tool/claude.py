@@ -191,8 +191,8 @@ For each change, give:
   - cases: what a test would have to check for this condition to be safe, one by one. The tool
     counts these to say how well the condition is tested, so list all of them, also the ones
     without a test, and nothing else:
-    1. each thing that the caller sees in this situation: one case each. For a precondition that
-       is what on_violation says.
+    1. each thing that the caller sees in this situation: one case each, so a result
+       code and its text are two. For a precondition that is each thing in on_violation.
     2. each call or method that the condition is for, if there are several with code of their
        own: one case each, instead of those of 1 if they all give the same result.
     3. each different way into the situation that has a branch of its own, in the changed code
@@ -228,8 +228,16 @@ For each change, give:
 - problems: possible bugs, where the code does not do what a condition, or a definition, comment
   or caller of it, says that it does. List one only if you can follow the code to a wrong result
   that someone would notice, and only if this change brings it in or makes a promise that older
-  code does not keep. For each condition, ask what has to be true for it to hold every time, on
-  every path, and look for a way in which it is not. When you find one, look for the same fault in
+  code does not keep. For each condition, ask what has to be true for it to hold every time, and
+  follow the calls it rests on to see whether it is:
+  - inputs: values at the edges, empty or missing, and of every type that is allowed;
+  - failures: a step that fails half way, or a called function that fails or does nothing without
+    its caller finding out;
+  - time: what another thread, call or process can change between a check and what relies on it,
+    and what happens on a repeated call;
+  - callers: code that relied on what this change alters.
+
+  When you find one, look for the same fault in
   similar code of this change, and list it there too. A missing test, a matter of style and a mere
   possibility are not bugs. [] if there are none. A condition with a problem still says what the
   code is meant to promise. For each:
