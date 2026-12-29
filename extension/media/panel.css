@@ -20,6 +20,7 @@ button:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 1
 .gap { color: var(--vscode-list-warningForeground); }
 p.gap { font-weight: 400; }
 .test { display: flex; flex-direction: column; gap: 2px; padding: 7px 10px; border: 1px solid var(--vscode-widget-border, var(--vscode-panel-border)); border-radius: 4px; }
+.test > span { max-width: 100%; overflow-wrap: anywhere; }
 .test:hover:enabled { background: var(--vscode-list-hoverBackground); }
 .test:disabled { cursor: default; }
 .primary, .secondary { padding: 6px 12px; border-radius: 3px; text-align: center; }
