@@ -1,5 +1,6 @@
 """The few git operations the analysis needs."""
 
+import os
 import subprocess
 import tempfile
 from contextlib import contextmanager
@@ -25,7 +26,9 @@ class Repo:
     def run(self, *args) -> bytes:
         # Hooks are off: checking out someone's change must not run anything.
         cmd = ["git", "-c", "core.hooksPath=/dev/null", "-C", str(self.path), *args]
-        done = subprocess.run(cmd, capture_output=True)
+        # Nor may git wait for a password: there may be nobody to type it.
+        env = {**os.environ, "GIT_TERMINAL_PROMPT": "0"}
+        done = subprocess.run(cmd, capture_output=True, stdin=subprocess.DEVNULL, env=env)
         if done.returncode:
             raise GitError(done.stderr.decode(errors="replace").strip())
         return done.stdout

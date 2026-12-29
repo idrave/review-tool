@@ -23,7 +23,7 @@ uv tool install --editable .   # the review-tool command, or: pip install -e .
 cd extension
 npm install
 npm run package
-code --install-extension review-tool-0.2.2.vsix
+code --install-extension review-tool-0.3.0.vsix
 ```
 
 If `review-tool` is in a virtual environment, set **Review Tool: Command** to its full path,
@@ -31,9 +31,13 @@ such as `/home/me/review-tool/.venv/bin/review-tool`.
 
 ## Use
 
-1. Open the repository in VS Code and run **Review Tool: Review a Change...**.
-2. Choose the branch or commit to review, and what to compare it with. Claude's analysis
-   takes a minute or more.
+1. Run **Review Tool: Review a Pull Request...** and give its link, or its number if its
+   repository is open. This needs the [GitHub CLI](https://cli.github.com), signed in. For a
+   change that is not a pull request, open its repository and run **Review Tool: Review a
+   Change...**, then choose the branch or commit and what to compare it with.
+2. Claude's analysis takes a minute or more. A pull request that was already prepared opens
+   at once. [Prepare them ahead of time](../README.md#prepare-pull-requests-ahead-of-time) to
+   have them all ready.
 3. The review opens in a new window. It may start in Restricted Mode, where the review
    works but most language features do not. To use those, and to send notes, select
    **Manage** in the banner and trust the window.

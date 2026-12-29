@@ -39,6 +39,35 @@ Add `--list` to see what changed without asking Claude.
 `review.json` also lists the changed files that are not code. Changes to tests are used to
 judge coverage, but are not listed as something to review.
 
+### Prepare pull requests ahead of time
+
+These commands need the [GitHub CLI](https://cli.github.com), signed in.
+
+```sh
+review-tool prepare https://github.com/owner/name/pull/12   # save a review of a pull request
+review-tool pending                      # list the pull requests that wait for your review
+review-tool pending --prepare            # also prepare those that are not ready
+review-tool open owner/name#12           # open a prepared review in VS Code
+```
+
+`prepare` also takes a pull request's number inside its repository, or a base and a head. A
+pull request is analysed again only when it has new commits. `list` and `delete` manage what
+is saved, which is in `~/.local/share/review-tool`. Your branches and files are not changed.
+
+The tool needs a local clone of each repository. Say where yours are in
+`~/.config/review-tool/config.toml`:
+
+```toml
+clones = ["~/Documents"]   # clones, or folders that have clones directly in them
+```
+
+For an agent or a scheduled job, add `--json` to `pending`, `prepare` or `list`. In `pending`,
+`status` is `ready`, `outdated` (there are new commits since) or `not prepared`, and `error`
+says why one could not be prepared. The job has to run on the computer with the clones, as you,
+since it uses your GitHub and Claude Code logins.
+
+### Ask a question
+
 To ask about one change in a review, pass its id and the repository:
 
 ```sh

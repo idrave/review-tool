@@ -2,7 +2,7 @@
   "name": "review-tool",
   "displayName": "Review Tool",
   "description": "Review a code change beside its conditions and the tests that check them",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "publisher": "idrave",
   "license": "MIT",
   "repository": {
@@ -33,6 +33,11 @@
       {
         "command": "reviewTool.start",
         "title": "Review a Change...",
+        "category": "Review Tool"
+      },
+      {
+        "command": "reviewTool.startPullRequest",
+        "title": "Review a Pull Request...",
         "category": "Review Tool"
       },
       {
@@ -163,7 +168,7 @@
       {
         "view": "reviewTool.changes",
         "when": "!reviewTool.active",
-        "contents": "Claude reads a change and prepares its conditions and tests. The review then opens in a new window.\n[Review a change](command:reviewTool.start)\n[Open a saved review](command:reviewTool.open)"
+        "contents": "Claude reads a change and prepares its conditions and tests. The review then opens in a new window.\n[Review a pull request](command:reviewTool.startPullRequest)\n[Review a branch or commit](command:reviewTool.start)\n[Open a saved review](command:reviewTool.open)"
       },
       {
         "view": "reviewTool.notes",

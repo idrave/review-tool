@@ -47,7 +47,7 @@ test('the prompt has every note with its place and code', () => {
   assert.match(text, /1\. a\.py, lines 3 to 4, before the change:\n\n    x\n    y\n\nWhy\?/);
 });
 
-test('a review is saved with its own checkout, found again, and deleted without a trace', async () => {
+test('saved reviews are found in each place, and deleted without a trace', async () => {
   const tmp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'review-tool-')));
   const repo = path.join(tmp, 'repo');
   const run = (...args: string[]) => execFileSync('git', ['-C', repo, '-c', 'user.name=t', '-c', 'user.email=t@example.com', '-c', 'commit.gpgsign=false', ...args]).toString();
@@ -56,21 +56,23 @@ test('a review is saved with its own checkout, found again, and deleted without 
   fs.writeFileSync(path.join(repo, 'a.txt'), 'one\n');
   run('add', '.');
   run('commit', '-qm', 'First');
-  const head = run('rev-parse', 'HEAD').trim();
-  const store = new Store(path.join(tmp, 'storage'));
+  const roots = [path.join(tmp, 'new'), path.join(tmp, 'old')];
+  const add = (root: string, created: string) => {
+    const dir = path.join(root, 'r-1');
+    fs.mkdirSync(dir, { recursive: true });
+    run('worktree', 'add', '-q', '--detach', path.join(dir, 'tree'));
+    fs.writeFileSync(path.join(dir, 'meta.json'), JSON.stringify({ repo, title: created, branch: '', created }));
+  };
+  add(roots[0], '2026-01-02T00:00:00.000+00:00');
+  add(roots[1], '2026-01-01T00:00:00.000Z');
+  fs.mkdirSync(path.join(roots[0], 'r-2')); // still being prepared
+  const store = new Store(roots);
 
-  await assert.rejects(store.create(repo, '', async () => { throw new Error('no'); }));
-  assert.deepEqual(await store.list(), []);
-
-  const saved = await store.create(repo, 'main', async (output) => {
-    fs.writeFileSync(output, JSON.stringify({ version: 2, base: head, head, files: [], not_analysed: [], parts: [], changes: [], unexplained: [] }));
-  });
-  assert.equal(saved.meta.title, 'First');
-  assert.equal(fs.readFileSync(path.join(saved.tree, 'a.txt'), 'utf8'), 'one\n');
-  assert.equal((await store.at(saved.tree))?.dir, saved.dir);
+  const all = await store.list();
+  assert.deepEqual(all.map((s) => path.dirname(s.dir)), roots);
+  assert.equal((await store.at(all[1].tree))?.dir, all[1].dir);
   assert.equal(await store.at(repo), undefined);
-
-  await store.delete(saved);
+  for (const saved of all) await store.delete(saved);
   assert.deepEqual(await store.list(), []);
   assert.equal(run('worktree', 'list').trim().split('\n').length, 1);
   fs.rmSync(tmp, { recursive: true });

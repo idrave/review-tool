@@ -7,15 +7,15 @@ import { ChangeList, FileList } from './lists';
 import { Change, Note, notesPrompt, Place, placesOf, REST, startOf } from './model';
 import { NoteComment, Notes } from './notes';
 import { FromPanel, Panel } from './panel';
-import { Saved, Store, WORKSPACE } from './store';
+import { Saved, sharedRoot, Store, WORKSPACE } from './store';
 
 const setting = (name: string) => vscode.workspace.getConfiguration('reviewTool').get<string>(name, '').trim();
 
 /** Runs review-tool. Its notes on stderr go to `onLine`, and it stops if the token is cancelled. */
-function reviewTool(args: string[], options: { input?: string; onLine?: (line: string) => void; token?: vscode.CancellationToken } = {}): Promise<string> {
+function reviewTool(args: string[], options: { cwd?: string; input?: string; onLine?: (line: string) => void; token?: vscode.CancellationToken } = {}): Promise<string> {
   const command = setting('command') || 'review-tool';
   return new Promise((resolve, reject) => {
-    const child = spawn(command, args, { stdio: ['pipe', 'pipe', 'pipe'] });
+    const child = spawn(command, args, { cwd: options.cwd, stdio: ['pipe', 'pipe', 'pipe'] });
     let out = '', err = '';
     child.stdout.setEncoding('utf8').on('data', (s: string) => { out += s; });
     child.stderr.setEncoding('utf8').on('data', (s: string) => {
@@ -54,14 +54,50 @@ async function pickRef(refs: vscode.QuickPickItem[], title: string, placeholder:
   });
 }
 
-async function start(store: Store) {
+/** The repository that is open here, or undefined if the user has to open one first. */
+async function openRepo(): Promise<string | undefined> {
   const folders = vscode.workspace.workspaceFolders ?? [];
   const folder = folders.length > 1 ? await vscode.window.showWorkspaceFolderPick() : folders[0];
   if (!folder) {
     if (!folders.length) void vscode.window.showInformationMessage('Open the repository that has the change first.');
     return;
   }
-  const repo = (await git(folder.uri.fsPath, 'rev-parse', '--show-toplevel')).trim();
+  return (await git(folder.uri.fsPath, 'rev-parse', '--show-toplevel')).trim();
+}
+
+/** Has review-tool prepare a review, or find it if it has one already, and opens it. */
+async function prepare(store: Store, repo: string | undefined, change: string[], name: string) {
+  const saved = await vscode.window.withProgress(
+    { location: vscode.ProgressLocation.Notification, title: `Preparing the review of ${name}`, cancellable: true },
+    async (progress, token) => {
+      const model = setting('model');
+      const args = ['prepare', '--json', ...(model ? [`--model=${model}`] : []), ...(repo ? ['-C', repo] : []), '--', ...change];
+      // Without a repository, review-tool looks for a clone here and in the folders it is set to.
+      const cwd = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
+      const out = await reviewTool(args, { token, cwd, onLine: (message) => { if (/^(Asking|Fetching)/.test(message)) progress.report({ message }); } });
+      return store.get(path.dirname(JSON.parse(out).workspace as string));
+    });
+  await openSaved(saved);
+}
+
+async function startPullRequest(store: Store) {
+  const target = (await vscode.window.showInputBox({
+    title: 'Review a pull request', prompt: 'Its link, or its number in the repository that is open here', ignoreFocusOut: true,
+    validateInput: (v) => !v.trim() || /^(#?\d+|https?:\/\/\S+\/pull\/\d+\S*)$/.test(v.trim()) ? undefined : 'Enter a number, or a link with /pull/ in it.',
+  }))?.trim();
+  if (!target) return;
+  const isLink = target.startsWith('http');
+  if (!isLink) {
+    const repo = await openRepo();
+    if (repo) await prepare(store, repo, [target], `#${target.replace('#', '')}`);
+    return;
+  }
+  await prepare(store, undefined, [target], target.replace(/^.*?\/\/[^/]+\/(.+)\/pull\/(\d+).*$/, '$1#$2'));
+}
+
+async function start(store: Store) {
+  const repo = await openRepo();
+  if (!repo) return;
   const [names, current, main] = await Promise.all([
     git(repo, 'for-each-ref', '--sort=-committerdate', '--format=%(refname:short)', 'refs/heads', 'refs/remotes'),
     git(repo, 'branch', '--show-current'),
@@ -77,21 +113,15 @@ async function start(store: Store) {
   const base = await pickRef(sorted(main.trim(), 'default branch').filter((b) => b.label !== head), 'Review a change (2 of 2)', 'What to compare it with');
   if (!base) return;
 
-  const saved = await vscode.window.withProgress(
-    { location: vscode.ProgressLocation.Notification, title: `Preparing the review of ${head}`, cancellable: true },
-    (progress, token) => store.create(repo, branches.includes(head) ? head : '', async (output) => {
-      const model = setting('model');
-      const args = ['analyse', ...(model ? [`--model=${model}`] : []), '-C', repo, '-o', output, '--', base, head];
-      await reviewTool(args, { token, onLine: (message) => { if (message.startsWith('Asking')) progress.report({ message }); } });
-    }));
-  await openSaved(saved);
+  await prepare(store, repo, [base, head], head);
 }
 
 async function pickSaved(store: Store, title: string): Promise<Saved | undefined> {
   const all = await store.list();
   if (!all.length) { void vscode.window.showInformationMessage('There are no saved reviews yet.'); return; }
   const items = all.map((saved) => ({
-    saved, label: saved.meta.title, description: saved.meta.branch,
+    saved, label: saved.meta.title,
+    description: saved.meta.pr ? `${saved.meta.pr.repo}#${saved.meta.pr.number} by ${saved.meta.pr.author}` : saved.meta.branch,
     detail: `${path.basename(saved.meta.repo)}, ${new Date(saved.meta.created).toLocaleString()}`,
   }));
   return (await vscode.window.showQuickPick(items, { title, matchOnDescription: true, matchOnDetail: true }))?.saved;
@@ -255,9 +285,10 @@ function guard<A extends unknown[]>(run: (...args: A) => unknown) {
 const command = (id: string, run: (...args: any[]) => unknown) => vscode.commands.registerCommand(id, guard(run));
 
 export async function activate(context: vscode.ExtensionContext) {
-  const store = new Store(context.globalStorageUri.fsPath);
+  const store = new Store([sharedRoot(), path.join(context.globalStorageUri.fsPath, 'reviews')]);
   context.subscriptions.push(
     command('reviewTool.start', () => start(store)),
+    command('reviewTool.startPullRequest', () => startPullRequest(store)),
     command('reviewTool.open', async () => { const s = await pickSaved(store, 'Open a saved review'); if (s) await openSaved(s); }),
     command('reviewTool.delete', () => remove(store)),
   );
