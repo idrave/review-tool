@@ -101,6 +101,11 @@ For each change, give:
   If the change alters what is left when an operation fails, list what a caller can still
   rely on after each kind of failure. Give each guarantee a condition of its own when it
   could break without the others, so that a tested one does not hide an untested one.
+  What happens when a caller breaks a precondition belongs in on_violation of that
+  precondition, never in a condition of its own. A condition is something that a caller can
+  rely on or must do, so do not list a warning that something is not guaranteed. List a cost
+  in time or memory only if it is new for a method that existed before and could catch a
+  caller out.
   For each:
   - kind: an invariant holds for every object of a class whenever no call on it is running,
     whatever was called last. What one call requires, does or returns is a precondition or
