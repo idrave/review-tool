@@ -131,12 +131,15 @@ For each change, give:
   each owner and each situation that a caller can be in, such as "stopping while recording",
   "stopping when nothing is recorded" and "stopping fails". All that a caller sees in one
   situation is one condition, and each thing to check in it is one of its cases. Never split
-  one situation over several conditions, and never join two. When several calls of one service
+  one situation over several conditions, and never join two. Different classes, and different
+  services in the .proto or ROS sense, always have conditions of their own, even if they behave
+  alike or run in one server. When several calls of one service
   or methods of one class refuse for the same sort of reason with the same result, such as a
   required field that is missing, that is one situation, whichever call or field it is: the
   calls and fields are its cases. When what a caller can still rely on after a failure depends
   on what failed, such as "nothing has changed" after one and "nothing is lost" after another,
-  those are separate situations. State the strongest promise that the code keeps in each, and
+  those are separate situations. Failures that leave the same promise are one situation, and
+  each of them is a case. State the strongest promise that the code keeps in each, and
   also what no longer works, such as lookups that can miss an entry. Name in its text any configuration or state in which it does
   not apply.
   When a call refuses to act because of its arguments or the state it is called in, that is a
