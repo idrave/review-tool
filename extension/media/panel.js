@@ -36,6 +36,12 @@
     return box;
   };
 
+  const cards = (all, wanted) => all.map((c, i) => wanted(c) && card(c, i)).filter(Boolean);
+  const summaryOf = (list) => {
+    const gaps = list.filter((c) => c.coverage !== 'full' && c.change !== 'removed').length;
+    return `${list.length} more that ${list.length === 1 ? 'follows' : 'follow'} from this${gaps ? `, ${gaps} to test` : ''}`;
+  };
+
   const drawAnswers = () => {
     const list = document.getElementById('answers');
     if (list) list.replaceChildren(...[...(answers.get(current) ?? new Map()).values()].map((a) => el('div', { className: 'answer' },
@@ -45,6 +51,7 @@
 
   const draw = ({ change: c, places }) => {
     current = c.id;
+    const follow = c.conditions.filter((k) => k.follows);
     const input = el('textarea', { id: 'question', rows: 2, placeholder: 'Why is this needed?' });
     const ask = () => {
       const question = input.value.trim();
@@ -56,7 +63,8 @@
       el('p', {}, c.summary),
       c.conditions.length || c.id === 'rest' ? '' : el('p', { className: 'dim' }, 'This is an internal change. What callers can rely on stays the same.'),
       c.untested ? el('p', { className: 'gap' }, `No test would catch a break in this: ${c.untested}`) : '',
-      ...c.conditions.map((condition, i) => card(condition, i)),
+      ...cards(c.conditions, (k) => !k.follows),
+      follow.length ? el('details', {}, el('summary', {}, summaryOf(follow)), ...cards(c.conditions, (k) => k.follows)) : '',
       el('h2', {}, 'Code in this change'),
       ...places.map((p) => el('button', { className: 'test', onclick: send({ type: 'line', path: p.path, side: p.side, line: p.line }) },
         el('code', {}, p.name), ...p.notes.map((note) => el('span', { className: 'dim' }, note)))),

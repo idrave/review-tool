@@ -29,6 +29,7 @@ SCHEMA = _object(
                     kind={"enum": ["precondition", "postcondition", "invariant"]},
                     owner={"type": "string"},
                     change={"enum": ["added", "removed", "changed"]},
+                    follows={"type": "boolean"},
                     text={"type": "string"},
                     before={"type": "string"},
                     on_violation={"type": "string"},
@@ -94,11 +95,19 @@ For each change, give:
     whatever was called last. What one call requires, does or returns is a precondition or
     postcondition of that method: "expire() removes every expired item" is a postcondition
     of expire, while "cache.currsize never exceeds cache.maxsize" is an invariant. Never
-    join the two in one condition. If a method does something only to maintain an invariant,
-    that is not a postcondition of its own: put it in the note of that part. Do list a method
-    whose own code did not change if what it does for a caller did.
+    join the two in one condition. Do list a method whose own code did
+    not change if what it does for a caller did. When several methods show the same effect,
+    list only the most direct one, and name the others in its text.
+    What a method does to maintain an altered invariant is not a postcondition as well. If
+    items must leave a queue in order of priority, and push() now raises the priority of a
+    new item to keep that order, then "push() stores the item with at least the priority of
+    the last one" only restates the invariant. Leave it out, say what push() does in the
+    note of its part, and put any effect that a caller could notice in the summary. Check
+    every postcondition you list against this rule.
   - owner: the class or function that it belongs to, with its full name as in the list below,
     such as TTLCache.expire.
+  - follows: true if it holds or changes only because of the first condition of this change,
+    as a consequence of it. false for the first one.
   - text: the condition as it is after the change, in one sentence. If it was removed, as
     it was before. Write it for someone who sees only the public interface, in terms of
     parameters, results, errors and public members. Never name or describe private members,
@@ -159,12 +168,13 @@ def build_prompt(parts: list[dict], symbols: list[dict], diff: str) -> str:
     )
 
 
-def build_question(change: dict, parts: list[dict], diff: str, question: str) -> str:
+def build_question(change: dict, others: list[str], parts: list[dict], diff: str, question: str) -> str:
     about = {k: change[k] for k in ("title", "summary")}
     about["conditions"] = [f"{c['kind']} of {c['owner']}: {c['text']}" for c in change["conditions"]]
     return (
         f"{QUESTION}\nThe change in question:\n{json.dumps(about)}\n\nIts parts of the diff:\n"
-        f"{_lines(parts)}\n\nThe diff of the files it is in:\n\n{diff}\n\nThe question:\n\n{question}"
+        f"{_lines(parts)}\n\nThe reviewer sees all the changes in this order:\n{json.dumps(others)}\n\n"
+        f"The diff of the files it is in:\n\n{diff}\n\nThe question:\n\n{question}"
     )
 
 

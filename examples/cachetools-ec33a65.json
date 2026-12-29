@@ -242,6 +242,7 @@
           "missing": "Updating an existing key after the timer goes backwards.",
           "code": "if prev is not root and expires < prev.expires:",
           "line": 593,
+          "follows": false,
           "tests": [
             {
               "path": "tests/test_ttl.py",
@@ -274,6 +275,7 @@
           "missing": "Calling expire() while an item set after the jump has expired and is still in the cache.",
           "code": "while curr is not root and not (time < curr.expires):",
           "line": 673,
+          "follows": true,
           "tests": [
             {
               "path": "tests/test_ttl.py",
@@ -306,6 +308,7 @@
           "missing": "Calling popitem() directly after the timer goes backwards.",
           "code": "key = next(iter(self.__links))",
           "line": 690,
+          "follows": true,
           "tests": [
             {
               "path": "tests/test_ttl.py",

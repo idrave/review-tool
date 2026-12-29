@@ -29,6 +29,12 @@ def _end_of_test(text: str, start: int) -> int:
     return len(lines)
 
 
+def _is_named(name: str, given: str) -> bool:
+    """Whether a name is the one given, which in C++ may lack its namespace."""
+    given = given.removesuffix("()")
+    return name == given or name.endswith(f"::{given}")
+
+
 def find_line(text: str, line: str, start: int = 1, end: int | None = None) -> int | None:
     """The number of the first line equal to `line`, spacing aside, from start to end."""
     if not line.strip():
@@ -50,6 +56,7 @@ class Analysis:
         self._texts: dict[tuple[str, str], str | None] = {}
         self.changes: list[SymbolChange] = []
         self.known: dict[str, bool] = {}  # every function and class, and if it is internal
+        self.ranges: dict[tuple[str, str], list[Symbol]] = {}  # by side and path
         self.parts: list[dict] = []  # the changed lines, in pieces that can be told apart
         self.skipped: list[str] = []
         for file in self.files:
@@ -65,6 +72,8 @@ class Analysis:
             self.changes += changed_symbols(old, new, path, language)
             before = symbols(old, language) if old is not None else []
             after = symbols(new, language) if new is not None else []
+            self.ranges["old", file.old_path] = before
+            self.ranges["new", file.new_path] = after
             for symbol in before + after:
                 self.known[symbol.name] = self.known.get(symbol.name, True) and symbol.internal
             self.parts += self._parts(file, before, after)
@@ -157,25 +166,26 @@ class Analysis:
         found = bool(at and lines and all(l["line"] for l in lines))
         return {"path": test["path"], "name": test["name"], "line": at, "lines": lines, "found": found}
 
-    def _locate(self, path: str, side: str, line: str, parts: list[dict]) -> int | None:
-        """Where a cited line is: in the change's own parts, or else the only one in the file."""
-        text = self.text(side, self._old_path(path) if side == "old" else path)
+    def _locate(self, path: str, side: str, line: str, parts: list[dict], owner="") -> int | None:
+        """Where a cited line is: in the change's parts, in its owner, or the only one in the file."""
+        path_then = self._old_path(path) if side == "old" else path
+        text = self.text(side, path_then)
         if text is None:
             return None
         for part in parts:
             if part["path"] == path and part[side]:
                 if number := find_line(text, line, *part[side]):
                     return number
+        for symbol in self.ranges.get((side, path_then), []):
+            if owner and _is_named(symbol.name, owner):
+                if number := find_line(text, line, symbol.start, symbol.end):
+                    return number
         first = find_line(text, line)
         return first if first and find_line(text, line, first + 1) is None else None
 
     def _is_internal(self, owner: str) -> bool:
-        owner = owner.removesuffix("()")
-        if owner in self.known:
-            return self.known[owner]
-        # C++ names are often given without their namespace.
-        ends = [internal for name, internal in self.known.items() if name.endswith(f"::{owner}")]
-        return bool(ends) and all(ends)
+        found = [internal for name, internal in self.known.items() if _is_named(name, owner)]
+        return bool(found) and all(found)
 
     def _check(self, answer: dict) -> dict:
         by_id = {p["id"]: p for p in self.parts}
@@ -195,7 +205,9 @@ class Analysis:
                     **{k: given[k] for k in ("kind", "owner", "change", "text", "before",
                                              "on_violation", "path", "side", "missing")},
                     "code": given["line"],
-                    "line": self._locate(given["path"], given["side"], given["line"], parts),
+                    "line": self._locate(given["path"], given["side"], given["line"], parts,
+                                          given["owner"]),
+                    "follows": given.get("follows", False) and bool(conditions),
                     "tests": tests,
                     "coverage": coverage,
                 }

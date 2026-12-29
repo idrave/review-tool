@@ -52,7 +52,7 @@ def main(argv: list[str] | None = None) -> int:
             paths |= {f["old_path"] for f in review["files"] if f["new_path"] in paths and f["old_path"]}
             diff = repo.diff(review["base"], review["head"], sorted(paths)) if paths else ""
             # The repository may have another version checked out than the one under review.
-            prompt = build_question(change, parts, diff, sys.stdin.read())
+            prompt = build_question(change, [c["title"] for c in review["changes"]], parts, diff, sys.stdin.read())
             with repo.checkout(review["head"]) as tree:
                 print(ask_text(prompt, tree, args.model))
             return 0

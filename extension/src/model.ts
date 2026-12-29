@@ -4,7 +4,7 @@ export interface TestLine { text: string; line: number | null }
 export interface TestRef { path: string; name: string; line: number | null; lines: TestLine[]; found: boolean }
 export interface Condition {
   kind: 'precondition' | 'postcondition' | 'invariant';
-  owner: string; change: 'added' | 'removed' | 'changed';
+  owner: string; follows?: boolean; change: 'added' | 'removed' | 'changed';
   text: string; before: string; on_violation: string; missing: string;
   path: string; side: 'new' | 'old'; code: string; line: number | null;
   tests: TestRef[]; coverage: 'full' | 'partial' | 'none' | 'unconfirmed';

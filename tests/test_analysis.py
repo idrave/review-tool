@@ -200,6 +200,23 @@ def test_internal_code_gets_no_conditions(repo):
     assert not analysis._is_internal("not_in_the_diff")
 
 
+def test_a_repeated_line_is_found_in_the_function_it_is_about(repo):
+    path = repo.path / "half.py"
+    path.write_text(NEW + "\ndef a(n):\n    return n\n\ndef b(n):\n    return n\n")
+    repo.run("-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "commit.gpgsign=false",
+             "commit", "-qam", "more")
+    line = lambda owner: Analysis(repo, "HEAD^^", "HEAD").run(
+        lambda prompt: answer(owner=owner, line="return n"))["changes"][0]["conditions"][0]["line"]
+    assert (line("a"), line("b()"), line("elsewhere")) == (7, 10, None)
+
+
+def test_the_first_condition_follows_from_nothing(repo):
+    reply = answer(follows=True)
+    reply["changes"][0]["conditions"] *= 2
+    review = Analysis(repo, "HEAD^", "HEAD").run(lambda prompt: reply)
+    assert [c["follows"] for c in review["changes"][0]["conditions"]] == [False, True]
+
+
 def test_lines_of_the_next_test_do_not_count(repo):
     test = {"path": "test_half.py", "name": "test_half", "lines": ["with raises(ValueError):"]}
     found = check(repo, tests=[test])["tests"][0]

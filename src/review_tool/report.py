@@ -22,7 +22,7 @@ def render(review: dict) -> str:
         out += ["", f"{change['id']}. {change['title']} ({sort})", f"  {change['summary']}"]
         for c in change["conditions"]:
             where = f"{c['path']}:{c['line']}" if c["line"] else "UNCONFIRMED: the cited line was not found"
-            out += ["", f"  {c['kind']} of {c['owner']}, {c['change']}: {c['text']}",
+            out += ["", f"  {'so, ' if c['follows'] else ''}{c['kind']} of {c['owner']}, {c['change']}: {c['text']}",
                     f"    {where}, {COVERAGE[c['coverage']]}"]
             out += [f"    before: {c['before']}"] if c["before"] else []
             out += [f"    otherwise: {c['on_violation']}"] if c["on_violation"] else []
