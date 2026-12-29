@@ -437,3 +437,9 @@ def test_only_a_confirmed_call_as_a_client_counts_as_more_than_a_unit_test(servi
 def test_parts_of_a_definition_are_named_by_what_they_are_in(service):
     parts = Analysis(service, "HEAD^", "HEAD").parts
     assert [(p["symbol"], p["kind"]) for p in parts if p["path"] == "Stop.srv"] == [("Stop.Response", "code")]
+
+
+def test_a_topic_has_guarantees(repo):
+    review = Analysis(repo, "HEAD^", "HEAD").run(
+        lambda prompt: answer(kind="guarantee", owner="topic ~/state", level="process"))
+    assert "guarantee of topic ~/state, added" in render(review)

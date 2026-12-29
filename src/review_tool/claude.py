@@ -25,7 +25,7 @@ SCHEMA = _object(
             conditions={
                 "type": "array",
                 "items": _object(
-                    kind={"enum": ["precondition", "postcondition", "invariant"]},
+                    kind={"enum": ["precondition", "postcondition", "invariant", "guarantee"]},
                     level={"enum": ["code", "process"]},
                     owner={"type": "string"},
                     change={"enum": ["added", "removed", "changed"]},
@@ -170,7 +170,13 @@ For each change, give:
     whatever was called last. What one call requires, does or returns is a precondition or
     postcondition of that method: "expire() removes every expired item" is a postcondition
     of expire, while "cache.currsize never exceeds cache.maxsize" is an invariant. Never
-    join the two in one condition. Do list a method whose own code did
+    join the two in one condition.
+    A guarantee is what a ROS topic, or other data that a process puts out without being asked,
+    such as a log or an event stream, promises to those who read it: what a message says, when
+    and in what order it comes, and what a late subscriber gets. No call returns there, so it is
+    never a postcondition. The same goes for a stream that a client opens to be told what
+    happens from then on, such as a watch call. What an RPC, a service or an action otherwise
+    does for the client that called it is a postcondition. Do list a method whose own code did
     not change if what it does for a caller did. When several methods show the same effect,
     list only the most direct one, and name the others in its text.
     What a method does to maintain an altered invariant is not a postcondition as well. If
@@ -264,9 +270,16 @@ For each change, give:
     are to happen together if that is not plain. This may name internal code.
   - effect: what goes wrong for the caller or client, in one sentence, such as "The reply has
     return_code 0 although nothing was stopped".
-- hard_parts: changed lines a competent reader would still find hard to follow, each with a
-  short explanation. Leave it empty if there are none. If the code can go wrong there, it is a
-  problem and not a hard part.
+- hard_parts: changed code that a reviewer who knows the language and its common libraries still
+  could not follow after reading the diff, the summary, the conditions and the notes on the
+  parts. That is code whose way of working is not plain from its lines, such as an algorithm
+  that rests on an idea that is not stated, a rare feature of the language, arithmetic on bits
+  or indices, or an order of steps or locks that matters for a reason that is not visible. For
+  each, explain in one to three sentences how the code works or why it has to be that way.
+  Most changes have none, and a change of one plain line hardly ever does. What a name, a
+  constant or a function that is used here stands for is not a hard part: if the reviewer has to know it,
+  say it in the note of the part. Never repeat or give background to what the summary, a
+  condition or a note says. If the code can go wrong there, it is a problem and not a hard part.
 
 Judge a test by what it does, not by its name. A test that only runs the code
 does not check a case. Only state what the code supports. Leave out a condition that

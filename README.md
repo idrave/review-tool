@@ -61,6 +61,8 @@ calls. `process` is for what a running program offers to other programs, such as
 topic: status codes, defaults, what is done when the reply arrives, or what a late subscriber
 gets. The code that handles a call is often private, so these conditions are kept even then.
 
+- **Guarantees.** What a topic or event stream promises to its readers is called a guarantee, as no
+  call returns there. What a call does for its client is a postcondition.
 - **Definitions.** The tool compares `.proto`, `.msg`, `.srv` and `.action` files itself, and
   says what a change does to programs that are not updated. This follows [protobuf's rules][proto]
   and does not depend on Claude. For ROS, any change to the fields means a rebuild of every node.

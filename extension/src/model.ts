@@ -8,7 +8,7 @@ export interface TestRef {
 /** One thing that a test would have to check for a condition to be safe. */
 export interface Case { text: string; weak: string; checked: Condition['coverage']; tests: TestRef[] }
 export interface Condition {
-  kind: 'precondition' | 'postcondition' | 'invariant';
+  kind: 'precondition' | 'postcondition' | 'invariant' | 'guarantee'; // a guarantee is what a topic or stream promises
   level?: 'code' | 'process'; clients?: string; // what clients that are not updated notice
   owner: string; follows?: boolean; change: 'added' | 'removed' | 'changed';
   text: string; before: string; on_violation: string; missing: string;
