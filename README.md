@@ -1,8 +1,8 @@
 # review-tool
 
 Prepares a code change for review. It finds the functions and classes that changed, then
-asks Claude for their preconditions, postconditions and invariants, and for the tests that
-check each one. The result is a JSON file that a review interface can show beside the diff.
+asks Claude for the preconditions, postconditions and invariants of the public ones, and for
+the tests that check each condition. The result is a JSON file that a review interface can show beside the diff.
 
 It works on Python, C++ and Rust. It does not build or run the code.
 
@@ -25,12 +25,24 @@ Add `--list` to see what changed without asking Claude.
 2. **Ask Claude.** Claude Code runs in a temporary checkout of the change, with its normal
    login. It can only read files there. Hooks, MCP servers and `CLAUDE.md` files in the
    checkout are not loaded, since the change may be a stranger's.
+   Conditions are asked for in terms of the public interface only. Private code still gets a
+   summary, but no conditions: names with a leading underscore in Python, private and
+   protected members, unnamed namespaces and `static` functions in C++, and
+   anything without a `pub` in Rust.
 3. **Check the answer.** Claude has to copy each line it relies on. The tool looks those
    lines up, so line numbers are real, and a test that is not in the code is marked
    `unconfirmed`. This shows that a test exists, not that Claude judged it correctly.
 
 `review.json` also lists the changed files, other than tests, in which it found nothing to
 analyse.
+
+To ask about one function or class in a review, pass its id and a checkout of the change:
+
+```sh
+echo "Why is this needed?" | review-tool ask review.json s1 -C path/to/checkout
+```
+
+The VS Code extension in [`extension/`](extension/README.md) shows a review beside its diff.
 
 ## Limits
 
@@ -39,6 +51,12 @@ analyse.
 - C++ is parsed before the preprocessor runs. When macros or `#if` get in the way, the tool
   reads only the longest branch of each `#if`. A
   function that exists only in another branch is missed.
+- A change to a private function that is not in a class is only summarised. Its unchanged
+  public callers are not analysed.
+- Libraries do put public classes in a `detail` namespace, so what is in one is also left to
+  Claude.
+- When a C++ function is defined outside its class, the tool does not know whether it is
+  private, and leaves that to Claude.
 - C++ functions that are declared but not defined in a file are not reported as functions.
 
 ## Example

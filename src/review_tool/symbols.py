@@ -50,6 +50,7 @@ class Symbol:
     parent: str = ""
     is_constructor: bool = False
     is_test: bool = False
+    internal: bool = False  # not part of the interface that other code uses
 
 
 @dataclass
@@ -66,6 +67,11 @@ class SymbolChange:
     @property
     def symbol(self) -> Symbol:
         return self.new or self.old
+
+    @property
+    def internal(self) -> bool:
+        # Code that was public before the change, or is now, matters to its callers.
+        return all(s.internal for s in (self.old, self.new) if s)
 
     @property
     def signature_changed(self) -> bool:
@@ -181,6 +187,23 @@ def _scope_name(node: Node) -> str:
     return _squash(_text(node.child_by_field_name("name")))
 
 
+def _is_internal(node: Node, name: str, language: str, in_trait: bool) -> bool:
+    """Whether a definition is marked as private where it stands.
+
+    C++ access sections are followed in `symbols`, as they are not part of the definition.
+    """
+    if language == "python":
+        return name.startswith("_") and not (name.startswith("__") and name.endswith("__"))
+    if language == "rust":
+        # What a trait asks for has no `pub` of its own. Any `pub`, such as pub(crate), counts.
+        return not in_trait and not any(c.type == "visibility_modifier" for c in node.children)
+    if node.type == "namespace_definition":
+        # Not `detail`: libraries do put public classes there, and name them with an alias.
+        return not name
+    words = {_text(c) for c in node.children if c.type == "storage_class_specifier"}
+    return "static" in words and "inline" not in words and not in_trait
+
+
 def _outer(node: Node) -> tuple[Node, Node]:
     """The first and last node of a definition with its decorators, template and comments."""
     whole = node
@@ -203,11 +226,19 @@ def symbols(source: bytes, language: str) -> list[Symbol]:
     found: list[Symbol] = []
     separator = "." if language == "python" else "::"
 
-    def visit(node: Node, scope: list[str], parent: str, in_test: bool):
-        """Record what is under node; returns the byte ranges of its functions."""
+    def visit(node: Node, scope: list[str], parent: str, in_test: bool, hidden=False,
+              private=False, member=False):
+        """Record what is under node; returns the byte ranges of its functions.
+
+        `hidden` is for what is inside internal code, `private` for the C++ access section,
+        and `member` for C++ classes and Rust traits, where `static` or no `pub` is normal.
+        """
         ranges = []
         for child in node.named_children:
             kind = child.type
+            if kind == "access_specifier":
+                private = _text(child).strip(" :") != "public"
+                continue
             is_class = kind in CLASSES[language] and (
                 child.child_by_field_name("body") or language == "rust"
             )
@@ -244,6 +275,7 @@ def symbols(source: bytes, language: str) -> list[Symbol]:
                             and "self" not in _text(child.child_by_field_name("parameters"))
                         ),
                         is_test=in_test or "#[test]" in text.split("fn ")[0],
+                        internal=hidden or private or _is_internal(child, name, language, member),
                     )
                 )
                 ranges.append((first.start_byte, last.end_byte))
@@ -256,7 +288,14 @@ def symbols(source: bytes, language: str) -> list[Symbol]:
                 first, last = _outer(child)
                 at = len(found)
                 body = child.child_by_field_name("body")
-                methods = visit(body, inner, owner, test) if body else []
+                internal = hidden or private
+                if is_class or kind == "namespace_definition":
+                    internal = internal or _is_internal(child, name, language, is_class and language == "cpp")
+                methods = visit(
+                    body, inner, owner, test, internal, private=kind == "class_specifier",
+                    member=(is_class and language == "cpp") or kind == "trait_item"
+                    or bool(kind == "impl_item" and child.child_by_field_name("trait")),
+                ) if body else []
                 if is_class:
                     own, position = b"", first.start_byte
                     for a, b in methods:
@@ -277,14 +316,21 @@ def symbols(source: bytes, language: str) -> list[Symbol]:
                             text=source[first.start_byte : last.end_byte].decode(errors="replace"),
                             own_text=own.decode(errors="replace"),
                             is_test=test,
+                            internal=internal,
                         ),
                     )
                 ranges.append((first.start_byte, last.end_byte))
             else:
-                ranges += visit(child, scope, parent, in_test)
+                # A friend defined in a class is public whatever section it is in.
+                inside = private and kind != "friend_declaration"
+                ranges += visit(child, scope, parent, in_test, hidden, inside, member)
         return ranges
 
     visit(_parse(source, language), [], "", False)
+    if language == "rust":  # an impl block does not say whether its type is private
+        private_types = {s.name for s in found if s.kind == "class" and s.internal}
+        for symbol in found:
+            symbol.internal = symbol.internal or symbol.parent in private_types
     return found
 
 
@@ -334,9 +380,12 @@ def changed_symbols(
         target.append(SymbolChange("removed", path, language, o, None))
     kept = []
     for item in classes:
-        members = [f for f in functions if f.symbol.parent == item.symbol.name]
+        name = item.symbol.name
+        # A change inside a private helper class counts as one to the class around it.
+        members = [f for f in functions if f.symbol.parent == name or f.internal
+                   and f.symbol.parent.startswith((f"{name}.", f"{name}::"))]
         item.changed_methods = sorted({f.symbol.name for f in members})
-        item.constructor_changed = any(f.symbol.is_constructor for f in members)
+        item.constructor_changed = any(f.symbol.is_constructor and f.symbol.parent == name for f in members)
         own = not item.old or not item.new or _squash(item.old.own_text) != _squash(item.new.own_text)
         # Rust can define a struct twice, under different cfg. Its methods count once.
         repeat = any(k.symbol.name == item.symbol.name for k in kept)

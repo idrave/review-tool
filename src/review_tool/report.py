@@ -11,7 +11,7 @@ COVERAGE = {
 def render(review: dict) -> str:
     out = [f"{review['base'][:10]}..{review['head'][:10]}"]
     for symbol in review["symbols"]:
-        out += ["", f"{symbol['name']}  ({symbol['kind']}, {symbol['change']})",
+        out += ["", f"{symbol['name']}  ({'internal ' if symbol['internal'] else ''}{symbol['kind']}, {symbol['change']})",
                 f"  {symbol['path']}:{symbol['start']}"]
         if symbol["old_signature"]:
             out += [f"  was: {symbol['old_signature']}", f"  now: {symbol['signature']}"]

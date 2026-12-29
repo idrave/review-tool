@@ -1,0 +1,122 @@
+{
+  "name": "review-tool",
+  "displayName": "Review Tool",
+  "description": "Review a code change beside its conditions and the tests that check them",
+  "version": "0.1.0",
+  "publisher": "idrave",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "https://github.com/idrave/review-tool.git" },
+  "engines": { "vscode": "^1.106.0" },
+  "categories": ["Other"],
+  "main": "./out/src/extension.js",
+  "extensionKind": ["workspace"],
+  "activationEvents": ["onStartupFinished"],
+  "capabilities": {
+    "untrustedWorkspaces": { "supported": true },
+    "virtualWorkspaces": false
+  },
+  "contributes": {
+    "commands": [
+      { "command": "reviewTool.start", "title": "Review a Change...", "category": "Review Tool" },
+      { "command": "reviewTool.open", "title": "Open a Saved Review...", "category": "Review Tool" },
+      { "command": "reviewTool.delete", "title": "Delete a Saved Review...", "category": "Review Tool" },
+      { "command": "reviewTool.send", "title": "Send Notes to Claude", "category": "Review Tool", "icon": "$(send)", "enablement": "reviewTool.hasDrafts" },
+      { "command": "reviewTool.showSymbol", "title": "Show Changed Code" },
+      { "command": "reviewTool.showFile", "title": "Show Changed File" },
+      { "command": "reviewTool.showNote", "title": "Show Note" },
+      { "command": "reviewTool.saveNote", "title": "Save Draft", "enablement": "!commentIsEmpty" },
+      { "command": "reviewTool.editNote", "title": "Edit Note", "icon": "$(edit)" },
+      { "command": "reviewTool.saveEdit", "title": "Save" },
+      { "command": "reviewTool.cancelEdit", "title": "Cancel" },
+      { "command": "reviewTool.redraftNote", "title": "Make a Draft Again", "icon": "$(discard)" },
+      { "command": "reviewTool.deleteNote", "title": "Delete Note", "icon": "$(trash)" }
+    ],
+    "configuration": {
+      "title": "Review Tool",
+      "properties": {
+        "reviewTool.command": {
+          "type": "string",
+          "default": "review-tool",
+          "scope": "machine",
+          "markdownDescription": "The `review-tool` program. Give its full path if it is not on your PATH, such as when it is installed in a virtual environment."
+        },
+        "reviewTool.claudeCommand": {
+          "type": "string",
+          "default": "claude",
+          "scope": "machine",
+          "description": "The Claude Code program that notes are sent to."
+        },
+        "reviewTool.model": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "description": "The Claude model for the analysis. Leave it empty for your Claude Code default."
+        }
+      }
+    },
+    "viewsContainers": {
+      "activitybar": [{ "id": "reviewTool", "title": "Review", "icon": "media/icon.svg" }],
+      "secondarySidebar": [{ "id": "reviewToolConditions", "title": "Conditions", "icon": "media/icon.svg" }]
+    },
+    "views": {
+      "reviewTool": [
+        { "id": "reviewTool.changes", "name": "Changed code" },
+        { "id": "reviewTool.files", "name": "Changed files", "when": "reviewTool.active", "visibility": "collapsed" },
+        { "id": "reviewTool.notes", "name": "Notes", "when": "reviewTool.active" }
+      ],
+      "reviewToolConditions": [
+        { "id": "reviewTool.conditions", "name": "Conditions", "type": "webview", "when": "reviewTool.active" }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "reviewTool.changes",
+        "when": "!reviewTool.active",
+        "contents": "Claude reads a change and prepares its conditions and tests. The review then opens in a new window.\n[Review a change](command:reviewTool.start)\n[Open a saved review](command:reviewTool.open)"
+      },
+      {
+        "view": "reviewTool.notes",
+        "contents": "To draft a note, select the plus beside a line number."
+      }
+    ],
+    "menus": {
+      "view/title": [{ "command": "reviewTool.send", "when": "view == reviewTool.notes", "group": "navigation" }],
+      "comments/commentThread/context": [
+        { "command": "reviewTool.saveNote", "when": "commentController == reviewTool && commentThreadIsEmpty", "group": "inline" }
+      ],
+      "comments/comment/title": [
+        { "command": "reviewTool.editNote", "when": "commentController == reviewTool && comment == draft", "group": "inline@1" },
+        { "command": "reviewTool.redraftNote", "when": "commentController == reviewTool && comment == sent", "group": "inline@1" },
+        { "command": "reviewTool.deleteNote", "when": "commentController == reviewTool", "group": "inline@2" }
+      ],
+      "comments/comment/context": [
+        { "command": "reviewTool.saveEdit", "when": "commentController == reviewTool", "group": "inline@1" },
+        { "command": "reviewTool.cancelEdit", "when": "commentController == reviewTool", "group": "inline@2" }
+      ],
+      "commandPalette": [
+        { "command": "reviewTool.send", "when": "reviewTool.active" },
+        { "command": "reviewTool.showSymbol", "when": "false" },
+        { "command": "reviewTool.showFile", "when": "false" },
+        { "command": "reviewTool.showNote", "when": "false" },
+        { "command": "reviewTool.saveNote", "when": "false" },
+        { "command": "reviewTool.editNote", "when": "false" },
+        { "command": "reviewTool.saveEdit", "when": "false" },
+        { "command": "reviewTool.cancelEdit", "when": "false" },
+        { "command": "reviewTool.redraftNote", "when": "false" },
+        { "command": "reviewTool.deleteNote", "when": "false" }
+      ]
+    }
+  },
+  "scripts": {
+    "build": "tsc -p .",
+    "test": "npm run build && node --test out/test/*.test.js",
+    "vscode:prepublish": "npm run build",
+    "package": "vsce package --no-dependencies"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/vscode": "~1.106.0",
+    "@vscode/vsce": "^3.0.0",
+    "typescript": "^5.9.0"
+  }
+}

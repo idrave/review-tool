@@ -1,9 +1,10 @@
+import io
 import json
 import subprocess
 
 import pytest
 
-from review_tool import claude
+from review_tool import claude, cli
 from review_tool.analysis import Analysis, find_line
 from review_tool.cli import main
 from review_tool.git import GitError, Repo
@@ -143,3 +144,23 @@ def test_command_line(repo, tmp_path, capsys):
     assert main(["show", str(out)]) == 0
     assert "test: test_half.py:4 test_negative (lines 5)" in capsys.readouterr().out
     assert main(["analyse", "nowhere", "-C", str(repo.path)]) == 1
+
+
+def test_ask_sends_the_symbol_its_diff_and_the_question(repo, tmp_path, monkeypatch, capsys):
+    review = Analysis(repo, "HEAD^", "HEAD").run(lambda prompt: {"symbols": []})
+    file = tmp_path / "review.json"
+    file.write_text(json.dumps(review))
+    asked = []
+    monkeypatch.setattr(cli, "ask_text", lambda prompt, tree, model: asked.append(prompt) or "Because.")
+    monkeypatch.setattr("sys.stdin", io.StringIO("Why this?"))
+    assert cli.main(["ask", str(file), "s1", "-C", str(repo.path)]) == 0
+    assert capsys.readouterr().out == "Because.\n"
+    assert "Why this?" in asked[0] and "@@" in asked[0] and review["symbols"][0]["name"] in asked[0]
+    assert cli.main(["ask", str(file), "s99", "-C", str(repo.path)]) == 1
+
+
+def test_internal_code_gets_no_conditions(repo):
+    analysis = Analysis(repo, "HEAD^", "HEAD")
+    analysis.changes[0].old.internal = analysis.changes[0].new.internal = True
+    symbol = analysis.run(lambda prompt: answer())["symbols"][0]
+    assert symbol["internal"] and symbol["summary"] and symbol["conditions"] == []

@@ -72,6 +72,7 @@ class Analysis:
                     "name": symbol.name,
                     "kind": symbol.kind,
                     "change": change.change,
+                    "internal": change.internal,
                     "path": change.path,
                     "language": change.language,
                     "start": symbol.start,
@@ -108,7 +109,8 @@ class Analysis:
 
     def _check(self, target: dict, answer: dict) -> dict:
         conditions = []
-        for given in answer["conditions"]:
+        # Only the public interface has conditions, whatever Claude answers.
+        for given in [] if target["internal"] else answer["conditions"]:
             old = given["side"] == "old"
             path = self._old_path(target["path"]) if old else target["path"]
             text = self.text(given["side"], path)

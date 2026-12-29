@@ -1,0 +1,260 @@
+import { spawn } from 'node:child_process';
+import * as path from 'node:path';
+import * as vscode from 'vscode';
+import { BASE, Diffs } from './diffs';
+import { git } from './git';
+import { FileList, SymbolList } from './lists';
+import { Note, notesPrompt, ReviewSymbol } from './model';
+import { NoteComment, Notes } from './notes';
+import { FromPanel, Panel } from './panel';
+import { Saved, Store, WORKSPACE } from './store';
+
+const setting = (name: string) => vscode.workspace.getConfiguration('reviewTool').get<string>(name, '').trim();
+
+/** Runs review-tool. Its notes on stderr go to `onLine`, and it stops if the token is cancelled. */
+function reviewTool(args: string[], options: { input?: string; onLine?: (line: string) => void; token?: vscode.CancellationToken } = {}): Promise<string> {
+  const command = setting('command') || 'review-tool';
+  return new Promise((resolve, reject) => {
+    const child = spawn(command, args, { stdio: ['pipe', 'pipe', 'pipe'] });
+    let out = '', err = '';
+    child.stdout.setEncoding('utf8').on('data', (s: string) => { out += s; });
+    child.stderr.setEncoding('utf8').on('data', (s: string) => {
+      err += s;
+      s.split('\n').filter((l) => l.trim()).forEach((l) => options.onLine?.(l));
+    });
+    options.token?.onCancellationRequested(() => child.kill('SIGINT'));
+    child.on('error', (e: NodeJS.ErrnoException) => reject(e.code === 'ENOENT'
+      ? new Error(`"${command}" was not found. Set its full path in the setting "Review Tool: Command".`) : e));
+    child.on('close', (code) => {
+      if (options.token?.isCancellationRequested) reject(new vscode.CancellationError());
+      else if (code) reject(new Error(err.trim().split('\n').pop() || `${command} stopped with code ${code}`));
+      else resolve(out);
+    });
+    child.stdin.on('error', () => undefined);
+    child.stdin.end(options.input ?? '');
+  });
+}
+
+async function openSaved(saved: Saved) {
+  await vscode.commands.executeCommand('vscode.openFolder', vscode.Uri.file(path.join(saved.dir, WORKSPACE)), { forceNewWindow: true });
+}
+
+async function pickRef(refs: vscode.QuickPickItem[], title: string, placeholder: string): Promise<string | undefined> {
+  // Any ref or commit can be typed, not only a listed branch.
+  return new Promise((resolve) => {
+    const pick = vscode.window.createQuickPick();
+    Object.assign(pick, { title, placeholder, items: refs, ignoreFocusOut: true });
+    pick.onDidChangeValue((v) => {
+      const typed = v.trim();
+      pick.items = typed && !refs.some((r) => r.label === typed) ? [...refs, { label: typed, description: 'use as typed' }] : refs;
+    });
+    pick.onDidAccept(() => { resolve(pick.selectedItems[0]?.label); pick.hide(); });
+    pick.onDidHide(() => { resolve(undefined); pick.dispose(); });
+    pick.show();
+  });
+}
+
+async function start(store: Store) {
+  const folders = vscode.workspace.workspaceFolders ?? [];
+  const folder = folders.length > 1 ? await vscode.window.showWorkspaceFolderPick() : folders[0];
+  if (!folder) {
+    if (!folders.length) void vscode.window.showInformationMessage('Open the repository that has the change first.');
+    return;
+  }
+  const repo = (await git(folder.uri.fsPath, 'rev-parse', '--show-toplevel')).trim();
+  const [names, current, main] = await Promise.all([
+    git(repo, 'for-each-ref', '--sort=-committerdate', '--format=%(refname:short)', 'refs/heads', 'refs/remotes'),
+    git(repo, 'branch', '--show-current'),
+    git(repo, 'rev-parse', '--abbrev-ref', 'origin/HEAD').catch(() => ''),
+  ]);
+  const branches = names.split('\n').filter((n) => n && n !== 'origin' && !n.endsWith('/HEAD'));
+  const sorted = (first: string, note: string): vscode.QuickPickItem[] => {
+    const rest = branches.filter((b) => b !== first).map((label) => ({ label }));
+    return first ? [{ label: first, description: note }, ...rest] : rest;
+  };
+  const head = await pickRef(sorted(current.trim() || 'HEAD', 'current'), 'Review a change (1 of 2)', 'The branch or commit to review');
+  if (!head) return;
+  const base = await pickRef(sorted(main.trim(), 'default branch').filter((b) => b.label !== head), 'Review a change (2 of 2)', 'What to compare it with');
+  if (!base) return;
+
+  const saved = await vscode.window.withProgress(
+    { location: vscode.ProgressLocation.Notification, title: `Preparing the review of ${head}`, cancellable: true },
+    (progress, token) => store.create(repo, branches.includes(head) ? head : '', async (output) => {
+      const model = setting('model');
+      const args = ['analyse', ...(model ? [`--model=${model}`] : []), '-C', repo, '-o', output, '--', base, head];
+      await reviewTool(args, { token, onLine: (message) => { if (message.startsWith('Asking')) progress.report({ message }); } });
+    }));
+  await openSaved(saved);
+}
+
+async function pickSaved(store: Store, title: string): Promise<Saved | undefined> {
+  const all = await store.list();
+  if (!all.length) { void vscode.window.showInformationMessage('There are no saved reviews yet.'); return; }
+  const items = all.map((saved) => ({
+    saved, label: saved.meta.title, description: saved.meta.branch,
+    detail: `${path.basename(saved.meta.repo)}, ${new Date(saved.meta.created).toLocaleString()}`,
+  }));
+  return (await vscode.window.showQuickPick(items, { title, matchOnDescription: true, matchOnDetail: true }))?.saved;
+}
+
+async function remove(store: Store) {
+  const saved = await pickSaved(store, 'Delete a saved review');
+  if (!saved) return;
+  if (vscode.workspace.workspaceFolders?.some((f) => f.uri.fsPath === saved.tree)) {
+    void vscode.window.showInformationMessage('This review is open here. Delete it from another window.');
+    return;
+  }
+  const answer = await vscode.window.showWarningMessage(`Delete the review "${saved.meta.title}"?`,
+    { modal: true, detail: 'This deletes its analysis, its notes and its checkout. Your repository is not changed.' }, 'Delete');
+  if (answer === 'Delete') await store.delete(saved);
+}
+
+async function activateReview(context: vscode.ExtensionContext, store: Store, saved: Saved) {
+  const review = await store.review(saved.dir);
+  const done = new Set(await store.load<string[]>(saved.dir, 'done.json', []));
+  const diffs = new Diffs(saved.tree, review);
+  const notes = new Notes(await store.notes(saved.dir), diffs, (all) => store.save(saved.dir, 'notes.json', all));
+  let current: ReviewSymbol | undefined;
+  let asked = 0;
+
+  const showTest = async (index: number, test: number) => {
+    const t = current?.conditions[index]?.tests[test];
+    if (t?.line) await diffs.showTest(t.path, t.line, t.lines.flatMap((l) => l.line ?? []));
+  };
+
+  const ask = async (symbol: ReviewSymbol, question: string) => {
+    const id = `${symbol.id}/${++asked}`;
+    panel.answer(id, question, '', 'waiting');
+    try {
+      const model = setting('model');
+      const text = await reviewTool(['ask', '-C', saved.tree, ...(model ? [`--model=${model}`] : []), path.join(saved.dir, 'review.json'), symbol.id], { input: question });
+      panel.answer(id, question, text.trim(), 'done');
+    } catch (error) {
+      panel.answer(id, question, (error as Error).message, 'failed');
+    }
+  };
+
+  const onPanel = guard(async (m: FromPanel) => {
+    if (!current) return;
+    const c = 'index' in m ? current.conditions[m.index] : undefined;
+    if (m.type === 'condition' && c) {
+      const first = c.tests.findIndex((t) => t.line);
+      if (first >= 0) await showTest(m.index, first);
+      if (c.line) await diffs.show(current.path, c.side, c.line, true);
+    } else if (m.type === 'test') await showTest(m.index, m.test);
+    else if (m.type === 'line') await diffs.show(current.path, 'new', m.line, true);
+    else if (m.type === 'note' && c) {
+      const old = c.side === 'old' || current.change === 'removed';
+      const line = c.line ?? current.start;
+      await notes.add(old ? 'old' : 'new', current.path, line, line, `Please add a test for this: ${c.text}${c.missing ? `\nNot covered: ${c.missing}` : ''}`);
+      await diffs.show(current.path, old ? 'old' : 'new', line);
+    } else if (m.type === 'ask') await ask(current, m.question);
+  });
+  const panel = new Panel(vscode.Uri.joinPath(context.extensionUri, 'media'), onPanel);
+
+  const symbols = vscode.window.createTreeView('reviewTool.changes', { treeDataProvider: new SymbolList(review, done), manageCheckboxStateManually: true });
+  const progress = () => {
+    symbols.message = review.symbols.length ? `${done.size} of ${review.symbols.length} reviewed` : 'No changed functions or classes. See the changed files below.';
+  };
+  progress();
+  symbols.title = 'Changed code';
+  symbols.description = saved.meta.title;
+  symbols.onDidChangeCheckboxState(guard(async ({ items }: vscode.TreeCheckboxChangeEvent<ReviewSymbol>) => {
+    for (const [s, state] of items) state === vscode.TreeItemCheckboxState.Checked ? done.add(s.id) : done.delete(s.id);
+    progress();
+    await store.save(saved.dir, 'done.json', [...done]);
+  }));
+
+  const showSymbol = async (id: string) => {
+    const symbol = review.symbols.find((s) => s.id === id);
+    if (!symbol) return;
+    current = symbol;
+    panel.show(symbol);
+    await diffs.show(symbol.path, symbol.change === 'removed' ? 'old' : 'new', symbol.start);
+  };
+
+  const send = async () => {
+    const drafts = notes.drafts;
+    if (!drafts.length) return;
+    if (!vscode.workspace.isTrusted) {
+      const choice = await vscode.window.showWarningMessage('Trust this window before you send notes.',
+        { modal: true, detail: 'Claude Code runs in a terminal, and VS Code only opens one in a trusted window. Your notes are still drafts.' }, 'Manage Trust');
+      if (choice) await vscode.commands.executeCommand('workbench.trust.manage');
+      return;
+    }
+    // Claude runs where the user can see it, with its usual permission prompts.
+    const terminal = vscode.window.createTerminal({
+      name: 'Claude: review notes', cwd: saved.meta.repo, location: vscode.TerminalLocation.Panel,
+      isTransient: true, // restoring it after a restart would send the notes again
+      shellPath: setting('claudeCommand') || 'claude', shellArgs: [notesPrompt(drafts, review.head, saved.meta.branch)],
+    });
+    terminal.show();
+    // It does not start if Claude Code is missing.
+    let closed: vscode.Disposable | undefined;
+    const started = await Promise.race([
+      terminal.processId,
+      new Promise<undefined>((resolve) => {
+        closed = vscode.window.onDidCloseTerminal((t) => { if (t === terminal) resolve(undefined); });
+      }),
+    ]);
+    closed?.dispose();
+    if (!started) throw new Error('Claude Code did not start, so the notes are still drafts.');
+    await notes.setSent(drafts, true);
+  };
+
+  context.subscriptions.push(
+    diffs, notes, symbols,
+    vscode.workspace.registerTextDocumentContentProvider(BASE, diffs),
+    vscode.window.registerWebviewViewProvider('reviewTool.conditions', panel, { webviewOptions: { retainContextWhenHidden: true } }),
+    vscode.window.registerTreeDataProvider('reviewTool.files', new FileList(review)),
+    vscode.window.registerTreeDataProvider('reviewTool.notes', notes),
+    vscode.languages.registerHoverProvider({ scheme: 'file' }, {
+      provideHover: (doc, position) => {
+        const at = diffs.locate(doc.uri);
+        const parts = review.symbols.filter((s) => at?.side === 'new' && s.path === at.path)
+          .flatMap((s) => s.hard_parts).filter((h) => h.line === position.line + 1);
+        return parts.length ? new vscode.Hover(parts.map((h) => new vscode.MarkdownString().appendText(h.explanation))) : undefined;
+      },
+    }),
+    command('reviewTool.showSymbol', showSymbol),
+    command('reviewTool.showFile', (p: string) => diffs.show(p)),
+    command('reviewTool.showNote', (n: Note) => diffs.show(n.path, n.side, n.start)),
+    command('reviewTool.send', send),
+    command('reviewTool.saveNote', (reply: vscode.CommentReply) => notes.saveNew(reply)),
+    command('reviewTool.editNote', (c: NoteComment) => notes.edit(c)),
+    command('reviewTool.saveEdit', (c: NoteComment) => notes.saveEdit(c)),
+    command('reviewTool.cancelEdit', (c: NoteComment) => notes.cancel(c)),
+    command('reviewTool.redraftNote', (c: NoteComment) => notes.setSent([c.note], false)),
+    command('reviewTool.deleteNote', (c: NoteComment) => notes.remove(c)),
+  );
+  await vscode.commands.executeCommand('setContext', 'reviewTool.active', true);
+  await vscode.commands.executeCommand('reviewTool.conditions.focus');
+  await vscode.commands.executeCommand('reviewTool.changes.focus');
+  if (review.symbols[0]) await showSymbol(review.symbols[0].id);
+}
+
+/** Reports a failure to the user, and says nothing when they cancelled. */
+function guard<A extends unknown[]>(run: (...args: A) => unknown) {
+  return async (...args: A) => {
+    try { await run(...args); } catch (error) {
+      if (!(error instanceof vscode.CancellationError)) void vscode.window.showErrorMessage(`Review Tool: ${(error as Error).message}`);
+    }
+  };
+}
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const command = (id: string, run: (...args: any[]) => unknown) => vscode.commands.registerCommand(id, guard(run));
+
+export async function activate(context: vscode.ExtensionContext) {
+  const store = new Store(context.globalStorageUri.fsPath);
+  context.subscriptions.push(
+    command('reviewTool.start', () => start(store)),
+    command('reviewTool.open', async () => { const s = await pickSaved(store, 'Open a saved review'); if (s) await openSaved(s); }),
+    command('reviewTool.delete', () => remove(store)),
+  );
+  const folder = vscode.workspace.workspaceFolders?.[0];
+  if (folder?.uri.scheme !== 'file') return;
+  await guard(async () => {
+    const saved = await store.at(folder.uri.fsPath);
+    if (saved) await activateReview(context, store, saved);
+  })();
+}

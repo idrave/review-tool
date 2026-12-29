@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 
 from .analysis import Analysis
-from .claude import ClaudeError, ask
+from .claude import ClaudeError, ask, ask_text, build_question
 from .git import GitError, Repo
 from .report import render
 
@@ -26,6 +26,12 @@ def main(argv: list[str] | None = None) -> int:
     analyse.add_argument("--answer", type=Path, metavar="FILE",
                          help="use a saved answer in place of asking Claude")
 
+    question = commands.add_parser("ask", help="ask about one part of a review; the question is read from stdin")
+    question.add_argument("file", help="the review.json")
+    question.add_argument("symbol", help="the id of the function or class in it, such as s1")
+    question.add_argument("-C", "--repo", default=".", help="a checkout of the change (default: here)")
+    question.add_argument("--model", help="the Claude model to use")
+
     show = commands.add_parser("show", help="print a review.json as text")
     show.add_argument("file", nargs="?", default="review.json")
     args = parser.parse_args(argv)
@@ -35,6 +41,16 @@ def main(argv: list[str] | None = None) -> int:
             print(render(json.loads(Path(args.file).read_text(encoding="utf-8"))))
             return 0
         repo = Repo(args.repo)
+        if args.command == "ask":
+            review = json.loads(Path(args.file).read_text(encoding="utf-8"))
+            symbol = next((s for s in review["symbols"] if s["id"] == args.symbol), None)
+            if not symbol:
+                raise ValueError(f"{args.file} has no symbol {args.symbol}")
+            file = next((f for f in review["files"] if symbol["path"] in (f["new_path"], f["old_path"])), {})
+            paths = sorted({symbol["path"], *filter(None, (file.get("old_path"), file.get("new_path")))})
+            diff = repo.diff(review["base"], review["head"], paths)
+            print(ask_text(build_question(symbol, diff, sys.stdin.read()), Path(args.repo), args.model))
+            return 0
         analysis = Analysis(repo, args.base, args.head, merge_base=not args.exact_base)
         if args.list:
             for t in analysis.targets():
