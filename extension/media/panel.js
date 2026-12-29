@@ -51,7 +51,9 @@
 
   const draw = ({ change: c, places }) => {
     current = c.id;
-    const follow = c.conditions.filter((k) => k.follows);
+    // What has no test stays in view.
+    const folded = (k) => k.follows && (k.coverage === 'full' || k.coverage === 'partial');
+    const follow = c.conditions.filter(folded);
     const input = el('textarea', { id: 'question', rows: 2, placeholder: 'Why is this needed?' });
     const ask = () => {
       const question = input.value.trim();
@@ -63,8 +65,8 @@
       el('p', {}, c.summary),
       c.conditions.length || c.id === 'rest' ? '' : el('p', { className: 'dim' }, 'This is an internal change. What callers can rely on stays the same.'),
       c.untested ? el('p', { className: 'gap' }, `No test would catch a break in this: ${c.untested}`) : '',
-      ...cards(c.conditions, (k) => !k.follows),
-      follow.length ? el('details', {}, el('summary', {}, summaryOf(follow)), ...cards(c.conditions, (k) => k.follows)) : '',
+      ...cards(c.conditions, (k) => !folded(k)),
+      follow.length ? el('details', {}, el('summary', {}, summaryOf(follow)), ...cards(c.conditions, folded)) : '',
       el('h2', {}, 'Code in this change'),
       ...places.map((p) => el('button', { className: 'test', onclick: send({ type: 'line', path: p.path, side: p.side, line: p.line }) },
         el('code', {}, p.name), ...p.notes.map((note) => el('span', { className: 'dim' }, note)))),

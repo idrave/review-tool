@@ -207,14 +207,17 @@ def test_a_repeated_line_is_found_in_the_function_it_is_about(repo):
              "commit", "-qam", "more")
     line = lambda owner: Analysis(repo, "HEAD^^", "HEAD").run(
         lambda prompt: answer(owner=owner, line="return n"))["changes"][0]["conditions"][0]["line"]
-    assert (line("a"), line("b()"), line("elsewhere")) == (7, 10, None)
+    assert (line("a"), line("b()"), line("Alias::b"), line("elsewhere")) == (7, 10, 10, None)
 
 
 def test_the_first_condition_follows_from_nothing(repo):
-    reply = answer(follows=True)
+    reply = answer(follows=True, kind="postcondition")
     reply["changes"][0]["conditions"] *= 2
     review = Analysis(repo, "HEAD^", "HEAD").run(lambda prompt: reply)
     assert [c["follows"] for c in review["changes"][0]["conditions"]] == [False, True]
+    reply["changes"][0]["conditions"] = answer(follows=True)["changes"][0]["conditions"] * 2
+    review = Analysis(repo, "HEAD^", "HEAD").run(lambda prompt: reply)
+    assert not review["changes"][0]["conditions"][1]["follows"]  # it is a precondition
 
 
 def test_lines_of_the_next_test_do_not_count(repo):

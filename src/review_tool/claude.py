@@ -92,6 +92,9 @@ For each change, give:
 - conditions: only those that the change adds, removes or alters. Never list one that stays
   the same. Besides the main one, check what the changed lines newly require of a caller,
   such as an operation that a value they pass must support, and list that as a precondition.
+  For a method that is new or that now modifies an object differently, also check what a
+  caller sees through the other methods afterwards. For one that reorders entries, that is
+  whether every entry is still there and whether lookups find it at its new position.
   For each:
   - kind: an invariant holds for every object of a class whenever no call on it is running,
     whatever was called last. What one call requires, does or returns is a precondition or
@@ -106,10 +109,13 @@ For each change, give:
     the last one" only restates the invariant. Leave it out, say what push() does in the
     note of its part, and put any effect that a caller could notice in the summary. Check
     every postcondition you list against this rule.
-  - owner: the class or function that it belongs to, with its full name as in the list below,
-    such as TTLCache.expire.
-  - follows: true if it holds or changes only because of the first condition of this change,
-    as a consequence of it. false for the first one.
+  - owner: the class or function that it belongs to, by the name that its users write, such as
+    TTLCache.expire. In C++ leave out the namespaces, and if users only know a class by a
+    public alias, give the alias: map::merge, not detail::table::merge.
+  - follows: true only if it is a consequence of the first condition of this change, so that
+    a reviewer who is satisfied with that one has little left to check here. false for the
+    first one, for any precondition, and for anything that has to be right on its own, such
+    as a second effect, a new cost or a new way to fail.
   - text: the condition as it is after the change, in one sentence. If it was removed, as
     it was before. Write it for someone who sees only the public interface, in terms of
     parameters, results, errors and public members. Never name or describe private members,

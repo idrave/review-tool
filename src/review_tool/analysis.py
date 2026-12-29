@@ -29,6 +29,10 @@ def _end_of_test(text: str, start: int) -> int:
     return len(lines)
 
 
+def _last_name(name: str) -> str:
+    return re.split(r"::|\.", name.removesuffix("()"))[-1]
+
+
 def _is_named(name: str, given: str) -> bool:
     """Whether a name is the one given, which in C++ may lack its namespace."""
     given = given.removesuffix("()")
@@ -176,10 +180,13 @@ class Analysis:
             if part["path"] == path and part[side]:
                 if number := find_line(text, line, *part[side]):
                     return number
-        for symbol in self.ranges.get((side, path_then), []):
-            if owner and _is_named(symbol.name, owner):
-                if number := find_line(text, line, symbol.start, symbol.end):
-                    return number
+        # A class can be known by an alias, so fall back on the name of the method alone.
+        known = self.ranges.get((side, path_then), []) if owner else []
+        named = [s for s in known if _is_named(s.name, owner)] or [
+            s for s in known if _last_name(s.name) == _last_name(owner)]
+        for symbol in named:
+            if number := find_line(text, line, symbol.start, symbol.end):
+                return number
         first = find_line(text, line)
         return first if first and find_line(text, line, first + 1) is None else None
 
@@ -207,7 +214,8 @@ class Analysis:
                     "code": given["line"],
                     "line": self._locate(given["path"], given["side"], given["line"], parts,
                                           given["owner"]),
-                    "follows": given.get("follows", False) and bool(conditions),
+                    "follows": given.get("follows", False) and bool(conditions)
+                    and given["kind"] != "precondition",
                     "tests": tests,
                     "coverage": coverage,
                 }

@@ -2,7 +2,7 @@
   "name": "review-tool",
   "displayName": "Review Tool",
   "description": "Review a code change beside its conditions and the tests that check them",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "publisher": "idrave",
   "license": "MIT",
   "repository": {

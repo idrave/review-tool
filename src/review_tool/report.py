@@ -11,7 +11,7 @@ COVERAGE = {
 def _place(part: dict) -> str:
     start, end = part["new"] or part["old"]
     lines = f"{start}-{end}" if end > start else str(start)
-    return f"{part['path']}:{lines}{'' if part['new'] else ' (removed)'}  {part['symbol']}".rstrip()
+    return f"{part['path']}:{lines}{'' if part['new'] else ' (removed)'}  {'::'.join(part['symbol'].split('::')[-2:])}".rstrip()
 
 
 def render(review: dict) -> str:
