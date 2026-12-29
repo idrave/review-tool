@@ -130,7 +130,11 @@ For each change, give:
   each owner and each situation that a caller can be in, such as "stopping while recording",
   "stopping when nothing is recorded" and "stopping fails". All that a caller sees in one
   situation is one condition, and each thing to check in it is one of its cases. Never split
-  one situation over several conditions, and never join two.
+  one situation over several conditions, and never join two. When several calls of one service
+  or methods of one class refuse for the same sort of reason with the same result, such as a
+  required field that is missing, that is one situation, whichever call or field it is: the
+  calls and fields are its cases. Name in its text any configuration or state in which it does
+  not apply.
   When a call refuses to act because of its arguments or the state it is called in, that is a
   precondition, and what the caller gets, such as an error or a return code, is its
   on_violation. A failure that the caller could not prevent is a postcondition. What happens
@@ -188,12 +192,16 @@ For each change, give:
        own: one case each, instead of those of 1 if they all give the same result.
     3. each different way into the situation that has a branch of its own in the changed code.
     For an invariant, the cases are instead the changed methods that could break it.
-    Do not add combinations of these, unusual inputs that take the same path, or anything that
-    did not change.
+    Do not add combinations of these, unusual inputs that take the same path, anything that did
+    not change, such as an error text that stays as it was, or a case that has to hold if
+    another one does.
     For each case:
-    - text: what is checked, in at most fifteen words, such as "return_code is 1".
+    - text: what is checked, in at most fifteen words, such as "return_code is 1". If the cases
+      are different calls or inputs, say which: "GetTree without root_digest gives NOT_FOUND".
     - weak: a wrong result for this very case that the tests given would let pass, such as "any
-      nonzero code passes". "" if there is none, or no tests. Do not name what other cases check.
+      nonzero code passes". "" if there is none, or no tests. Do not name what other cases check. That a test
+      checks a status code and not the text is weak only if the input of that test could also
+      give that code for another reason.
     - tests: the tests that check this case. [] if none does. One test can check several cases.
     For each test, lines are the lines that would fail if this case did not hold: the
     assertions, not the setup. Take them from the body of that test. If a helper does the asserting,
