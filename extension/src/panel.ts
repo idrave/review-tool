@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import * as vscode from 'vscode';
-import { Change, Place, shortName, startOf } from './model';
+import { Change, Interface, onlyUnitTested, Place, shortName, startOf } from './model';
 
 export type FromPanel =
   | { type: 'ready' }
@@ -13,7 +13,7 @@ export type FromPanel =
 /** The conditions, code and tests of the selected change. */
 export class Panel implements vscode.WebviewViewProvider {
   private view?: vscode.WebviewView;
-  private shown?: { change: Change; places: Place[] };
+  private shown?: { change: Change; places: Place[]; interfaces: Interface[] };
   constructor(private readonly media: vscode.Uri, private readonly handle: (message: FromPanel) => unknown) {}
 
   resolveWebviewView(view: vscode.WebviewView) {
@@ -30,7 +30,7 @@ export class Panel implements vscode.WebviewViewProvider {
 <script nonce="${nonce}" src="${uri('panel.js')}"></script></body></html>`;
   }
 
-  show(change: Change, places: Place[]) { this.shown = { change, places }; this.draw(); }
+  show(change: Change, places: Place[], interfaces: Interface[]) { this.shown = { change, places, interfaces }; this.draw(); }
 
   answer(id: string, question: string, text: string, state: 'waiting' | 'done' | 'failed') {
     void this.view?.webview.postMessage({ type: 'answer', id, question, text, state });
@@ -38,9 +38,9 @@ export class Panel implements vscode.WebviewViewProvider {
 
   private draw() {
     if (!this.shown) return;
-    const { change, places } = this.shown;
+    const { change, places, interfaces } = this.shown;
     void this.view?.webview.postMessage({
-      type: 'change', change,
+      type: 'change', change, interfaces, unitOnly: change.conditions.map(onlyUnitTested),
       places: places.map((p) => ({ name: p.symbol ? shortName(p.symbol) : p.path, path: p.path, notes: p.notes, ...startOf(p.parts[0]) })),
     });
   }

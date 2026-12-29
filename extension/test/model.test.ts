@@ -4,7 +4,7 @@ import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { test } from 'node:test';
-import { mapLine, Note, notesPrompt, parseReview, placesOf, shortName } from '../src/model';
+import { Condition, describe, interfacesOf, mapLine, Note, notesPrompt, onlyUnitTested, parseReview, placesOf, shortName } from '../src/model';
 import { Store } from '../src/store';
 
 test('parts are grouped by function, and code in no change gets an entry of its own', () => {
@@ -30,6 +30,30 @@ test('every changed file is in the list, also in a review from before they all h
   assert.deepEqual(review.changes.map((c) => c.id), ['c1', 'rest-test', 'rest-other']);
   const listed = review.changes.flatMap((c) => placesOf(review, c).map((p) => p.path));
   assert.deepEqual(listed.sort(), review.files.map((f) => f.new_path).sort());
+});
+
+test('generated code has an entry, and a definition is shown with the change that it is in', () => {
+  const row = (name: string, line: number) => ({ kind: 'field', name, change: 'added', before: '', after: name, side: 'new', line, risk: '' });
+  const part = (id: string, path: string, at: number, kind = 'code') => ({ id, path, kind, symbol: '', old: null, new: [at, at] });
+  const review = parseReview(JSON.stringify({
+    version: 4, files: [], unexplained: ['p3'],
+    parts: [part('p1', 'a.proto', 3), part('p2', 'a.proto', 9), part('p3', 'a_pb2.py', 1, 'generated')],
+    interfaces: [{ path: 'a.proto', kind: 'grpc', effect: '', elements: [row('A.x', 3), row('B.y', 9)] }],
+    changes: [{ id: 'c1', parts: [{ id: 'p1', note: '' }] }, { id: 'c2', parts: [{ id: 'p2', note: '' }] }],
+  }));
+  assert.deepEqual(review.changes.map((c) => interfacesOf(review, c).flatMap((i) => i.elements.map((e) => e.name))), [['A.x'], ['B.y'], []]);
+  assert.equal(review.changes[2].id, 'rest-generated');
+});
+
+test('a promise of a process needs a test that goes through its interface', () => {
+  const given = (level: string, test?: string, found = true) => ({
+    level, change: 'added', coverage: 'full', tests: test ? [{ level: test, found }] : [] }) as unknown as Condition;
+  assert.equal(onlyUnitTested(given('process', 'unit')), true);
+  assert.equal(onlyUnitTested(given('process', 'component')), false);
+  assert.equal(onlyUnitTested(given('process', 'component', false)), true);
+  assert.equal(onlyUnitTested(given('code', 'unit')), false);
+  const change = { id: 'c1', title: '', summary: '', untested: '', parts: [], hard_parts: [], conditions: [given('process', 'unit')] };
+  assert.equal(describe(change), '1 only unit tested');
 });
 
 test('long C++ scopes are shortened', () => {

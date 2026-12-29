@@ -27,12 +27,14 @@ SCHEMA = _object(
                 "type": "array",
                 "items": _object(
                     kind={"enum": ["precondition", "postcondition", "invariant"]},
+                    level={"enum": ["code", "process"]},
                     owner={"type": "string"},
                     change={"enum": ["added", "removed", "changed"]},
                     follows={"type": "boolean"},
                     text={"type": "string"},
                     before={"type": "string"},
                     on_violation={"type": "string"},
+                    clients={"type": "string"},
                     path={"type": "string"},
                     side={"enum": ["new", "old"]},
                     line=LINE,
@@ -41,6 +43,8 @@ SCHEMA = _object(
                         "items": _object(
                             path={"type": "string"},
                             name={"type": "string"},
+                            level={"enum": ["unit", "component", "integration"]},
+                            through=_object(path={"type": "string"}, line=LINE),
                             lines={"type": "array", "items": LINE},
                         ),
                     },
@@ -68,13 +72,31 @@ code after the change. Read whatever you need there: callers, base classes and t
 Sort the work into the separate changes that a reviewer should think about one at a time.
 There are two sorts:
 
-- A change in behaviour alters a condition of the public interface: a class invariant, or a
-  precondition or postcondition of something that other code can call. Group by cause. If
+- A change in behaviour alters a condition of a public interface: a class invariant, or a
+  precondition or postcondition of something that other code can call or that a process
+  offers to other processes. Group by cause. If
   one altered condition brings about others, they are all one change, with the cause first.
 - An internal change leaves every such condition as it was: a refactoring, an optimisation,
   a rename, a comment, documentation. Its conditions are empty. Keep it apart even if it
   touches the same functions as a change in behaviour. To tell, ask whether the new
   behaviour would hold without it.
+
+There are two levels of interface, and a change can alter conditions at either or both:
+
+- code: the classes and functions that other code calls.
+- process: what a running program offers to other programs, such as gRPC and HTTP calls, ROS
+  topics, services, actions and parameters, its command line, and files that others read. The
+  definition in a .proto, .msg, .srv or .action file is only part of that contract. The rest
+  is in the code: which status code or error field each failure gives, what a missing or
+  default field means, what is already done when the reply is sent, the order and end of a
+  stream, how repeated and concurrent calls behave, which states accept a call, names, and
+  for ROS the QoS settings, such as what a late subscriber receives. It can change when no
+  definition does. The code that handles a call is often private, but what a client sees of
+  it is public, so state it as a condition of the call and not of the handler.
+
+If one effect can be seen at both levels, list it once: at the process level if the code is
+there to serve a call, otherwise at the level where most users meet it. A program that only
+consumes an interface, and offers nothing, has no process conditions for it.
 
 Give changes in behaviour first, the most important one first. Do not split a change
 because it touches several functions, and do not join changes that have separate causes.
@@ -120,7 +142,12 @@ For each change, give:
     the last one" only restates the invariant. Leave it out, say what push() does in the
     note of its part, and put any effect that a caller could notice in the summary. Check
     every postcondition you list against this rule.
-  - owner: the class or function that it belongs to, by the name that its users write, such as
+  - level: "code" or "process", as above.
+  - owner: for level process, the call, topic or parameter by the name that its clients use,
+    after its kind if that is not clear: SambaControl.SetDebugLevel, "service ~/stop of the
+    player", "topic ~/is_active". Name the node if several offer it. If several calls change
+    in the same way, make one condition of it, name them all in its text, and judge the
+    coverage for all of them together. For level code, the class or function that it belongs to, by the name that its users write, such as
     TTLCache.expire. In C++ leave out the namespaces, and if users only know a class by a
     public alias, give the alias: map::merge, not detail::table::merge.
   - follows: true only if it is a consequence of the first condition of this change, so that
@@ -136,15 +163,32 @@ For each change, give:
   - before: what held before the change. "" if nothing did.
   - on_violation: for a precondition, what happens when it is not met, such as the error
     raised or returned, or undefined behaviour. Otherwise "".
+  - clients: for level process, what a client that is not updated will notice, in one sentence,
+    such as an error that it no longer retries. If clients in this repository are affected
+    and the change does not update them, name them. "" if they notice nothing, or for level code.
   - path, side and line: the one line of code that best shows the condition, and its file.
     This may be internal code. Use side "old" only for code that the change removed.
   - tests: the tests that check it. For a precondition, look for tests of the error. In
     lines, give the lines that would fail if the condition did not hold: the assertions,
     not the setup. Take them from the body of that test. If a helper does the asserting,
-    give the line that calls it. Copy the test's name exactly as it is written in the file.
+    give the line that calls it. Copy the test's name exactly as it is written in the file. If a
+    whole script is one test, its name is the file's name.
+    level says how the test reaches the code:
+    - unit: it calls functions or methods directly. That includes calling the handler of an
+      RPC or service with a request object, as no client and no transport is involved.
+    - component: it uses the interface of one process or node as a client does, through a real
+      client, publisher or subscriber, even if both ends run in the test's own process. What
+      that process depends on may be faked.
+    - integration: it runs two or more of the system's real processes or nodes together.
+    through is the line that shows this, such as the one that makes the call on the client or
+    starts the processes, and the file it is in, which may be a helper. "" in both for unit.
+    For a condition at the process level, look for all three. Component and integration tests
+    are often in a folder, package or language of their own, such as system_tests, e2e, launch
+    tests or shell scripts, and name the call, topic or service and not the code behind it.
   - coverage: "full" if the tests would catch any realistic violation, on every path through
     the code that matters, "partial" if they would catch some and miss others, "none" only
     if they would catch none.
+    Judge it from the tests of every level together.
   - missing: for "partial" or "none", the case that no test covers. Otherwise "".
 - untested: for an internal change, the behaviour it has to preserve that no test would catch
   it breaking, in one sentence. "" if the tests would catch it, or for a change in behaviour.
@@ -179,12 +223,22 @@ def _lines(items: list[dict]) -> str:
     return "\n".join(json.dumps({k: v for k, v in item.items() if v}) for item in items)
 
 
-def build_prompt(parts: list[dict], symbols: list[dict], diff: str) -> str:
+def _interfaces(interfaces: list[dict]) -> str:
+    rows = [{"path": i["path"], **{k: r[k] for k in ("kind", "name", "change", "before", "after", "risk")}}
+            for i in interfaces for r in i["elements"]]
+    if not rows:
+        return ""
+    return ("\n\nWhat differs in the interface definitions, found by comparing them. The reviewer sees this "
+            "list, so do not repeat it. Say what the code does with each:\n" + _lines(rows))
+
+
+def build_prompt(parts: list[dict], symbols: list[dict], diff: str, interfaces: list[dict] = ()) -> str:
     listed = [{k: s[k] for k in ("name", "kind", "change", "internal", "path", "signature",
                                  "old_signature")} for s in symbols]
     return (
         f"{PROMPT}\nThe parts of the diff. old and new are the first and last line in each version:\n"
-        f"{_lines(parts)}\n\nThe functions and classes that differ:\n{_lines(listed)}\n\n"
+        f"{_lines(parts)}\n\nThe functions and classes that differ:\n{_lines(listed)}"
+        f"{_interfaces(interfaces)}\n\n"
         f"The whole diff, with tests:\n\n{diff}"
     )
 

@@ -1,9 +1,13 @@
 // What review-tool writes, and the parts of a review that do not need VS Code.
 
 export interface TestLine { text: string; line: number | null }
-export interface TestRef { path: string; name: string; line: number | null; lines: TestLine[]; found: boolean }
+export interface TestRef {
+  path: string; name: string; line: number | null; lines: TestLine[]; found: boolean;
+  level?: 'unit' | 'component' | 'integration' | 'unconfirmed'; through?: string;
+}
 export interface Condition {
   kind: 'precondition' | 'postcondition' | 'invariant';
+  level?: 'code' | 'process'; clients?: string; // what clients that are not updated notice
   owner: string; follows?: boolean; change: 'added' | 'removed' | 'changed';
   text: string; before: string; on_violation: string; missing: string;
   path: string; side: 'new' | 'old'; code: string; line: number | null;
@@ -14,7 +18,7 @@ export interface HardPart { path: string; line: number; code: string; explanatio
 export interface Part {
   id: string; path: string; symbol: string;
   old: [number, number] | null; new: [number, number] | null;
-  kind?: 'code' | 'test' | 'other';
+  kind?: 'code' | 'test' | 'generated' | 'other';
   what?: string; // how a file changed that has no changed lines, such as a binary one
 }
 /** One thing to review: a change in behaviour with all that follows from it, or an internal change. */
@@ -24,9 +28,16 @@ export interface Change {
 }
 /** The parts of a change that are in one function, or in one file outside any function. */
 export interface Place { change: string; symbol: string; path: string; parts: Part[]; notes: string[] }
+/** What differs in a .proto file or ROS interface, and what that does to its users. */
+export interface InterfaceRow {
+  kind: string; name: string; change: 'added' | 'removed' | 'changed';
+  before: string; after: string; side: 'new' | 'old'; line: number; risk: string;
+}
+export interface Interface { path: string; kind: 'grpc' | 'ros'; effect: string; elements: InterfaceRow[] }
 export interface FileChange { status: string; old_path: string | null; new_path: string | null }
 export interface Review {
   version: number; base: string; head: string;
+  interfaces?: Interface[];
   files: FileChange[]; not_analysed: string[]; parts: Part[]; changes: Change[]; unexplained: string[];
 }
 export interface Note {
@@ -38,6 +49,7 @@ export interface Note {
 const REST = [
   { kind: 'code', title: 'Not explained', summary: 'Claude put this changed code in none of the changes above. Review it from the diff.' },
   { kind: 'test', title: 'Other test changes', summary: 'Claude tied these changes to tests to none of the changes above.' },
+  { kind: 'generated', title: 'Generated code', summary: 'Other tools wrote these files, by what they say at the top. Claude did not read them.' },
   { kind: 'other', title: 'Other files', summary: 'These files are not part of any change above, or are too long to analyse. Review them from the diff.' },
 ];
 export const isRest = (id: string) => id.startsWith('rest-');
@@ -47,7 +59,7 @@ export function parseReview(text: string): Review {
   if (review?.version === 1) {
     throw new Error('An older review-tool made this review. Update review-tool, then review the change again.');
   }
-  if ((review?.version !== 2 && review?.version !== 3) || !Array.isArray(review.changes)) {
+  if (![2, 3, 4].includes(review?.version) || !Array.isArray(review.changes)) {
     throw new Error('This file was not written by a version of review-tool that this extension knows. Update the extension.');
   }
   // Reviews from before every file had a part are missing some of them.
@@ -67,6 +79,23 @@ export function parseReview(text: string): Review {
 
 export const needsTest = (c: Condition) => c.coverage !== 'full' && c.change !== 'removed';
 
+/** Whether tests check what a process promises, but none of them does so as one of its clients. */
+export const onlyUnitTested = (c: Condition) => c.level === 'process' && c.change !== 'removed'
+  && (c.coverage === 'full' || c.coverage === 'partial')
+  && !c.tests.some((t) => t.found && (t.level === 'component' || t.level === 'integration'));
+
+/** What changed in the interface definitions that are part of a change. */
+export function interfacesOf(review: Review, change: Change): Interface[] {
+  const parts = change.parts.flatMap(({ id }) => review.parts.find((p) => p.id === id) ?? []);
+  const has = (path: string, row: InterfaceRow) => parts.some((p) => {
+    const range = p[row.side];
+    return p.path === path && range && row.line >= range[0] && row.line <= range[1];
+  });
+  return (review.interfaces ?? []).filter((i) => parts.some((p) => p.path === i.path))
+    .map((i) => ({ ...i, elements: i.elements.filter((row) => has(i.path, row)) }))
+    .filter((i) => i.elements.length || i.effect);
+}
+
 /** The name without the scopes around its class, which can be long in C++. */
 export function shortName(name: string): string {
   const parts = name.split('::');
@@ -76,7 +105,8 @@ export function shortName(name: string): string {
 export function describe(change: Change): string {
   if (isRest(change.id)) return '';
   const missing = change.conditions.filter(needsTest).length + (change.untested ? 1 : 0);
-  return [missing ? `${missing} to test` : '', change.conditions.length ? '' : 'internal'].filter(Boolean).join(', ');
+  const unit = change.conditions.filter((c) => !needsTest(c) && onlyUnitTested(c)).length;
+  return [missing ? `${missing} to test` : '', unit ? `${unit} only unit tested` : '', change.conditions.length ? '' : 'internal'].filter(Boolean).join(', ');
 }
 
 export function placesOf(review: Review, change: Change): Place[] {

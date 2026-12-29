@@ -6,7 +6,9 @@ from dataclasses import asdict
 
 from .claude import build_prompt
 from .git import GitError, Repo
-from .symbols import Symbol, SymbolChange, changed_symbols, is_test_path, language_of, symbols
+from .interfaces import compare, elements, is_interface, symbols_of
+from .symbols import (Symbol, SymbolChange, changed_symbols, is_generated, is_test_path, language_of,
+                      symbols)
 
 HUNK = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@", re.M)
 
@@ -73,9 +75,28 @@ class Analysis:
         self.ranges: dict[tuple[str, str], list[Symbol]] = {}  # by side and path
         self.parts: list[dict] = []  # the changed lines, in pieces that can be told apart
         self.skipped: list[str] = []
+        self.interfaces: list[dict] = []  # what changed in .proto files and ROS interfaces
         for file in self.files:
             path = file.new_path or file.old_path
             language = language_of(path)
+            if is_generated(self._source("new" if file.new_path else "old", path)):
+                self.skipped.append(path)
+                self.parts += self._parts(file, "generated", [], [])
+                continue
+            if is_interface(path):
+                # A file that was something else before says nothing about the interface then.
+                old = self.text("old", file.old_path) if file.old_path and is_interface(file.old_path) else None
+                new = self.text("new", file.new_path) if file.new_path else None
+                before = symbols_of(elements(old, file.old_path)) if old is not None else []
+                after = symbols_of(elements(new, file.new_path)) if new is not None else []
+                # An interface that only tests use promises nothing to anyone else.
+                kind = "test" if is_test_path(path) else "code"
+                self.parts += self._parts(file, kind, before, after)
+                self.ranges["old", file.old_path] = before
+                self.ranges["new", file.new_path] = after
+                if kind == "code":
+                    self.interfaces.append(compare(old, new, path, file.old_path))
+                continue
             kind = "test" if is_test_path(path) else "code" if language else "other"
             if not language:
                 parts = self._parts(file, kind, [], [])
@@ -99,6 +120,13 @@ class Analysis:
         for number, part in enumerate(self.parts, 1):
             part["id"] = f"p{number}"
         self._check_all_covered()
+
+    def _source(self, side: str, path: str | None) -> bytes | None:
+        """What is in a file, or None if it is not there or is not a plain file."""
+        try:
+            return self.repo.show(self.head if side == "new" else self.base, path) if path else None
+        except GitError:  # such as a submodule
+            return None
 
     def _check_all_covered(self) -> None:
         """Compare the parts with git's own count, so that no change can go missing unnoticed."""
@@ -206,7 +234,9 @@ class Analysis:
     def _check_test(self, test: dict) -> dict:
         text = self.text("new", test["path"])
         at = None
-        if text and test["name"].strip():
+        if text and test["name"].strip() == test["path"].rsplit("/", 1)[-1]:
+            at = 1  # a script, which is one test
+        elif text and test["name"].strip():
             name = rf"(?<!\w){re.escape(test['name'].strip())}(?!\w)"
             # The definition if there is one, before a comment that mentions the name.
             for pattern in (rf"\b(def|fn)\s+{name}|\bTEST\w*\s*\(.*{name}", name):
@@ -219,7 +249,12 @@ class Analysis:
             number = find_line(text, line, at, end) if text and at else None
             lines.append({"text": line, "line": number})
         found = bool(at and lines and all(l["line"] for l in lines))
-        return {"path": test["path"], "name": test["name"], "line": at, "lines": lines, "found": found}
+        # What makes it more than a unit test has to be there too. It may be in a helper elsewhere.
+        level, through = test.get("level", "unit"), test.get("through") or {"path": "", "line": ""}
+        if level != "unit" and not find_line(self.text("new", through["path"]) or "", through["line"]):
+            level = "unconfirmed"
+        return {"path": test["path"], "name": test["name"], "line": at, "lines": lines, "found": found,
+                "level": level, "through": through["line"].strip() if level != "unit" else ""}
 
     def _locate(self, path: str, side: str, line: str, parts: list[dict], owner="") -> int | None:
         """Where a cited line is: in the change's parts, in its owner, or the only one in the file."""
@@ -252,7 +287,9 @@ class Analysis:
         conditions = []
         for given in answer["conditions"]:
             # Only the public interface has conditions, whatever Claude answers.
-            if self._is_internal(given["owner"]):
+            # What a process offers has no such mark: the code that handles a call is often private.
+            level = given.get("level", "code")
+            if level == "code" and self._is_internal(given["owner"]):
                 continue
             tests = [self._check_test(t) for t in given["tests"]]
             coverage = given["coverage"]
@@ -262,6 +299,8 @@ class Analysis:
                 {
                     **{k: given[k] for k in ("kind", "owner", "change", "text", "before",
                                              "on_violation", "path", "side", "missing")},
+                    "level": level,
+                    "clients": given.get("clients", "") if level == "process" else "",
                     "code": given["line"],
                     "line": self._locate(given["path"], given["side"], given["line"], parts,
                                           given["owner"]),
@@ -294,17 +333,18 @@ class Analysis:
             progress(f"Asking about {len(shown)} changed parts in {len(files)} files")
             paths = {p for f in files for p in (f.old_path, f.new_path) if p}
             diff = self.repo.diff(self.base, self.head, sorted(paths))
-            changes = [self._check(c) for c in ask(build_prompt(shown, targets, diff))["changes"]]
+            changes = [self._check(c) for c in ask(build_prompt(shown, targets, diff, self.interfaces))["changes"]]
         # Changes in behaviour first, whatever order they came in.
         changes.sort(key=lambda c: not c["conditions"])
         explained = {p["id"] for c in changes for p in c["parts"]}
         return {
-            "version": 3,
+            "version": 4,
             "base": self.base,
             "head": self.head,
             "files": [asdict(f) for f in self.files],
             "not_analysed": self.skipped,
             "symbols": targets,
+            "interfaces": self.interfaces,
             "parts": self.parts,
             "changes": [{"id": f"c{n}", **c} for n, c in enumerate(changes, 1)],
             "unexplained": [p["id"] for p in self.parts if p["id"] not in explained],

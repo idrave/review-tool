@@ -4,7 +4,7 @@ import * as vscode from 'vscode';
 import { BASE, Diffs } from './diffs';
 import { git } from './git';
 import { ChangeList, FileList } from './lists';
-import { Change, isRest, Note, notesPrompt, Place, placesOf, startOf } from './model';
+import { Change, interfacesOf, isRest, needsTest, Note, notesPrompt, onlyUnitTested, Place, placesOf, startOf } from './model';
 import { NoteComment, Notes } from './notes';
 import { FromPanel, Panel } from './panel';
 import { Saved, sharedRoot, Store, WORKSPACE } from './store';
@@ -186,7 +186,7 @@ async function activateReview(context: vscode.ExtensionContext, store: Store, sa
       const at = c.line ? { path: c.path, side: c.side, line: c.line } : part && { path: part.path, ...startOf(part) };
       if (!at) return;
       await notes.add(at.side, at.path, at.line, at.line,
-        `Please add a test for this ${c.kind} of ${c.owner}: ${c.text}${c.missing ? `\nNot covered: ${c.missing}` : ''}`);
+        `Please add a ${onlyUnitTested(c) ? 'component or integration test, which goes through the interface as a client does,' : 'test'} for this ${c.kind} of ${c.owner}: ${c.text}${needsTest(c) && c.missing ? `\nNot covered: ${c.missing}` : ''}`);
       await diffs.show(at.path, at.side, at.line);
     } else if (m.type === 'ask') {
       if (isRest(current.id)) panel.answer(`${current.id}/${++asked}`, m.question, 'Claude has no summary of this code to start from. Select one of the other changes to ask about it.', 'failed');
@@ -213,7 +213,7 @@ async function activateReview(context: vscode.ExtensionContext, store: Store, sa
     if (!change) return;
     if (current !== change) {
       current = change;
-      panel.show(change, placesOf(review, change));
+      panel.show(change, placesOf(review, change), interfacesOf(review, change));
       diffs.setFocus(change.parts.map((p) => p.id));
     }
     const first = review.parts.find((p) => p.id === change.parts[0]?.id);

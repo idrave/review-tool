@@ -14,6 +14,9 @@
   const coverage = { full: 'Tested', partial: 'Partly tested', none: 'No test', unconfirmed: 'Test not found' };
   const title = (s) => s[0].toUpperCase() + s.slice(1);
 
+  const testLevel = { unit: 'Unit test', component: 'Component test', integration: 'Integration test', unconfirmed: 'Not confirmed that it goes through the interface' };
+  let unitOnly = []; // for each condition, whether no test checks it as a client
+
   const card = (c, index) => {
     const gap = c.coverage !== 'full' && c.change !== 'removed';
     const box = el('section', { className: 'card' });
@@ -28,13 +31,25 @@
         el('span', { className: 'text' }, c.text)),
       c.before ? el('p', { className: 'dim' }, `Before: ${c.before}`) : '',
       c.on_violation ? el('p', { className: 'dim' }, `Otherwise: ${c.on_violation}`) : '',
+      c.clients ? el('p', { className: 'dim' }, `Existing clients: ${c.clients}`) : '',
       c.line ? '' : el('p', { className: 'gap' }, 'The line that Claude cited for this was not found in the code.'),
       ...c.tests.map((t, test) => el('button', { className: 'test', disabled: !t.line, onclick: send({ type: 'test', index, test }) },
-        el('code', {}, t.name), el('span', { className: 'dim' }, t.found ? t.path : `${t.path}, not confirmed`))),
+        el('code', {}, t.name),
+        c.level === 'process' && testLevel[t.level] ? el('span', {}, testLevel[t.level]) : '',
+        el('span', { className: 'dim' }, t.found ? t.path : `${t.path}, not confirmed`))),
+      unitOnly[index] ? el('p', { className: 'gap' }, 'Only unit tests check this. No test found goes through the interface as a client does.') : '',
       gap && c.missing ? el('p', { className: 'gap' }, c.missing) : '',
-      gap ? el('button', { className: 'secondary', onclick: send({ type: 'note', index }) }, 'Draft a note asking for a test') : '');
+      gap || unitOnly[index] ? el('button', { className: 'secondary', onclick: send({ type: 'note', index }) }, 'Draft a note asking for a test') : '');
     return box;
   };
+
+  const changed = (i) => [
+    ...i.elements.map((e) => el('button', { className: 'test', onclick: send({ type: 'line', path: i.path, side: e.side, line: e.line }) },
+      el('span', { className: 'row' }, el('code', {}, e.name), el('span', { className: 'changed' }, `${e.kind} ${e.change}`)),
+      e.before && e.after ? el('code', { className: 'dim' }, `Before: ${e.before}`) : '',
+      el('code', { className: 'dim' }, e.after || e.before),
+      e.risk ? el('span', { className: 'gap' }, e.risk) : '')),
+    i.effect ? el('p', { className: 'gap' }, i.effect) : ''];
 
   const cards = (all, wanted) => all.map((c, i) => wanted(c) && card(c, i)).filter(Boolean);
   const summaryOf = (list) => {
@@ -49,10 +64,11 @@
       el('p', { className: a.state === 'failed' ? 'gap' : a.state === 'waiting' ? 'dim' : '' }, a.state === 'waiting' ? 'Claude is reading the code...' : a.text))));
   };
 
-  const draw = ({ change: c, places }) => {
+  const draw = ({ change: c, places, interfaces, unitOnly: only }) => {
     current = c.id;
+    unitOnly = only;
     // What has no test stays in view.
-    const folded = (k) => k.follows && (k.coverage === 'full' || k.coverage === 'partial');
+    const folded = (k) => k.follows && !unitOnly[c.conditions.indexOf(k)] && (k.coverage === 'full' || k.coverage === 'partial');
     const follow = c.conditions.filter(folded);
     const input = el('textarea', { id: 'question', rows: 2, placeholder: 'Why is this needed?' });
     const ask = () => {
@@ -67,6 +83,8 @@
       c.untested ? el('p', { className: 'gap' }, `No test would catch a break in this: ${c.untested}`) : '',
       ...cards(c.conditions, (k) => !folded(k)),
       follow.length ? el('details', {}, el('summary', {}, summaryOf(follow)), ...cards(c.conditions, folded)) : '',
+      interfaces.length ? el('h2', {}, 'Interface definitions') : '',
+      ...interfaces.flatMap(changed),
       el('h2', {}, 'Code in this change'),
       ...places.map((p) => el('button', { className: 'test', onclick: send({ type: 'line', path: p.path, side: p.side, line: p.line }) },
         el('code', {}, p.name), ...p.notes.map((note) => el('span', { className: 'dim' }, note)))),

@@ -12,8 +12,20 @@ COVERAGE = {
 REST = {
     "code": "Changed code that Claude put in no change",
     "test": "Other changes to tests",
+    "generated": "Generated code",
     "other": "Other files",
 }
+
+
+TESTED_BY = {"unit": "unit test", "component": "component test", "integration": "integration test",
+             "unconfirmed": "test, UNCONFIRMED that it goes through the interface"}
+
+
+def only_unit_tested(condition: dict) -> bool:
+    """Whether tests check what a process promises, but none of them does so as a client."""
+    return (condition.get("level") == "process" and condition["change"] != "removed"
+            and condition["coverage"] in {"full", "partial"}
+            and not any(t["found"] and t["level"] in {"component", "integration"} for t in condition["tests"]))
 
 
 def _place(part: dict) -> str:
@@ -28,6 +40,13 @@ def _place(part: dict) -> str:
 def render(review: dict) -> str:
     parts = {p["id"]: p for p in review["parts"]}
     out = [f"{review['base'][:10]}..{review['head'][:10]}"]
+    for interface in review.get("interfaces", []):
+        if interface["elements"] or interface["effect"]:
+            out += ["", f"{interface['path']}:"]
+        for e in interface["elements"]:
+            text = " -> ".join(filter(None, [e["before"], e["after"]]))
+            out += [f"    {e['change']} {e['kind']} {e['name']}: {text}"] + ([f"      {e['risk']}"] if e["risk"] else [])
+        out += [f"    {interface['effect']}"] if interface["effect"] else []
     for change in review["changes"]:
         sort = "behaviour" if change["conditions"] else "internal only"
         out += ["", f"{change['id']}. {change['title']} ({sort})", f"  {change['summary']}"]
@@ -37,9 +56,11 @@ def render(review: dict) -> str:
                     f"    {where}, {COVERAGE[c['coverage']]}"]
             out += [f"    before: {c['before']}"] if c["before"] else []
             out += [f"    otherwise: {c['on_violation']}"] if c["on_violation"] else []
+            out += [f"    existing clients: {c['clients']}"] if c.get("clients") else []
             for t in c["tests"]:
                 lines = ", ".join(str(l["line"] or "?") for l in t["lines"])
-                out.append(f"    test: {t['path']}:{t['line'] or '?'} {t['name']} (lines {lines})")
+                out.append(f"    {TESTED_BY[t.get('level', 'unit')]}: {t['path']}:{t['line'] or '?'} {t['name']} (lines {lines})")
+            out += ["    NO COMPONENT TEST: only unit tests check this"] if only_unit_tested(c) else []
             out += [f"    missing: {c['missing']}"] if c["missing"] else []
         if change["untested"]:
             out += ["", f"  NO TEST would catch: {change['untested']}"]
