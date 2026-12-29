@@ -90,7 +90,9 @@ For each change, give:
   function do one thing together, note it on the first and give the others "". Every part
   should be in some change. A part that serves two changes goes in both.
 - conditions: only those that the change adds, removes or alters. Never list one that stays
-  the same. For each:
+  the same. Besides the main one, check what the changed lines newly require of a caller,
+  such as an operation that a value they pass must support, and list that as a precondition.
+  For each:
   - kind: an invariant holds for every object of a class whenever no call on it is running,
     whatever was called last. What one call requires, does or returns is a precondition or
     postcondition of that method: "expire() removes every expired item" is a postcondition
