@@ -14,6 +14,8 @@ const condition = (change: Condition['change'], coverage: Condition['coverage'])
 test('changed and untested conditions come first, and the rest are set apart', () => {
   const all = [condition('unchanged', 'full'), condition('unchanged', 'none'), condition('changed', 'full'), condition('added', 'partial')];
   assert.deepEqual(arrange(all), { first: [3, 2, 1], rest: [0] });
+  const ofMethod = { ...condition('changed', 'full'), method: 'expire' };
+  assert.deepEqual(arrange([ofMethod, condition('changed', 'full')]).first, [1, 0]);
 });
 
 test('long C++ scopes are shortened', () => {

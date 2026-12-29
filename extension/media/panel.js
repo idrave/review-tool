@@ -23,7 +23,7 @@
         vscode.postMessage({ type: 'condition', index });
       } },
         el('span', { className: 'row' },
-          el('span', {}, `${title(c.kind)}, `, el('span', { className: c.change === 'unchanged' ? 'dim' : 'changed' }, c.change)),
+          el('span', {}, `${title(c.kind)}${c.method ? ` of ${c.method}` : ''}, `, el('span', { className: c.change === 'unchanged' ? 'dim' : 'changed' }, c.change)),
           el('span', { className: gap ? 'gap' : 'ok' }, c.change === 'removed' ? '' : coverage[c.coverage])),
         el('span', { className: 'text' }, c.text)),
       c.before ? el('p', { className: 'dim' }, `Before: ${c.before}`) : '',

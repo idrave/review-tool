@@ -5,6 +5,7 @@ export interface TestRef { path: string; name: string; line: number | null; line
 export interface Condition {
   kind: 'precondition' | 'postcondition' | 'invariant';
   change: 'added' | 'removed' | 'changed' | 'unchanged';
+  method?: string; // for a condition under a class that belongs to one of its methods
   text: string; before: string; on_violation: string; missing: string;
   side: 'new' | 'old'; code: string; line: number | null;
   tests: TestRef[]; coverage: 'full' | 'partial' | 'none' | 'unconfirmed';
@@ -41,7 +42,8 @@ export const needsTest = (c: Condition) => c.coverage !== 'full' && c.change !==
 /** Changed conditions first, then those that need a test; the rest can wait. */
 export function arrange(conditions: Condition[]): { first: number[]; rest: number[] } {
   const rank = (c: Condition) => (c.change === 'unchanged' ? 2 : 0) + (needsTest(c) ? 0 : 1);
-  const order = conditions.map((_, i) => i).sort((a, b) => rank(conditions[a]) - rank(conditions[b]) || a - b);
+  const order = conditions.map((_, i) => i).sort((a, b) => rank(conditions[a]) - rank(conditions[b])
+    || Number(!!conditions[a].method) - Number(!!conditions[b].method) || a - b);
   return {
     first: order.filter((i) => rank(conditions[i]) < 3),
     rest: order.filter((i) => rank(conditions[i]) === 3),

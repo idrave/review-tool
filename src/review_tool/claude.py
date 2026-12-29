@@ -27,6 +27,7 @@ SCHEMA = _object(
                 "type": "array",
                 "items": _object(
                     kind={"enum": ["precondition", "postcondition", "invariant"]},
+                    method={"type": "string"},
                     change={"enum": ["added", "removed", "changed", "unchanged"]},
                     text={"type": "string"},
                     before={"type": "string"},
@@ -70,7 +71,16 @@ For each symbol listed below, give:
   outside the class or module is not meant to use. In C++ that includes a namespace such as
   detail, except for a class that a public alias names. If a change to internal code alters what
   a caller can observe, give that as a condition of the public symbol it shows through.
-  For each:
+  - kind and method: an invariant holds for every object of the class whenever no call on it
+    is running, whatever was called last. It never depends on one method having run. What
+    one call requires, does or returns is a precondition or postcondition of that method:
+    "expire() removes every expired item" is a postcondition of expire, while
+    "cache.currsize never exceeds cache.maxsize" is an invariant. Never join the two in one condition.
+    A function has only preconditions and postconditions. Give a condition of a method that
+    is itself listed below under that method. If the change alters a condition of a public
+    method whose own code did not change, give it under the class, with the method's name in
+    method. Otherwise method is "". List a class's invariants before these.
+  For each condition:
   - text: the condition as it is after the change, in one sentence. If it was removed, as
     it was before. Write it for someone who sees only the public interface, in terms of
     parameters, results, errors and public members. Never name or describe private members,

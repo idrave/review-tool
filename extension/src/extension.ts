@@ -146,7 +146,7 @@ async function activateReview(context: vscode.ExtensionContext, store: Store, sa
     else if (m.type === 'note' && c) {
       const old = c.side === 'old' || current.change === 'removed';
       const line = c.line ?? current.start;
-      await notes.add(old ? 'old' : 'new', current.path, line, line, `Please add a test for this: ${c.text}${c.missing ? `\nNot covered: ${c.missing}` : ''}`);
+      await notes.add(old ? 'old' : 'new', current.path, line, line, `Please add a test for this${c.method ? ` (${c.kind} of ${c.method})` : ''}: ${c.text}${c.missing ? `\nNot covered: ${c.missing}` : ''}`);
       await diffs.show(current.path, old ? 'old' : 'new', line);
     } else if (m.type === 'ask') await ask(current, m.question);
   });

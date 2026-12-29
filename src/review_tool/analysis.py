@@ -150,6 +150,9 @@ class Analysis:
                 {
                     **{k: given[k] for k in ("kind", "change", "text", "before", "on_violation",
                                              "side", "missing")},
+                    # The public method that a condition listed under a class belongs to.
+                    "method": given.get("method", "") if target["kind"] == "class"
+                    and given["kind"] != "invariant" else "",
                     "code": given["line"],
                     "line": line,
                     "tests": tests,

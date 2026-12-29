@@ -198,3 +198,19 @@ def test_a_line_elsewhere_in_the_file_counts_only_if_it_is_unique(repo):
     path.write_text(path.read_text() + "    if n > 9:\n        pass\n")
     commit()
     assert line("HEAD^^^") is None
+
+
+def test_a_condition_under_a_class_can_belong_to_a_method(repo):
+    path = repo.path / "half.py"
+    path.write_text("class A:\n    def f(self):\n        return 1\n")
+    repo.run("-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "commit.gpgsign=false",
+             "commit", "-qam", "a class")
+    def method(symbol, kind):
+        reply = answer(kind=kind, method="g")
+        reply["symbols"][0]["id"] = symbol
+        found = Analysis(repo, "HEAD^", "HEAD").run(lambda prompt: reply)["symbols"]
+        return next(s for s in found if s["answered"])["conditions"][0]["method"]
+    ids = {t["name"]: t["id"] for t in Analysis(repo, "HEAD^", "HEAD").targets()}
+    assert method(ids["A"], "postcondition") == "g"
+    assert method(ids["A"], "invariant") == ""
+    assert method(ids["A.f"], "postcondition") == ""

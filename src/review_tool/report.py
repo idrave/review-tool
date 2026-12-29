@@ -18,7 +18,7 @@ def render(review: dict) -> str:
         out.append(f"  {symbol['summary']}" if symbol["answered"] else "  Claude gave no answer for this one.")
         for c in symbol["conditions"]:
             where = f"line {c['line']}" if c["line"] else "UNCONFIRMED: the cited line was not found"
-            out += ["", f"  {c['kind']}, {c['change']}: {c['text']}", f"    {where}, {COVERAGE[c['coverage']]}"]
+            out += ["", f"  {c['kind']}{' of ' + c['method'] if c.get('method') else ''}, {c['change']}: {c['text']}", f"    {where}, {COVERAGE[c['coverage']]}"]
             out += [f"    before: {c['before']}"] if c["before"] else []
             out += [f"    otherwise: {c['on_violation']}"] if c["on_violation"] else []
             for t in c["tests"]:

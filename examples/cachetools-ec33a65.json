@@ -48,6 +48,7 @@
           "on_violation": "",
           "side": "new",
           "missing": "Updating an existing key after the timer goes backwards.",
+          "method": "",
           "code": "if prev is not root and expires < prev.expires:",
           "line": 593,
           "tests": [
@@ -144,6 +145,7 @@
           "on_violation": "",
           "side": "new",
           "missing": "Updating an existing key after the timer goes backwards. The new test only adds new keys.",
+          "method": "",
           "code": "expires = prev.expires",
           "line": 597,
           "tests": [
@@ -174,6 +176,7 @@
           "on_violation": "Raises ValueError and does not store the value.",
           "side": "new",
           "missing": "",
+          "method": "",
           "code": "cache_setitem(self, key, value)",
           "line": 583,
           "tests": [
@@ -204,6 +207,7 @@
           "on_violation": "",
           "side": "new",
           "missing": "",
+          "method": "",
           "code": "links.move_to_end(key)",
           "line": 589,
           "tests": [
@@ -258,6 +262,7 @@
           "on_violation": "",
           "side": "new",
           "missing": "",
+          "method": "",
           "code": "links[curr.key] = link = TTLCache._Link(curr.key, curr.expires)",
           "line": 629,
           "tests": [
@@ -314,6 +319,7 @@
           "on_violation": "",
           "side": "new",
           "missing": "Items with different expiry times. Every item in this test has the same one.",
+          "method": "",
           "code": "for link in sorted(self.__links.values(), key=lambda obj: obj.expires):",
           "line": 645,
           "tests": [
