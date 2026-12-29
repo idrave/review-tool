@@ -289,3 +289,34 @@ def test_every_changed_line_and_file_is_in_a_part(repo):
     lines = lambda side: sum(p[side][1] - p[side][0] + 1 for p in review["parts"] if p[side])
     assert lines("new") == sum(int(c[0]) for c in counts if c[0] != "-")
     assert lines("old") == sum(int(c[1]) for c in counts if c[1] != "-")
+
+
+def test_a_missing_line_stops_the_analysis(repo, monkeypatch):
+    parts = Analysis._parts
+    monkeypatch.setattr(Analysis, "_parts", lambda *a: [
+        {**p, "new": p["new"] and [p["new"][0] + 1, p["new"][1]]} for p in parts(*a)])
+    with pytest.raises(ValueError, match="notes.txt.*bug in review-tool"):
+        Analysis(repo, "HEAD^", "HEAD")
+
+
+def test_odd_files_do_not_fail_the_check(repo):
+    path, run = repo.path, repo.run
+    commit = lambda: (run("add", "-A"), run("-c", "user.name=t", "-c", "user.email=t@example.com", "-c",
+                                            "commit.gpgsign=false", "commit", "-qm", "more"))
+    for name in ("a*.txt", "ab.txt", "[i].py", "i.py", "tab\there.md", "ñ.md", "folder", "link", "to_file"):
+        (path / name).write_text("x = 1\ny = 2\n")
+    (path / "crlf.txt").write_bytes(b"a\r\nb\r\n")
+    (path / "latin.txt").write_bytes(b"\xe9\nb\n")
+    commit()
+    for name in ("a*.txt", "ab.txt", "[i].py", "i.py", "tab\there.md", "ñ.md"):
+        (path / name).write_text("x = 1\ny = 3")
+    (path / "folder").unlink()
+    (path / "folder").mkdir()
+    (path / "folder" / "inside.py").write_text("z = 1\n")
+    (path / "link").unlink()
+    (path / "link").symlink_to("i.py")
+    (path / "crlf.txt").write_bytes(b"a\nb\r\n")
+    (path / "latin.txt").write_bytes(b"\xe9\nc\n")
+    commit()
+    review = Analysis(repo, "HEAD^", "HEAD").run(lambda p: {"changes": []})
+    assert {p["path"] for p in review["parts"]} == {f["new_path"] or f["old_path"] for f in review["files"]}

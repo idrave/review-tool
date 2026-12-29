@@ -60,12 +60,33 @@ class Repo:
                 )
         return changes
 
+    def line_counts(self, base: str, head: str) -> dict[str, tuple[int, int]]:
+        """How many lines git counts as added to and removed from each file. Binary ones have 0."""
+        out = self.run("diff", "--numstat", "-z", "-M", "--no-ext-diff", "--no-textconv", base, head)
+        fields = iter(out.decode(errors="surrogateescape").split("\0"))
+        counts: dict[str, tuple[int, int]] = {}
+        for field in fields:
+            if not field:
+                break
+            added, removed, path = field.split("\t", 2)
+            if not path:  # a renamed file has its old and new path in fields of their own
+                next(fields)
+                path = next(fields)
+            before = counts.get(path, (0, 0))
+            number = lambda text: 0 if text == "-" else int(text)
+            counts[path] = (before[0] + number(added), before[1] + number(removed))
+        return counts
+
     def show(self, commit: str, path: str) -> bytes:
         return self.run("cat-file", "blob", f"{commit}:{path}")
 
     def diff(self, base: str, head: str, paths: list[str], context: int = 3) -> str:
+        # A path also matches what is in a folder of that name, which a change can put in the
+        # place of a file. Leave that out unless it is asked for too.
+        within = [p for p in paths if not any(q.startswith(f"{p}/") for q in paths)]
+        specs = [f":(literal){p}" for p in paths] + [f":(exclude,literal){p}/" for p in within]
         out = self.run(
-            "diff", "-M", f"-U{context}", "--no-color", "--no-ext-diff", "--no-textconv", base, head, "--", *paths
+            "diff", "-M", f"-U{context}", "--no-color", "--no-ext-diff", "--no-textconv", base, head, "--", *specs
         )
         return out.decode(errors="replace")
 

@@ -40,7 +40,8 @@ Add `--list` to see what changed without asking Claude.
 Every changed line and file is in some change or in `unexplained`, whatever its kind. Claude
 puts tests, documentation and configuration with the change that they serve. A file that is
 neither code nor a test is not sent if it changes more than 400 lines, as lock files often do.
-Those are in `not_analysed` too.
+Those are in `not_analysed` too. Before Claude is asked, the parts are compared with git's own
+count of added and removed lines in each file, and the command stops with an error if any differ.
 
 ### Prepare pull requests ahead of time
 

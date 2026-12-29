@@ -98,6 +98,22 @@ class Analysis:
                 self.known[symbol.name] = self.known.get(symbol.name, True) and symbol.internal
         for number, part in enumerate(self.parts, 1):
             part["id"] = f"p{number}"
+        self._check_all_covered()
+
+    def _check_all_covered(self) -> None:
+        """Compare the parts with git's own count, so that no change can go missing unnoticed."""
+        counted = self.repo.line_counts(self.base, self.head)
+        wrong = []
+        for path in sorted({f.new_path or f.old_path for f in self.files} | set(counted)):
+            parts = [p for p in self.parts if p["path"] == path]
+            # The numbers of the lines, so that a line in two parts does not make up for a missing one.
+            lines = lambda side: len({n for p in parts if p[side]
+                                      for n in range(p[side][0], p[side][1] + 1)})
+            if not parts or (lines("new"), lines("old")) != counted.get(path, (0, 0)):
+                wrong.append(path)
+        if wrong:
+            raise ValueError("The review would not cover every changed line of "
+                             f"{', '.join(wrong)}. This is a bug in review-tool.")
 
     def _parts(self, file, kind: str, before: list[Symbol], after: list[Symbol]) -> list[dict]:
         """The changed lines of a file, with no unchanged ones between them.
