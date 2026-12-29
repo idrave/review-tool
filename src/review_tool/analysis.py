@@ -318,12 +318,14 @@ class Analysis:
         given_parts = [p for p in answer["parts"] if p["id"] in by_id]
         parts = [by_id[p["id"]] for p in given_parts]
         conditions = []
-        for given in answer["conditions"]:
+        places = {}  # of the conditions that are kept, by the number that Claude knows them by
+        for number, given in enumerate(answer["conditions"], 1):
             # Only the public interface has conditions, whatever Claude answers.
             # What a process offers has no such mark: the code that handles a call is often private.
             level = given.get("level", "code")
             if level == "code" and self._is_internal(given["owner"]):
                 continue
+            places[number] = len(conditions)
             cases = [self._check_case(c) for c in given["cases"]]
             tests = _merged([t for c in cases for t in c["tests"]])
             conditions.append(
@@ -343,6 +345,11 @@ class Analysis:
                     "missing": _missing(cases),
                 }
             )
+        # A bug is worth showing even if the line that Claude gave for it is not there.
+        problems = [{"condition": places.get(given["condition"]), "path": given["path"],
+                     "line": self._locate(given["path"], "new", given["line"], parts),
+                     "code": given["line"], "trigger": given["trigger"], "effect": given["effect"]}
+                    for given in answer.get("problems", [])]
         hard = []
         for given in answer["hard_parts"]:
             if number := self._locate(given["path"], "new", given["line"], parts):
@@ -354,6 +361,7 @@ class Analysis:
             "conditions": conditions,
             "untested": answer["untested"],
             "parts": given_parts,
+            "problems": problems,
             "hard_parts": hard,
         }
 
@@ -371,7 +379,7 @@ class Analysis:
         changes.sort(key=lambda c: not c["conditions"])
         explained = {p["id"] for c in changes for p in c["parts"]}
         return {
-            "version": 4,
+            "version": 5,
             "base": self.base,
             "head": self.head,
             "files": [asdict(f) for f in self.files],

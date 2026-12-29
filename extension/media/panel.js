@@ -17,6 +17,15 @@
   const testLevel = { unit: 'Unit test', component: 'Component test', integration: 'Integration test', unconfirmed: 'Not confirmed that it goes through the interface' };
   let unitOnly = []; // for each condition, whether no test checks it as a client
 
+  let problems = [];
+  const bugs = (condition) => problems.map((p, index) => p.condition === condition && el('div', { className: 'bug' },
+    el('button', { className: 'test', disabled: !p.line, onclick: send({ type: 'line', path: p.path, side: 'new', line: p.line }) },
+      el('span', { className: 'error' }, 'Possible bug'),
+      el('span', {}, p.effect),
+      el('span', { className: 'dim' }, p.trigger),
+      el('span', { className: 'dim' }, p.line ? `${p.path.split('/').pop()}, line ${p.line}` : `${p.path}. The line that Claude cited was not found.`)),
+    el('button', { className: 'secondary', onclick: send({ type: 'problem', index }) }, 'Draft a note about this bug'))).filter(Boolean);
+
   const mark = { full: '✓', partial: '~', none: '✗', unconfirmed: '?' };
   // The extension knows a test by its place in the condition's own list.
   const testOf = (c, index, t) => el('button', {
@@ -39,6 +48,7 @@
           el('span', {}, `${title(c.kind)} of ${c.owner.split('::').slice(-2).join('::')}, `, el('span', { className: 'changed' }, c.change)),
           el('span', { className: gap ? 'gap' : 'ok' }, c.change === 'removed' ? '' : coverage[c.coverage])),
         el('span', { className: 'text' }, c.text)),
+      ...bugs(index),
       c.before ? el('p', { className: 'dim' }, `Before: ${c.before}`) : '',
       c.on_violation ? el('p', { className: 'dim' }, `Otherwise: ${c.on_violation}`) : '',
       c.clients ? el('p', { className: 'dim' }, `Existing clients: ${c.clients}`) : '',
@@ -86,8 +96,9 @@
   const draw = ({ change: c, places, interfaces, unitOnly: only }) => {
     current = c.id;
     unitOnly = only;
-    // What has no test stays in view.
-    const folded = (k) => k.follows && !unitOnly[c.conditions.indexOf(k)] && (k.coverage === 'full' || k.coverage === 'partial');
+    problems = c.problems ?? [];
+    // What has no test, or a possible bug, stays in view.
+    const folded = (k) => k.follows && !problems.some((p) => c.conditions[p.condition] === k) && !unitOnly[c.conditions.indexOf(k)] && (k.coverage === 'full' || k.coverage === 'partial');
     const follow = c.conditions.filter(folded);
     const input = el('textarea', { id: 'question', rows: 2, placeholder: 'Why is this needed?' });
     const ask = () => {
@@ -100,6 +111,7 @@
       el('p', {}, c.summary),
       c.conditions.length || interfaces.length || c.id.startsWith('rest-') ? '' : el('p', { className: 'dim' }, 'This is an internal change. What callers can rely on stays the same.'),
       c.untested ? el('p', { className: 'gap' }, `No test would catch a break in this: ${c.untested}`) : '',
+      ...bugs(null),
       ...cards(c.conditions, (k) => !folded(k)),
       follow.length ? el('details', {}, el('summary', {}, summaryOf(follow)), ...cards(c.conditions, folded)) : '',
       interfaces.length ? el('h2', {}, 'Interface definitions') : '',

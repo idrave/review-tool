@@ -244,6 +244,20 @@ def test_the_first_condition_follows_from_nothing(repo):
     assert not review["changes"][0]["conditions"][1]["follows"]  # it is a precondition
 
 
+def test_a_possible_bug_stays_with_the_condition_that_it_breaks(repo):
+    reply = answer()
+    change = reply["changes"][0]
+    change["conditions"].insert(0, {**change["conditions"][0], "owner": "hidden"})
+    problem = {"condition": 2, "path": "half.py", "line": "if n < 0:", "trigger": "n is NaN.", "effect": "No error."}
+    change["problems"] = [problem, {**problem, "condition": 1}, {**problem, "condition": 0, "line": "nowhere"}]
+    analysis = Analysis(repo, "HEAD^", "HEAD")
+    analysis.known["hidden"] = True  # so its condition is left out, and the other moves up
+    review = analysis.run(lambda prompt: reply)
+    assert [(p["condition"], p["line"]) for p in review["changes"][0]["problems"]] == [(0, 2), (None, 2), (None, None)]
+    text = render(review)
+    assert text.count("POSSIBLE BUG: No error.") == 3 and "half.py:2: n is NaN." in text
+
+
 def test_lines_of_the_next_test_do_not_count(repo):
     test = {"path": "test_half.py", "name": "test_half", "lines": ["with raises(ValueError):"]}
     found = check(repo, tests=[test])["tests"][0]

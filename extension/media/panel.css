@@ -18,6 +18,9 @@ button:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 1
 .ok, .gap { font-weight: 600; }
 .ok { color: var(--vscode-testing-iconPassed, var(--vscode-charts-green)); }
 .gap { color: var(--vscode-list-warningForeground); }
+.error { font-weight: 600; color: var(--vscode-errorForeground); }
+.bug { display: flex; flex-direction: column; gap: 6px; }
+.bug > .test { border-color: var(--vscode-errorForeground); }
 p.gap { font-weight: 400; }
 .test { display: flex; flex-direction: column; gap: 2px; padding: 7px 10px; border: 1px solid var(--vscode-widget-border, var(--vscode-panel-border)); border-radius: 4px; }
 .test > span { max-width: 100%; overflow-wrap: anywhere; }

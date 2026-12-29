@@ -17,6 +17,10 @@ export interface Condition {
   tests: TestRef[]; coverage: 'full' | 'partial' | 'none' | 'unconfirmed';
 }
 export interface HardPart { path: string; line: number; code: string; explanation: string }
+/** A possible bug. `condition` is the place of the condition that it breaks, if it breaks one. */
+export interface Problem {
+  condition: number | null; path: string; line: number | null; code: string; trigger: string; effect: string;
+}
 /** Changed lines with no unchanged ones between them. The numbers are the first and last line. */
 export interface Part {
   id: string; path: string; symbol: string;
@@ -28,6 +32,7 @@ export interface Part {
 export interface Change {
   id: string; title: string; summary: string; untested: string;
   conditions: Condition[]; parts: { id: string; note: string }[]; hard_parts: HardPart[];
+  problems?: Problem[]; // absent in older reviews
 }
 /** The parts of a change that are in one function, or in one file outside any function. */
 export interface Place { change: string; symbol: string; path: string; parts: Part[]; notes: string[] }
@@ -62,7 +67,7 @@ export function parseReview(text: string): Review {
   if (review?.version === 1) {
     throw new Error('An older review-tool made this review. Update review-tool, then review the change again.');
   }
-  if (![2, 3, 4].includes(review?.version) || !Array.isArray(review.changes)) {
+  if (![2, 3, 4, 5].includes(review?.version) || !Array.isArray(review.changes)) {
     throw new Error('This file was not written by a version of review-tool that this extension knows. Update the extension.');
   }
   // Reviews from before every file had a part are missing some of them.
@@ -109,7 +114,8 @@ export function describe(change: Change): string {
   if (isRest(change.id)) return '';
   const missing = change.conditions.filter(needsTest).length + (change.untested ? 1 : 0);
   const unit = change.conditions.filter((c) => !needsTest(c) && onlyUnitTested(c)).length;
-  return [missing ? `${missing} to test` : '', unit ? `${unit} only unit tested` : '', change.conditions.length ? '' : 'internal'].filter(Boolean).join(', ');
+  const bugs = change.problems?.length ?? 0;
+  return [bugs ? `${bugs} possible bug${bugs > 1 ? 's' : ''}` : '', missing ? `${missing} to test` : '', unit ? `${unit} only unit tested` : '', change.conditions.length ? '' : 'internal'].filter(Boolean).join(', ');
 }
 
 export function placesOf(review: Review, change: Change): Place[] {

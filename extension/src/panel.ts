@@ -8,6 +8,7 @@ export type FromPanel =
   | { type: 'test'; index: number; test: number }
   | { type: 'line'; path: string; side: 'new' | 'old'; line: number }
   | { type: 'note'; index: number }
+  | { type: 'problem'; index: number }
   | { type: 'ask'; question: string };
 
 /** The conditions, code and tests of the selected change. */

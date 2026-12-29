@@ -47,6 +47,13 @@ neither code nor a test is not sent if it changes more than 400 lines, as lock f
 Those are in `not_analysed` too. Before Claude is asked, the parts are compared with git's own
 count of added and removed lines in each file, and the command stops with an error if any differ.
 
+### Possible bugs
+
+If Claude can follow the code to a wrong result, it lists that as a possible bug, with what
+triggers it, what goes wrong and the condition that it breaks. The tool does not run the code, so
+this is a claim to check. A condition can be fully tested and still have a possible bug, such as
+one that depends on timing.
+
 ### What a process promises to others
 
 A condition is at one of two levels. `code` is for the classes and functions that other code
@@ -61,6 +68,8 @@ gets. The code that handles a call is often private, so these conditions are kep
   if it goes through a real client, publisher or subscriber, and `integration` if it runs several
   processes. Claude has to copy the line that shows this, and the tool looks it up. A process
   condition that only unit tests check is reported as such.
+- **Components.** ROS nodes and programs that each have code of their own for the same behaviour
+  are separate changes, even if they share a definition. That definition is then in each.
 - **Generated code.** Files that say near the top that a tool wrote them are listed, but Claude
   does not read them.
 

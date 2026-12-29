@@ -21,6 +21,7 @@ export class ChangeList implements vscode.TreeDataProvider<Change | Place> {
     item.description = describe(change);
     item.tooltip = change.summary;
     item.iconPath = isRest(change.id) ? new vscode.ThemeIcon('question')
+      : change.problems?.length ? new vscode.ThemeIcon('bug', new vscode.ThemeColor('list.errorForeground'))
       : !change.conditions.length ? new vscode.ThemeIcon('wrench')
         : change.conditions.some((c) => needsTest(c) || onlyUnitTested(c))
           ? new vscode.ThemeIcon('warning', new vscode.ThemeColor('list.warningForeground'))

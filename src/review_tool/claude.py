@@ -61,6 +61,16 @@ SCHEMA = _object(
                 "type": "array",
                 "items": _object(id={"type": "string"}, note={"type": "string"}),
             },
+            problems={
+                "type": "array",
+                "items": _object(
+                    condition={"type": "integer"},
+                    path={"type": "string"},
+                    line=LINE,
+                    trigger={"type": "string"},
+                    effect={"type": "string"},
+                ),
+            },
             hard_parts={
                 "type": "array",
                 "items": _object(path={"type": "string"}, line=LINE, explanation={"type": "string"}),
@@ -104,6 +114,12 @@ consumes an interface, and offers nothing, has no process conditions for it.
 
 Give changes in behaviour first, the most important one first. Do not split a change
 because it touches several functions, and do not join changes that have separate causes.
+Components are the exception to grouping by cause. If two ROS nodes, or two programs, each have
+code of their own for the behaviour, make one change for each of them, even if they share a
+message definition and now promise the same. A reviewer checks them one at a time. Name the
+component in the title, put the shared definition in the parts of each, and put every other
+part, tests included, only with the component that it is for. Services that run in one program
+are one component, and code that several components run is reviewed once, in a change of its own.
 For each change, give:
 
 - title: what changes, in at most ten words. For a change in behaviour, say it in terms of
@@ -230,8 +246,27 @@ For each change, give:
     tests or shell scripts, and name the call, topic or service and not the code behind it.
 - untested: for an internal change, the behaviour it has to preserve that no test would catch
   it breaking, in one sentence. "" if the tests would catch it, or for a change in behaviour.
+- problems: possible bugs, where the code does not do what a condition or a definition, comment
+  or caller of it says that it does. List one only if you can follow the code to a wrong result
+  that someone would notice, and only if this change brings it in, or it makes a condition of
+  this change false. That can be older code that a new promise now rests on. Look at what each
+  condition needs in order to hold every time: state that is checked and then used without the
+  lock that guards it, so that it can change in between, a function that can return early
+  without telling its caller, and a failure that is not passed on. When you find one, look for
+  the same fault in similar code of this change, such as the same call in another component, and
+  list it there too. A missing test, a matter of style and a mere possibility are not bugs. []
+  if there are none. A condition with a problem still says what the code is meant to promise.
+  For each:
+  - condition: the number of the condition of this change that it breaks, counting from 1 in the
+    order that you list them. 0 if it breaks none of them.
+  - path and line: the line that has to change, or the first of them, after the change.
+  - trigger: the events that lead to it, in order, in one or two sentences, with how likely they
+    are to happen together if that is not plain. This may name internal code.
+  - effect: what goes wrong for the caller or client, in one sentence, such as "The reply has
+    return_code 0 although nothing was stopped".
 - hard_parts: changed lines a competent reader would still find hard to follow, each with a
-  short explanation. Leave it empty if there are none.
+  short explanation. Leave it empty if there are none. If the code can go wrong there, it is a
+  problem and not a hard part.
 
 Judge a test by what it does, not by its name. A test that only runs the code
 does not check a case. Only state what the code supports. Leave out a condition that
@@ -284,6 +319,8 @@ def build_prompt(parts: list[dict], symbols: list[dict], diff: str, interfaces: 
 def build_question(change: dict, others: list[str], parts: list[dict], diff: str, question: str) -> str:
     about = {k: change[k] for k in ("title", "summary")}
     about["conditions"] = [f"{c['kind']} of {c['owner']}: {c['text']}" for c in change["conditions"]]
+    about["possible bugs"] = [f"{p['path']}, line {p['line']}: {p['trigger']} {p['effect']}"
+                              for p in change.get("problems", [])]
     return (
         f"{QUESTION}\nThe change in question:\n{json.dumps(about)}\n\nIts parts of the diff:\n"
         f"{_lines(parts)}\n\nThe reviewer sees all the changes in this order:\n{json.dumps(others)}\n\n"

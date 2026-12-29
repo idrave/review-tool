@@ -54,6 +54,8 @@ test('a promise of a process needs a test that goes through its interface', () =
   assert.equal(onlyUnitTested(given('code', 'unit')), false);
   const change = { id: 'c1', title: '', summary: '', untested: '', parts: [], hard_parts: [], conditions: [given('process', 'unit')] };
   assert.equal(describe(change), '1 only unit tested');
+  const problem = { condition: 0, path: 'a.cpp', line: 1, code: '', trigger: '', effect: '' };
+  assert.equal(describe({ ...change, problems: [problem] }), '1 possible bug, 1 only unit tested');
 });
 
 test('long C++ scopes are shortened', () => {

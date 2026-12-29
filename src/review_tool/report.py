@@ -39,6 +39,12 @@ def _tests(tests: list[dict]) -> list[str]:
     return out
 
 
+def _problem(problem: dict) -> list[str]:
+    where = f"{problem['path']}:{problem['line']}" if problem["line"] else (
+        f"{problem['path']}, UNCONFIRMED: the cited line was not found")
+    return [f"    POSSIBLE BUG: {problem['effect']}", f"      {where}: {problem['trigger']}"]
+
+
 def _place(part: dict) -> str:
     if not (part["new"] or part["old"]):
         return f"{part['path']}  ({part['what']})"
@@ -61,13 +67,18 @@ def render(review: dict) -> str:
     for change in review["changes"]:
         sort = "behaviour" if change["conditions"] else "internal only"
         out += ["", f"{change['id']}. {change['title']} ({sort})", f"  {change['summary']}"]
-        for c in change["conditions"]:
+        problems = change.get("problems", [])
+        for p in problems:
+            out += ["", *_problem(p)] if p["condition"] is None else []
+        for n, c in enumerate(change["conditions"]):
             where = f"{c['path']}:{c['line']}" if c["line"] else "UNCONFIRMED: the cited line was not found"
             out += ["", f"  {'so, ' if c['follows'] else ''}{c['kind']} of {c['owner']}, {c['change']}: {c['text']}",
                     f"    {where}, {COVERAGE[c['coverage']]}"]
             out += [f"    before: {c['before']}"] if c["before"] else []
             out += [f"    otherwise: {c['on_violation']}"] if c["on_violation"] else []
             out += [f"    existing clients: {c['clients']}"] if c.get("clients") else []
+            for p in problems:
+                out += _problem(p) if p["condition"] == n else []
             for case in c.get("cases") or [{"tests": c["tests"]}]:
                 if "text" in case:
                     weak = f" (would pass: {case['weak']})" if case["weak"] else ""

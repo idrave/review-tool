@@ -10,7 +10,8 @@ Shows a code change beside the conditions it alters and the tests that check the
 - **The diff** marks the lines of the selected change and fades those of the others. Its right
   side has the real files, so Go to Definition and other language features work there.
 - **Conditions** has the invariants, preconditions and postconditions that the change alters.
-  Select one to see its line and its test. You can also ask Claude about the change.
+  Select one to see its line and its test. A possible bug is shown on the condition that it breaks,
+  with what triggers it. You can draft a note from it. You can also ask Claude about the change.
 - **Notes** are drafts on lines of the diff. Send them to Claude when you are done, and it
   works through them in a terminal in your repository, with its usual permission prompts.
 
@@ -24,7 +25,7 @@ uv tool install --editable .   # the review-tool command, or: pip install -e .
 cd extension
 npm install
 npm run package
-code --install-extension review-tool-0.4.0.vsix
+code --install-extension review-tool-0.7.0.vsix
 ```
 
 If `review-tool` is in a virtual environment, set **Review Tool: Command** to its full path,
