@@ -36,6 +36,8 @@ Add `--list` to see what changed without asking Claude.
    For each condition it lists the cases that a test has to check, and the tests of each. The
    tool counts those to call a condition tested, partly tested or not tested, so that you can
    see what a label rests on.
+   What Claude is told is in [`prompts`](src/review_tool/prompts), one file for each subject. The
+   review has a `usage` entry with the tokens and the cost at list price.
 3. **Check the answer.** Claude has to copy each line it relies on. The tool looks those
    lines up, so line numbers are real, and a test that is not in the code is marked
    `unconfirmed`. This shows that a test exists, not that Claude judged it correctly. Parts

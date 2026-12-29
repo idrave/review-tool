@@ -1,4 +1,4 @@
-Then read the code of each change closely, for what the reviewer could miss or not follow:
+Read the code of each change closely, for what the reviewer could miss or not follow:
 
 - problems: possible bugs, where the code does not do what a condition, or a definition, comment
   or caller of it, says that it does. List one only if you can follow the code to a wrong result
@@ -12,9 +12,9 @@ Then read the code of each change closely, for what the reviewer could miss or n
     and what happens on a repeated call;
   - callers: code that relied on what this change alters.
 
-  When you find one, look for the same fault in
-  similar code of this change, and list it there too. A missing test, a matter of style and a mere
-  possibility are not bugs. [] if there are none. For each:
+  When you find one, look for the same fault in similar code of this change, and list it there
+  too. A missing test, a matter of style and a mere possibility are not bugs. [] if there are
+  none. For each:
   - condition: the number of the condition of this change that it breaks, counting from 1 in
     the order of its list. 0 if it breaks none of them.
   - path and line: the line that has to change, or the first of them, after the change.

@@ -175,8 +175,12 @@ def fake_claude(monkeypatch, reply, seen):
 
 def test_claude_can_only_read(monkeypatch, tmp_path):
     seen = {}
-    fake_claude(monkeypatch, {"structured_output": {"changes": []}}, seen)
-    assert claude.ask("hi", tmp_path)["changes"] == []
+    fake_claude(monkeypatch, {"structured_output": {"changes": []}, "num_turns": 3}, seen)
+    answer = claude.ask("hi", tmp_path)
+    assert answer["changes"] == [] and answer["usage"]["num_turns"] == 3
+    # Every module of the prompt is there, and then the change.
+    assert all(f"- {key}:" in seen["input"].decode() for key in ("conditions", "cases", "problems", "hard_parts"))
+    assert seen["input"].endswith(b"hi")
     command = seen["command"]
     assert command[command.index("--tools") + 1] == "Read,Grep,Glob"
     assert {"--restricted", "--safe-mode", "--strict-mcp-config"} <= set(command)
@@ -443,58 +447,3 @@ def test_a_topic_has_guarantees(repo):
     review = Analysis(repo, "HEAD^", "HEAD").run(
         lambda prompt: answer(kind="guarantee", owner="topic ~/state", level="process"))
     assert "guarantee of topic ~/state, added" in render(review)
-
-
-@pytest.mark.parametrize("workflow", claude.WORKFLOWS)
-def test_each_workflow_gives_the_same_review(repo, monkeypatch, tmp_path, workflow):
-    whole = answer()["changes"][0]
-    problem = {"condition": 1, "path": "half.py", "line": "if n < 0:", "trigger": "", "effect": "Bad."}
-    prompts = []
-
-    def run(prompt, tree, model, timeout, *options, keep):
-        prompts.append(prompt)
-        schema = json.loads(options[options.index("--json-schema") + 1])["properties"]
-        if "--resume" in options:
-            assert options[options.index("--resume") + 1] == "s1"
-            schema = {"tests"} if "- cases:" in prompt else {"reading"}
-        full = {**whole, "problems": [problem]}
-        if "changes" in schema:  # the first step
-            wanted = schema["changes"]["items"]["properties"]
-            change = {k: v for k, v in full.items() if k in wanted}
-            fields = wanted["conditions"]["items"]["properties"]
-            change["conditions"] = [{k: v for k, v in c.items() if k in fields} for c in whole["conditions"]]
-            reply = {"changes": [change]}
-        else:
-            reply = {}
-            if "tests" in schema:
-                reply["tests"] = [{"change": 1, "untested": "", "conditions": [
-                    {"condition": 1, "cases": whole["conditions"][0]["cases"]}, {"condition": 9, "cases": []}]}]
-            if "reading" in schema:
-                reply["reading"] = [{"change": 1, "problems": [problem], "hard_parts": []}]
-        return {"structured_output": reply, "num_turns": 2, "session_id": f"s{len(prompts)}"}
-
-    analysis = Analysis(repo, "HEAD^", "HEAD")
-    monkeypatch.setattr(claude, "_run", run)
-    review = analysis.run(lambda prompt: claude.ask(prompt, tmp_path, workflow=workflow))
-    change = review["changes"][0]
-    assert change["conditions"][0]["coverage"] == "full" and change["problems"][0]["condition"] == 0
-    assert [u["step"] for u in review["usage"]] == claude.WORKFLOWS[workflow] or len(review["usage"]) == 3
-    if workflow != "continued":
-        assert all("+    if n < 0:" in p for p in prompts)
-        assert all('"condition": 1' in p for p in prompts[1:])
-
-
-def test_a_condition_that_the_tests_step_skipped_is_not_called_untested(repo):
-    found = check(repo, cases=None)
-    assert found["coverage"] == "unconfirmed" and "did not say" in found["missing"]
-
-
-def test_a_conversation_leaves_nothing_behind(monkeypatch, tmp_path):
-    monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(tmp_path))
-    mine, other = tmp_path / "projects" / "a", tmp_path / "projects" / "b"
-    for folder, name in ((mine, "s1"), (other, "s1"), (other, "s2")):
-        (folder / name / "tool-results").mkdir(parents=True)
-        (folder / f"{name}.jsonl").write_text("x")
-    claude._forget("s1")
-    assert not mine.exists()
-    assert sorted(p.name for p in other.iterdir()) == ["s2", "s2.jsonl"]

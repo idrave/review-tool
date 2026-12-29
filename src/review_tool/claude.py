@@ -1,10 +1,7 @@
 """Ask Claude Code about a change, using the login it already has."""
 
 import json
-import os
-import shutil
 import subprocess
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 LINE = {"type": "string", "description": "One whole line, copied exactly from the file."}
@@ -23,7 +20,7 @@ def _list(**properties):
     return {"type": "array", "items": _object(**properties)}
 
 
-TEXT, NUMBER = {"type": "string"}, {"type": "integer"}
+TEXT = {"type": "string"}
 CASES = _list(
     text=TEXT,
     tests=_list(
@@ -49,101 +46,20 @@ CONDITION = dict(
     side={"enum": ["new", "old"]},
     line=LINE,
 )
-CHANGE = dict(title=TEXT, summary=TEXT, parts=_list(id=TEXT, note=TEXT))
-READING = dict(
-    problems=_list(condition=NUMBER, path=TEXT, line=LINE, trigger=TEXT, effect=TEXT),
+SCHEMA = _object(changes=_list(
+    title=TEXT,
+    summary=TEXT,
+    parts=_list(id=TEXT, note=TEXT),
+    conditions=_list(**CONDITION, cases=CASES),
+    untested=TEXT,
+    problems=_list(condition={"type": "integer"}, path=TEXT, line=LINE, trigger=TEXT, effect=TEXT),
     hard_parts=_list(path=TEXT, line=LINE, explanation=TEXT),
-)
+))
 
-# What Claude is told, by module. A step asks for one or more of these.
-PROMPTS = {p.stem: p.read_text() for p in (Path(__file__).parent / "prompts").glob("*.md")}
-
-# The steps of each way to work. The first finds the changes. The others build on it, at the same time.
-WORKFLOWS = {
-    "one": ["changes tests reading"],
-    "two": ["changes tests", "reading"],
-    "three": ["changes", "tests", "reading"],
-    # The same steps, but the later ones continue the first one's conversation, with what it has read.
-    "continued": ["changes", "tests", "reading"],
-}
-
-CONTINUE = """\
-Now the next step, on the changes and conditions that you just gave. Refer to each by its number,
-counting from 1 in the order that you gave them: changes over the whole answer, conditions within
-their change. Take them as they are and do not answer with them again. Read more of the code where
-you need it. Leave out "changes" from this answer. These are your instructions for this step:
-"""
-
-LATER = """\
-An earlier step sorted the change into the separate things to review, and wrote down the conditions
-that each one alters. They are at the end, with their numbers. Take them as they are and do not
-answer with them again. Give your answer for each by its number. These are your instructions:
-"""
-
-
-def _schema(modules: list[str]) -> dict:
-    """What a step answers with. Later steps refer to changes and conditions by number."""
-    if "changes" in modules:
-        condition = CONDITION | (dict(cases=CASES) if "tests" in modules else {})
-        change = {**CHANGE, "conditions": _list(**condition)}
-        change |= dict(untested=TEXT) if "tests" in modules else {}
-        change |= READING if "reading" in modules else {}
-        return _object(changes=_list(**change))
-    properties = {}
-    if "tests" in modules:
-        properties["tests"] = _list(change=NUMBER, untested=TEXT,
-                                    conditions=_list(condition=NUMBER, cases=CASES))
-    if "reading" in modules:
-        properties["reading"] = _list(change=NUMBER, **READING)
-    return _object(**properties)
-
-
-def _any_schema(modules: list[str]) -> dict:
-    """One schema for every step of a conversation. Another one would make its cache useless."""
-    properties = {}
-    for module in modules:
-        properties |= _schema([module])["properties"]
-    return {"type": "object", "properties": properties, "additionalProperties": False}
-
-
-def _forget(session: str) -> None:
-    """Delete the record of a conversation, which Claude Code keeps so that it can go on."""
-    home = Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude")
-    for file in home.glob(f"projects/*/{session}.jsonl"):
-        file.unlink(missing_ok=True)
-        shutil.rmtree(file.with_suffix(""), ignore_errors=True)  # what tools gave, if it was long
-        if not any(file.parent.iterdir()):
-            file.parent.rmdir()
-
-
-def _instructions(modules: list[str]) -> str:
-    later = [] if "changes" in modules else [LATER]
-    return "\n".join([PROMPTS["intro"], *later, *(PROMPTS[m] for m in modules), PROMPTS["rules"]])
-
-
-def _numbered(changes: list[dict]) -> str:
-    """The answer of the first step, for the steps that build on it."""
-    listed = [{"change": n, "title": c["title"], "summary": c["summary"], "parts": c["parts"],
-               "conditions": [{"condition": m, **{k: v for k, v in d.items() if v and k != "cases"}}
-                              for m, d in enumerate(c["conditions"], 1)]}
-              for n, c in enumerate(changes, 1)]
-    return "\n\nThe changes to work on:\n" + "\n".join(json.dumps(c) for c in listed)
-
-
-def _add(changes: list[dict], answer: dict) -> None:
-    """Put what a later step found into the changes that it is about."""
-    at = lambda items, number: items[number - 1] if 0 < number <= len(items) else None
-    for found in answer.get("tests", []):
-        if (change := at(changes, found["change"])) is not None:
-            change["untested"] = found["untested"]
-            for given in found["conditions"]:
-                if (condition := at(change["conditions"], given["condition"])) is not None:
-                    condition["cases"] = given["cases"]
-    for found in answer.get("reading", []):
-        if (change := at(changes, found["change"])) is not None:
-            for key in READING:
-                change[key] += found[key]
-
+# What Claude is told, by subject. It is all asked in one call. Asking in two or three steps, compared
+# on eight changes, found no more in the end, and cost up to twice as much.
+PROMPT = "\n".join((Path(__file__).parent / "prompts" / f"{name}.md").read_text()
+                   for name in ("intro", "changes", "tests", "reading", "rules"))
 
 QUESTION = """\
 A reviewer is looking at a code change and has a question about it. The working
@@ -196,7 +112,7 @@ def build_question(change: dict, others: list[str], parts: list[dict], diff: str
     )
 
 
-def _run(prompt: str, tree: Path, model: str | None, timeout: int, *extra: str, keep: bool = False) -> dict:
+def _run(prompt: str, tree: Path, model: str | None, timeout: int, *extra: str) -> dict:
     command = [
         "claude", "--print",
         "--output-format", "json",
@@ -204,7 +120,7 @@ def _run(prompt: str, tree: Path, model: str | None, timeout: int, *extra: str, 
         # and nothing the checkout configures (hooks, MCP servers, CLAUDE.md) is loaded.
         "--restricted", "--safe-mode", "--strict-mcp-config",
         "--tools", "Read,Grep,Glob",
-        *([] if keep else ["--no-session-persistence"]),
+        "--no-session-persistence",
         *(["--model", model] if model else []),
         *extra,
     ]  # fmt: skip
@@ -226,57 +142,13 @@ def _run(prompt: str, tree: Path, model: str | None, timeout: int, *extra: str, 
     return reply
 
 
-def ask(material: str, tree: Path, model: str | None = None, timeout: int = 1800,
-        workflow: str = "one", models: dict[str, str] | None = None,
-        effort: str | None = None) -> dict:
-    """Ask for the changes in what `build_prompt` gives, in one step or more."""
-    first, *later = WORKFLOWS[workflow]
-    usage, sessions = [], []
-    talk = workflow == "continued"
-
-    def step(name: str, extra: str = "") -> dict:
-        modules = name.split()
-        schema = _any_schema([first, *later]) if talk else _schema(modules)
-        options = ["--json-schema", json.dumps(schema), *(["--effort", effort] if effort else [])]
-        if talk and sessions:
-            prompt = "\n".join([CONTINUE, *(PROMPTS[m] for m in modules), PROMPTS["rules"]])
-            options += ["--resume", sessions[0], "--fork-session"]
-        else:
-            prompt = f"{_instructions(modules)}\n{material}{extra}"
-            if talk:
-                prompt += '\n\nThis is the first of several steps. Answer only with "changes".'
-        reply = _run(prompt, tree, (models or {}).get(name, model), timeout, *options, keep=talk)
-        if talk and reply.get("session_id"):
-            sessions.append(reply["session_id"])
-        wanted = ["changes"] if "changes" in modules else modules
-        if any(key not in reply.get("structured_output", {}) for key in wanted):
-            raise ClaudeError(str(reply.get("result") or "Claude gave no structured answer"))
-        if talk and usage:  # what Claude Code reports covers the whole conversation so far
-            reply["total_cost_usd"] = (reply.get("total_cost_usd") or 0) - (usage[0]["total_cost_usd"] or 0)
-        usage.append({"step": name, **{k: reply.get(k) for k in (
-            "duration_ms", "num_turns", "total_cost_usd", "usage", "modelUsage")}})
-        return reply["structured_output"]
-
-    try:
-        changes = _steps(step, first, later)
-    finally:
-        for session in sessions:
-            _forget(session)
-    return {"changes": changes, "usage": usage}
-
-
-def _steps(step, first: str, later: list[str]) -> list[dict]:
-    changes = step(first)["changes"]
-    for change in changes:
-        for key in ("untested", *READING):
-            change.setdefault(key, "" if key == "untested" else [])
-        for condition in change["conditions"]:
-            condition.setdefault("cases", None)  # until the step for tests answers
-    if later and changes:
-        with ThreadPoolExecutor() as pool:
-            for answer in pool.map(lambda name: step(name, _numbered(changes)), later):
-                _add(changes, answer)
-    return changes
+def ask(material: str, tree: Path, model: str | None = None, timeout: int = 1800) -> dict:
+    """Ask for the changes in what `build_prompt` gives."""
+    reply = _run(f"{PROMPT}\n{material}", tree, model, timeout, "--json-schema", json.dumps(SCHEMA))
+    if "structured_output" not in reply:
+        raise ClaudeError(str(reply.get("result") or "Claude gave no structured answer"))
+    usage = {k: reply.get(k) for k in ("duration_ms", "num_turns", "total_cost_usd", "usage", "modelUsage")}
+    return {**reply["structured_output"], "usage": usage}
 
 
 def ask_text(prompt: str, tree: Path, model: str | None = None, timeout: int = 600) -> str:

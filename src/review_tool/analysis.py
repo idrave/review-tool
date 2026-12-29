@@ -340,8 +340,7 @@ class Analysis:
             if level == "code" and self._is_internal(given["owner"]):
                 continue
             places[number] = len(conditions)
-            judged = given["cases"] is not None
-            cases = [self._check_case(c) for c in given["cases"] or []]
+            cases = [self._check_case(c) for c in given["cases"]]
             tests = _merged([t for c in cases for t in c["tests"]])
             conditions.append(
                 {
@@ -356,8 +355,8 @@ class Analysis:
                     and given["kind"] != "precondition",
                     "cases": cases,
                     "tests": tests,
-                    "coverage": _coverage(cases) if judged else "unconfirmed",
-                    "missing": _missing(cases) if judged else "Claude did not say how this is tested.",
+                    "coverage": _coverage(cases),
+                    "missing": _missing(cases),
                 }
             )
         # A bug is worth showing even if the line that Claude gave for it is not there.
@@ -382,7 +381,7 @@ class Analysis:
 
     def run(self, ask: Callable[[str], dict], progress: Callable[[str], None] = lambda _: None) -> dict:
         targets = self.targets()
-        changes, usage = [], []
+        changes, usage = [], None
         shown = [p for p in self.parts if p["path"] not in self.skipped]
         if shown:
             files = [f for f in self.files if (f.new_path or f.old_path) not in self.skipped]
@@ -391,7 +390,7 @@ class Analysis:
             diff = self.repo.diff(self.base, self.head, sorted(paths))
             answer = ask(build_prompt(shown, targets, diff, self.interfaces))
             changes = [self._check(c) for c in answer["changes"]]
-            usage = answer.get("usage", [])
+            usage = answer.get("usage")
         # Changes in behaviour first, whatever order they came in.
         changes.sort(key=lambda c: not c["conditions"])
         explained = {p["id"] for c in changes for p in c["parts"]}
