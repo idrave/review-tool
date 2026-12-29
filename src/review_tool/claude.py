@@ -270,16 +270,24 @@ For each change, give:
     are to happen together if that is not plain. This may name internal code.
   - effect: what goes wrong for the caller or client, in one sentence, such as "The reply has
     return_code 0 although nothing was stopped".
-- hard_parts: changed code that a reviewer who knows the language and its common libraries still
-  could not follow after reading the diff, the summary, the conditions and the notes on the
-  parts. That is code whose way of working is not plain from its lines, such as an algorithm
-  that rests on an idea that is not stated, a rare feature of the language, arithmetic on bits
-  or indices, or an order of steps or locks that matters for a reason that is not visible. For
-  each, explain in one to three sentences how the code works or why it has to be that way.
-  Most changes have none, and a change of one plain line hardly ever does. What a name, a
-  constant or a function that is used here stands for is not a hard part: if the reviewer has to know it,
-  say it in the note of the part. Never repeat or give background to what the summary, a
-  condition or a note says. If the code can go wrong there, it is a problem and not a hard part.
+- hard_parts: changed code that puts a high cognitive load on a reviewer who knows the language
+  but not this code. A reader can hold about four facts at once, such as the value of a variable,
+  a condition that must be true by now, or what a called function does. List a place if following
+  it takes more than that, or takes a fact that nothing there points to. The usual reasons are:
+  - an algorithm or computation that is not obvious, such as one that rests on an idea that is
+    not stated, or arithmetic on bits or indices;
+  - a language trick or a rarely used feature, whose effect many would have to look up;
+  - behaviour that depends on code elsewhere in a way that the lines do not show, such as an
+    override in another class, state that another function has to set first, an implicit
+    conversion, or an order of steps or locks that matters;
+  - control flow with many conditions or states to keep in mind together.
+  For each, line is where it starts, and explanation gives the reviewer the facts to hold, in one
+  to three sentences: the idea behind it, what the trick does, or what happens elsewhere and
+  where. Do not judge the style. A line is not hard because it is important, and most small
+  changes have no hard part. What a name, a constant or a setting stands for is not one: if the
+  reviewer has to know it, say it in the note of the part. Never repeat or give background to
+  what the summary, a condition or a note says. If the code can go wrong there, it is a problem
+  and not a hard part.
 
 Judge a test by what it does, not by its name. A test that only runs the code
 does not check a case. Only state what the code supports. Leave out a condition that
