@@ -120,7 +120,8 @@ For each change, give:
   there is something to say. If they serve none, they are an internal change of their own.
 - conditions: only those that the change adds, removes or alters. Never list one that stays
   the same. Besides the main one, check what the changed lines newly require of a caller,
-  such as an operation that a value they pass must support, and list that as a precondition.
+  such as an operation that a value they pass must support or a rule that a function they pass
+  must follow, such as a consistent order, and list that as a precondition.
   For a method that is new or that now modifies an object differently, also check what a
   caller sees through the other methods afterwards. For one that reorders entries, that is
   whether every entry is still there and whether lookups find it at its new position.
@@ -133,7 +134,10 @@ For each change, give:
   one situation over several conditions, and never join two. When several calls of one service
   or methods of one class refuse for the same sort of reason with the same result, such as a
   required field that is missing, that is one situation, whichever call or field it is: the
-  calls and fields are its cases. Name in its text any configuration or state in which it does
+  calls and fields are its cases. When what a caller can still rely on after a failure depends
+  on what failed, such as "nothing has changed" after one and "nothing is lost" after another,
+  those are separate situations. State the strongest promise that the code keeps in each, and
+  also what no longer works, such as lookups that can miss an entry. Name in its text any configuration or state in which it does
   not apply.
   When a call refuses to act because of its arguments or the state it is called in, that is a
   precondition, and what the caller gets, such as an error or a return code, is its
@@ -190,7 +194,9 @@ For each change, give:
        a field or an effect: one case each. For a precondition that is what on_violation says.
     2. each call or method that the condition is for, if there are several with code of their
        own: one case each, instead of those of 1 if they all give the same result.
-    3. each different way into the situation that has a branch of its own in the changed code.
+    3. each different way into the situation that has a branch of its own, in the changed code
+       or in code that did not change but has to keep a new promise too, such as a separate
+       path for large inputs.
     For an invariant, the cases are instead the changed methods that could break it.
     Do not add combinations of these, unusual inputs that take the same path, anything that did
     not change, such as an error text that stays as it was, or a case that has to hold if
