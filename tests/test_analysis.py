@@ -258,6 +258,20 @@ def test_a_possible_bug_stays_with_the_condition_that_it_breaks(repo):
     assert text.count("POSSIBLE BUG: No error.") == 3 and "half.py:2: n is NaN." in text
 
 
+def test_a_bug_on_an_unchanged_line_is_found_in_the_function_that_changed(repo):
+    path = repo.path / "half.py"
+    path.write_text("def a(n):\n    if n:\n        return 1\n\ndef b(n):\n    if n:\n        return 2\n")
+    commit = ["-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "commit.gpgsign=false", "commit", "-qam", "x"]
+    repo.run(*commit)
+    path.write_text(path.read_text().replace("return 2", "return 3"))
+    repo.run(*commit)
+    reply = answer()
+    problem = {"condition": 0, "path": "half.py", "line": "if n:", "trigger": "", "effect": ""}
+    reply["changes"][0]["problems"] = [problem]
+    review = Analysis(repo, "HEAD^", "HEAD").run(lambda prompt: reply)
+    assert review["changes"][0]["problems"][0]["line"] == 6
+
+
 def test_lines_of_the_next_test_do_not_count(repo):
     test = {"path": "test_half.py", "name": "test_half", "lines": ["with raises(ValueError):"]}
     found = check(repo, tests=[test])["tests"][0]

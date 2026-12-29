@@ -309,6 +309,20 @@ class Analysis:
         first = find_line(text, line)
         return first if first and find_line(text, line, first + 1) is None else None
 
+    def _locate_near(self, path: str, line: str, parts: list[dict]) -> int | None:
+        """Where a cited line is, which may be an unchanged one in a function that the change is in."""
+        if number := self._locate(path, "new", line, parts):
+            return number
+        text = self.text("new", path)
+        for name in dict.fromkeys(p["symbol"] for p in parts if p["path"] == path and p["symbol"]):
+            for symbol in self.ranges.get(("new", path), []):
+                if symbol.name != name or text is None:
+                    continue
+                first = find_line(text, line, symbol.start, symbol.end)
+                if first and find_line(text, line, first + 1, symbol.end) is None:
+                    return first
+        return None
+
     def _is_internal(self, owner: str) -> bool:
         found = [internal for name, internal in self.known.items() if _is_named(name, owner)]
         return bool(found) and all(found)
@@ -347,7 +361,7 @@ class Analysis:
             )
         # A bug is worth showing even if the line that Claude gave for it is not there.
         problems = [{"condition": places.get(given["condition"]), "path": given["path"],
-                     "line": self._locate(given["path"], "new", given["line"], parts),
+                     "line": self._locate_near(given["path"], given["line"], parts),
                      "code": given["line"], "trigger": given["trigger"], "effect": given["effect"]}
                     for given in answer.get("problems", [])]
         hard = []

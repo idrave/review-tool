@@ -23,7 +23,7 @@
       el('span', { className: 'error' }, 'Possible bug'),
       el('span', {}, p.effect),
       el('span', { className: 'dim' }, p.trigger),
-      el('span', { className: 'dim' }, p.line ? `${p.path.split('/').pop()}, line ${p.line}` : `${p.path}. The line that Claude cited was not found.`)),
+      el('span', { className: 'dim' }, p.line ? `${p.path.split('/').pop()}, line ${p.line}` : `${p.path}. The line that Claude cited was not found, or is there more than once.`)),
     el('button', { className: 'secondary', onclick: send({ type: 'problem', index }) }, 'Draft a note about this bug'))).filter(Boolean);
 
   const mark = { full: '✓', partial: '~', none: '✗', unconfirmed: '?' };
