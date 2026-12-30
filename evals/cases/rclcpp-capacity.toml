@@ -19,3 +19,8 @@ text = "lowest_available_ipm_capacity returns 0 if intra-process communication i
 id = "zero-without-subscription"
 verdict = "real"
 text = "lowest_available_ipm_capacity returns 0 if there is no intra-process subscription, but its documentation says the maximum of size_t."
+
+[[bugs]]
+id = "maximum-for-dead-subscriptions"
+verdict = "false"  # a subscription removes its id from the manager while it is still alive
+text = "If all subscriptions of a publisher are destroyed but still listed, lowest_available_capacity returns the maximum of size_t."

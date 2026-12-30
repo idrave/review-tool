@@ -31,3 +31,8 @@ text = "A fish completion script that was saved with an older version stops work
 id = "value-not-a-string"
 verdict = "real"
 text = "format_completion calls replace on the value, so a completion item with a value that is not a string now raises an error."
+
+[[bugs]]
+id = "underscore-help"
+verdict = "doubtful"  # it happens, but the zsh script already uses the same placeholder
+text = "An item whose help text is exactly _ is shown without help in fish, because the script uses _ to mean no help."
