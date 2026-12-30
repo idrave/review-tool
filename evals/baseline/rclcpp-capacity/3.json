@@ -1,0 +1,1222 @@
+{
+ "run": {
+  "tool": "a740250",
+  "prompt": "822cc73658",
+  "code": "6e608160f3",
+  "model": "default"
+ },
+ "version": 5,
+ "base": "c4f57a79984acfacec8759d60ba968138845c187",
+ "head": "fce021b14967f691340a6e90b15bdaa37a2008bd",
+ "not_analysed": [],
+ "parts": [
+  {
+   "id": "p1",
+   "path": "rclcpp/include/rclcpp/experimental/buffers/buffer_implementation_base.hpp",
+   "kind": "code",
+   "symbol": "rclcpp::experimental::buffers::BufferImplementationBase",
+   "old": null,
+   "new": [
+    36,
+    36
+   ],
+   "what": ""
+  },
+  {
+   "id": "p2",
+   "path": "rclcpp/include/rclcpp/experimental/buffers/intra_process_buffer.hpp",
+   "kind": "code",
+   "symbol": "rclcpp::experimental::buffers::IntraProcessBufferBase",
+   "old": null,
+   "new": [
+    47,
+    47
+   ],
+   "what": ""
+  },
+  {
+   "id": "p3",
+   "path": "rclcpp/include/rclcpp/experimental/buffers/intra_process_buffer.hpp",
+   "kind": "code",
+   "symbol": "rclcpp::experimental::buffers::TypedIntraProcessBuffer::available_capacity",
+   "old": null,
+   "new": [
+    147,
+    151
+   ],
+   "what": ""
+  },
+  {
+   "id": "p4",
+   "path": "rclcpp/include/rclcpp/experimental/buffers/ring_buffer_implementation.hpp",
+   "kind": "code",
+   "symbol": "rclcpp::experimental::buffers::RingBufferImplementation::available_capacity",
+   "old": null,
+   "new": [
+    151,
+    162
+   ],
+   "what": ""
+  },
+  {
+   "id": "p5",
+   "path": "rclcpp/include/rclcpp/experimental/buffers/ring_buffer_implementation.hpp",
+   "kind": "code",
+   "symbol": "rclcpp::experimental::buffers::RingBufferImplementation::available_capacity_",
+   "old": null,
+   "new": [
+    204,
+    214
+   ],
+   "what": ""
+  },
+  {
+   "id": "p6",
+   "path": "rclcpp/include/rclcpp/experimental/intra_process_manager.hpp",
+   "kind": "code",
+   "symbol": "rclcpp::experimental::IntraProcessManager",
+   "old": null,
+   "new": [
+    309,
+    313
+   ],
+   "what": ""
+  },
+  {
+   "id": "p7",
+   "path": "rclcpp/include/rclcpp/experimental/subscription_intra_process_base.hpp",
+   "kind": "code",
+   "symbol": "rclcpp::experimental::SubscriptionIntraProcessBase",
+   "old": null,
+   "new": [
+    65,
+    69
+   ],
+   "what": ""
+  },
+  {
+   "id": "p8",
+   "path": "rclcpp/include/rclcpp/experimental/subscription_intra_process_buffer.hpp",
+   "kind": "code",
+   "symbol": "rclcpp::experimental::SubscriptionIntraProcessBuffer::available_capacity",
+   "old": null,
+   "new": [
+    172,
+    176
+   ],
+   "what": ""
+  },
+  {
+   "id": "p9",
+   "path": "rclcpp/include/rclcpp/publisher_base.hpp",
+   "kind": "code",
+   "symbol": "rclcpp::PublisherBase",
+   "old": null,
+   "new": [
+    218,
+    228
+   ],
+   "what": ""
+  },
+  {
+   "id": "p10",
+   "path": "rclcpp/src/rclcpp/intra_process_manager.cpp",
+   "kind": "code",
+   "symbol": "rclcpp::experimental::IntraProcessManager::lowest_available_capacity",
+   "old": null,
+   "new": [
+    228,
+    274
+   ],
+   "what": ""
+  },
+  {
+   "id": "p11",
+   "path": "rclcpp/src/rclcpp/publisher_base.cpp",
+   "kind": "code",
+   "symbol": "",
+   "old": null,
+   "new": [
+    387,
+    387
+   ],
+   "what": ""
+  },
+  {
+   "id": "p12",
+   "path": "rclcpp/src/rclcpp/publisher_base.cpp",
+   "kind": "code",
+   "symbol": "PublisherBase::lowest_available_ipm_capacity",
+   "old": null,
+   "new": [
+    388,
+    405
+   ],
+   "what": ""
+  },
+  {
+   "id": "p13",
+   "path": "rclcpp/test/rclcpp/test_intra_process_buffer.cpp",
+   "kind": "test",
+   "symbol": "",
+   "old": null,
+   "new": [
+    241,
+    241
+   ],
+   "what": ""
+  },
+  {
+   "id": "p14",
+   "path": "rclcpp/test/rclcpp/test_intra_process_buffer.cpp",
+   "kind": "test",
+   "symbol": "TEST",
+   "old": null,
+   "new": [
+    242,
+    312
+   ],
+   "what": ""
+  },
+  {
+   "id": "p15",
+   "path": "rclcpp/test/rclcpp/test_intra_process_manager.cpp",
+   "kind": "test",
+   "symbol": "rclcpp::experimental::buffers::mock::IntraProcessBuffer::add",
+   "old": null,
+   "new": [
+    159,
+    159
+   ],
+   "what": ""
+  },
+  {
+   "id": "p16",
+   "path": "rclcpp/test/rclcpp/test_intra_process_manager.cpp",
+   "kind": "test",
+   "symbol": "rclcpp::experimental::buffers::mock::IntraProcessBuffer::add",
+   "old": null,
+   "new": [
+    166,
+    166
+   ],
+   "what": ""
+  },
+  {
+   "id": "p17",
+   "path": "rclcpp/test/rclcpp/test_intra_process_manager.cpp",
+   "kind": "test",
+   "symbol": "rclcpp::experimental::buffers::mock::IntraProcessBuffer::pop",
+   "old": null,
+   "new": [
+    173,
+    175
+   ],
+   "what": ""
+  },
+  {
+   "id": "p18",
+   "path": "rclcpp/test/rclcpp/test_intra_process_manager.cpp",
+   "kind": "test",
+   "symbol": "rclcpp::experimental::buffers::mock::IntraProcessBuffer::size",
+   "old": null,
+   "new": [
+    176,
+    178
+   ],
+   "what": ""
+  },
+  {
+   "id": "p19",
+   "path": "rclcpp/test/rclcpp/test_intra_process_manager.cpp",
+   "kind": "test",
+   "symbol": "rclcpp::experimental::buffers::mock::IntraProcessBuffer",
+   "old": null,
+   "new": [
+    186,
+    187
+   ],
+   "what": ""
+  },
+  {
+   "id": "p20",
+   "path": "rclcpp/test/rclcpp/test_intra_process_manager.cpp",
+   "kind": "test",
+   "symbol": "rclcpp::experimental::mock::SubscriptionIntraProcessBase",
+   "old": null,
+   "new": [
+    234,
+    237
+   ],
+   "what": ""
+  },
+  {
+   "id": "p21",
+   "path": "rclcpp/test/rclcpp/test_intra_process_manager.cpp",
+   "kind": "test",
+   "symbol": "rclcpp::experimental::mock::SubscriptionIntraProcessBuffer::available_capacity",
+   "old": null,
+   "new": [
+    297,
+    302
+   ],
+   "what": ""
+  },
+  {
+   "id": "p22",
+   "path": "rclcpp/test/rclcpp/test_intra_process_manager.cpp",
+   "kind": "test",
+   "symbol": "",
+   "old": null,
+   "new": [
+    735,
+    735
+   ],
+   "what": ""
+  },
+  {
+   "id": "p23",
+   "path": "rclcpp/test/rclcpp/test_intra_process_manager.cpp",
+   "kind": "test",
+   "symbol": "TEST",
+   "old": null,
+   "new": [
+    736,
+    822
+   ],
+   "what": ""
+  },
+  {
+   "id": "p24",
+   "path": "rclcpp/test/rclcpp/test_publisher.cpp",
+   "kind": "test",
+   "symbol": "TEST_F",
+   "old": null,
+   "new": [
+    632,
+    666
+   ],
+   "what": ""
+  }
+ ],
+ "changes": [
+  {
+   "id": "c1",
+   "title": "Publishers report the lowest free space in matched intra-process subscription buffers",
+   "summary": "Adds PublisherBase::lowest_available_ipm_capacity(), so that a publisher can see how many more messages fit before the fullest matched intra-process subscription starts to lose its oldest ones. To support it, the intra-process manager, the subscription classes and the buffer classes each get a capacity query. The query is pure virtual in three base classes, so custom subclasses outside this repository must implement it.",
+   "conditions": [
+    {
+     "kind": "postcondition",
+     "owner": "PublisherBase::lowest_available_ipm_capacity",
+     "change": "added",
+     "text": "With intra-process communication enabled and at least one matched intra-process subscription, it returns the smallest number of free message slots among the buffers of those subscriptions.",
+     "before": "",
+     "on_violation": "",
+     "path": "rclcpp/src/rclcpp/publisher_base.cpp",
+     "side": "new",
+     "level": "code",
+     "clients": "",
+     "code": "  return ipm->lowest_available_capacity(intra_process_publisher_id_);",
+     "line": 404,
+     "follows": false,
+     "cases": [
+      {
+       "text": "Returns the smallest free space among the matched subscriptions",
+       "weak": "There is only one subscription, so returning the highest free space instead of the lowest would pass.",
+       "checked": "partial",
+       "tests": [
+        {
+         "path": "rclcpp/test/rclcpp/test_publisher.cpp",
+         "name": "lowest_available_ipm_capacity",
+         "line": 632,
+         "lines": [
+          {
+           "text": "  ASSERT_EQ(history_depth, pub_ipm_enabled->lowest_available_ipm_capacity());",
+           "line": 657
+          },
+          {
+           "text": "  ASSERT_EQ(history_depth - 1u, pub_ipm_enabled->lowest_available_ipm_capacity());",
+           "line": 664
+          }
+         ],
+         "found": true,
+         "level": "unit",
+         "through": ""
+        }
+       ]
+      }
+     ],
+     "tests": [
+      {
+       "path": "rclcpp/test/rclcpp/test_publisher.cpp",
+       "name": "lowest_available_ipm_capacity",
+       "line": 632,
+       "lines": [
+        {
+         "text": "  ASSERT_EQ(history_depth, pub_ipm_enabled->lowest_available_ipm_capacity());",
+         "line": 657
+        },
+        {
+         "text": "  ASSERT_EQ(history_depth - 1u, pub_ipm_enabled->lowest_available_ipm_capacity());",
+         "line": 664
+        }
+       ],
+       "found": true,
+       "level": "unit",
+       "through": ""
+      }
+     ],
+     "coverage": "partial",
+     "missing": "Weakly tested: Returns the smallest free space among the matched subscriptions (There is only one subscription, so returning the highest free space instead of the lowest would pass)."
+    },
+    {
+     "kind": "postcondition",
+     "owner": "PublisherBase::lowest_available_ipm_capacity",
+     "change": "added",
+     "text": "It returns 0 if intra-process communication is disabled for the publisher or no intra-process subscription matches it, the same value as when a matched buffer is full.",
+     "before": "",
+     "on_violation": "",
+     "path": "rclcpp/src/rclcpp/publisher_base.cpp",
+     "side": "new",
+     "level": "code",
+     "clients": "",
+     "code": "  if (!intra_process_is_enabled_) {",
+     "line": 390,
+     "follows": false,
+     "cases": [
+      {
+       "text": "Returns 0 when intra-process communication is disabled for the publisher",
+       "weak": "",
+       "checked": "full",
+       "tests": [
+        {
+         "path": "rclcpp/test/rclcpp/test_publisher.cpp",
+         "name": "lowest_available_ipm_capacity",
+         "line": 632,
+         "lines": [
+          {
+           "text": "  ASSERT_EQ(0, pub_ipm_disabled->lowest_available_ipm_capacity());",
+           "line": 656
+          }
+         ],
+         "found": true,
+         "level": "unit",
+         "through": ""
+        }
+       ]
+      },
+      {
+       "text": "Returns 0 when intra-process is enabled but no subscription matches",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      }
+     ],
+     "tests": [
+      {
+       "path": "rclcpp/test/rclcpp/test_publisher.cpp",
+       "name": "lowest_available_ipm_capacity",
+       "line": 632,
+       "lines": [
+        {
+         "text": "  ASSERT_EQ(0, pub_ipm_disabled->lowest_available_ipm_capacity());",
+         "line": 656
+        }
+       ],
+       "found": true,
+       "level": "unit",
+       "through": ""
+      }
+     ],
+     "coverage": "partial",
+     "missing": "Not tested: Returns 0 when intra-process is enabled but no subscription matches."
+    },
+    {
+     "kind": "postcondition",
+     "owner": "PublisherBase::lowest_available_ipm_capacity",
+     "change": "added",
+     "text": "If the intra-process manager no longer exists, it logs a warning and returns 0 and does not throw, unlike get_intra_process_subscription_count().",
+     "before": "",
+     "on_violation": "",
+     "path": "rclcpp/src/rclcpp/publisher_base.cpp",
+     "side": "new",
+     "level": "code",
+     "clients": "",
+     "code": "      \"Intra process manager died for a publisher.\");",
+     "line": 400,
+     "follows": false,
+     "cases": [
+      {
+       "text": "Returns 0 without throwing after the intra-process manager is destroyed",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      },
+      {
+       "text": "Logs a warning after the intra-process manager is destroyed",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      }
+     ],
+     "tests": [],
+     "coverage": "none",
+     "missing": "Not tested: Returns 0 without throwing after the intra-process manager is destroyed; Logs a warning after the intra-process manager is destroyed."
+    },
+    {
+     "kind": "postcondition",
+     "owner": "IntraProcessManager::lowest_available_capacity",
+     "change": "added",
+     "text": "For a registered publisher id with matched subscriptions, it returns the smallest free space among those that still exist, whether they share messages or take ownership of them.",
+     "before": "",
+     "on_violation": "",
+     "path": "rclcpp/src/rclcpp/intra_process_manager.cpp",
+     "side": "new",
+     "level": "code",
+     "clients": "",
+     "code": "          capacity = std::min(capacity, subscription->available_capacity());",
+     "line": 255,
+     "follows": true,
+     "cases": [
+      {
+       "text": "Returns the smallest value when subscriptions have different free space",
+       "weak": "The fuller subscription is also the last one registered, so returning the last one's free space would pass.",
+       "checked": "partial",
+       "tests": [
+        {
+         "path": "rclcpp/test/rclcpp/test_intra_process_manager.cpp",
+         "name": "lowest_available_capacity",
+         "line": 757,
+         "lines": [
+          {
+           "text": "  ASSERT_EQ(history_depth - 2u, c1);",
+           "line": 806
+          }
+         ],
+         "found": true,
+         "level": "unit",
+         "through": ""
+        }
+       ]
+      },
+      {
+       "text": "Counts subscriptions that take ownership of messages",
+       "weak": "",
+       "checked": "full",
+       "tests": [
+        {
+         "path": "rclcpp/test/rclcpp/test_intra_process_manager.cpp",
+         "name": "lowest_available_capacity",
+         "line": 757,
+         "lines": [
+          {
+           "text": "  ASSERT_EQ(history_depth, c1);",
+           "line": 793
+          },
+          {
+           "text": "  ASSERT_EQ(history_depth - 1u, c1);",
+           "line": 800
+          },
+          {
+           "text": "  ASSERT_EQ(history_depth - 2u, c1);",
+           "line": 806
+          }
+         ],
+         "found": true,
+         "level": "unit",
+         "through": ""
+        }
+       ]
+      },
+      {
+       "text": "Counts subscriptions that share messages",
+       "weak": "",
+       "checked": "full",
+       "tests": [
+        {
+         "path": "rclcpp/test/rclcpp/test_publisher.cpp",
+         "name": "lowest_available_ipm_capacity",
+         "line": 632,
+         "lines": [
+          {
+           "text": "  ASSERT_EQ(history_depth, pub_ipm_enabled->lowest_available_ipm_capacity());",
+           "line": 657
+          },
+          {
+           "text": "  ASSERT_EQ(history_depth - 1u, pub_ipm_enabled->lowest_available_ipm_capacity());",
+           "line": 664
+          }
+         ],
+         "found": true,
+         "level": "unit",
+         "through": ""
+        }
+       ]
+      },
+      {
+       "text": "Ignores a subscription that was destroyed but not removed from the manager",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      }
+     ],
+     "tests": [
+      {
+       "path": "rclcpp/test/rclcpp/test_intra_process_manager.cpp",
+       "name": "lowest_available_capacity",
+       "line": 757,
+       "lines": [
+        {
+         "text": "  ASSERT_EQ(history_depth - 2u, c1);",
+         "line": 806
+        },
+        {
+         "text": "  ASSERT_EQ(history_depth, c1);",
+         "line": 793
+        },
+        {
+         "text": "  ASSERT_EQ(history_depth - 1u, c1);",
+         "line": 800
+        }
+       ],
+       "found": true,
+       "level": "unit",
+       "through": ""
+      },
+      {
+       "path": "rclcpp/test/rclcpp/test_publisher.cpp",
+       "name": "lowest_available_ipm_capacity",
+       "line": 632,
+       "lines": [
+        {
+         "text": "  ASSERT_EQ(history_depth, pub_ipm_enabled->lowest_available_ipm_capacity());",
+         "line": 657
+        },
+        {
+         "text": "  ASSERT_EQ(history_depth - 1u, pub_ipm_enabled->lowest_available_ipm_capacity());",
+         "line": 664
+        }
+       ],
+       "found": true,
+       "level": "unit",
+       "through": ""
+      }
+     ],
+     "coverage": "partial",
+     "missing": "Not tested: Ignores a subscription that was destroyed but not removed from the manager. Weakly tested: Returns the smallest value when subscriptions have different free space (The fuller subscription is also the last one registered, so returning the last one's free space would pass)."
+    },
+    {
+     "kind": "postcondition",
+     "owner": "IntraProcessManager::lowest_available_capacity",
+     "change": "added",
+     "text": "For a registered publisher id that has no matched subscriptions, it returns 0.",
+     "before": "",
+     "on_violation": "",
+     "path": "rclcpp/src/rclcpp/intra_process_manager.cpp",
+     "side": "new",
+     "level": "code",
+     "clients": "",
+     "code": "    // no subscriptions available",
+     "line": 245,
+     "follows": false,
+     "cases": [
+      {
+       "text": "Returns 0 for a registered publisher without subscriptions",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      }
+     ],
+     "tests": [],
+     "coverage": "none",
+     "missing": "Not tested: Returns 0 for a registered publisher without subscriptions."
+    },
+    {
+     "kind": "precondition",
+     "owner": "IntraProcessManager::lowest_available_capacity",
+     "change": "added",
+     "text": "intra_process_publisher_id must be the id of a publisher that is currently registered with the manager.",
+     "before": "",
+     "on_violation": "It logs a warning and returns 0.",
+     "path": "rclcpp/src/rclcpp/intra_process_manager.cpp",
+     "side": "new",
+     "level": "code",
+     "clients": "",
+     "code": "      \"Calling lowest_available_capacity for invalid or no longer existing publisher id\");",
+     "line": 238,
+     "follows": false,
+     "cases": [
+      {
+       "text": "Returns 0 for an unknown publisher id",
+       "weak": "",
+       "checked": "full",
+       "tests": [
+        {
+         "path": "rclcpp/test/rclcpp/test_intra_process_manager.cpp",
+         "name": "lowest_available_capacity",
+         "line": 757,
+         "lines": [
+          {
+           "text": "  ASSERT_EQ(0u, non_existing_pub_c);",
+           "line": 794
+          }
+         ],
+         "found": true,
+         "level": "unit",
+         "through": ""
+        }
+       ]
+      },
+      {
+       "text": "Logs a warning for an unknown publisher id",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      }
+     ],
+     "tests": [
+      {
+       "path": "rclcpp/test/rclcpp/test_intra_process_manager.cpp",
+       "name": "lowest_available_capacity",
+       "line": 757,
+       "lines": [
+        {
+         "text": "  ASSERT_EQ(0u, non_existing_pub_c);",
+         "line": 794
+        }
+       ],
+       "found": true,
+       "level": "unit",
+       "through": ""
+      }
+     ],
+     "coverage": "partial",
+     "missing": "Not tested: Logs a warning for an unknown publisher id."
+    },
+    {
+     "kind": "postcondition",
+     "owner": "SubscriptionIntraProcessBuffer::available_capacity",
+     "change": "added",
+     "text": "It returns how many more intra-process messages the subscription can store before it overwrites the oldest one.",
+     "before": "",
+     "on_violation": "",
+     "path": "rclcpp/include/rclcpp/experimental/subscription_intra_process_buffer.hpp",
+     "side": "new",
+     "level": "code",
+     "clients": "",
+     "code": "  size_t available_capacity() const override",
+     "line": 172,
+     "follows": true,
+     "cases": [
+      {
+       "text": "Returns the free space of the subscription's own buffer",
+       "weak": "",
+       "checked": "full",
+       "tests": [
+        {
+         "path": "rclcpp/test/rclcpp/test_publisher.cpp",
+         "name": "lowest_available_ipm_capacity",
+         "line": 632,
+         "lines": [
+          {
+           "text": "  ASSERT_EQ(history_depth, pub_ipm_enabled->lowest_available_ipm_capacity());",
+           "line": 657
+          },
+          {
+           "text": "  ASSERT_EQ(history_depth - 1u, pub_ipm_enabled->lowest_available_ipm_capacity());",
+           "line": 664
+          }
+         ],
+         "found": true,
+         "level": "unit",
+         "through": ""
+        }
+       ]
+      }
+     ],
+     "tests": [
+      {
+       "path": "rclcpp/test/rclcpp/test_publisher.cpp",
+       "name": "lowest_available_ipm_capacity",
+       "line": 632,
+       "lines": [
+        {
+         "text": "  ASSERT_EQ(history_depth, pub_ipm_enabled->lowest_available_ipm_capacity());",
+         "line": 657
+        },
+        {
+         "text": "  ASSERT_EQ(history_depth - 1u, pub_ipm_enabled->lowest_available_ipm_capacity());",
+         "line": 664
+        }
+       ],
+       "found": true,
+       "level": "unit",
+       "through": ""
+      }
+     ],
+     "coverage": "full",
+     "missing": ""
+    },
+    {
+     "kind": "postcondition",
+     "owner": "TypedIntraProcessBuffer::available_capacity",
+     "change": "added",
+     "text": "It returns the free space that the buffer implementation passed to the constructor reports.",
+     "before": "",
+     "on_violation": "",
+     "path": "rclcpp/include/rclcpp/experimental/buffers/intra_process_buffer.hpp",
+     "side": "new",
+     "level": "code",
+     "clients": "",
+     "code": "    return buffer_->available_capacity();",
+     "line": 149,
+     "follows": true,
+     "cases": [
+      {
+       "text": "Returns the free space of the wrapped buffer implementation",
+       "weak": "",
+       "checked": "full",
+       "tests": [
+        {
+         "path": "rclcpp/test/rclcpp/test_intra_process_buffer.cpp",
+         "name": "available_capacity",
+         "line": 249,
+         "lines": [
+          {
+           "text": "  EXPECT_EQ(history_depth, intra_process_buffer.available_capacity());",
+           "line": 266
+          },
+          {
+           "text": "  EXPECT_EQ(history_depth - 1u, intra_process_buffer.available_capacity());",
+           "line": 274
+          },
+          {
+           "text": "  EXPECT_EQ(history_depth - 2u, intra_process_buffer.available_capacity());",
+           "line": 296
+          }
+         ],
+         "found": true,
+         "level": "unit",
+         "through": ""
+        }
+       ]
+      }
+     ],
+     "tests": [
+      {
+       "path": "rclcpp/test/rclcpp/test_intra_process_buffer.cpp",
+       "name": "available_capacity",
+       "line": 249,
+       "lines": [
+        {
+         "text": "  EXPECT_EQ(history_depth, intra_process_buffer.available_capacity());",
+         "line": 266
+        },
+        {
+         "text": "  EXPECT_EQ(history_depth - 1u, intra_process_buffer.available_capacity());",
+         "line": 274
+        },
+        {
+         "text": "  EXPECT_EQ(history_depth - 2u, intra_process_buffer.available_capacity());",
+         "line": 296
+        }
+       ],
+       "found": true,
+       "level": "unit",
+       "through": ""
+      }
+     ],
+     "coverage": "full",
+     "missing": ""
+    },
+    {
+     "kind": "postcondition",
+     "owner": "RingBufferImplementation::available_capacity",
+     "change": "added",
+     "text": "It returns the capacity given to the constructor minus the number of stored elements, so 0 when the buffer is full, and is safe to call from several threads.",
+     "before": "",
+     "on_violation": "",
+     "path": "rclcpp/include/rclcpp/experimental/buffers/ring_buffer_implementation.hpp",
+     "side": "new",
+     "level": "code",
+     "clients": "",
+     "code": "    return capacity_ - size_;",
+     "line": 212,
+     "follows": false,
+     "cases": [
+      {
+       "text": "A new buffer reports its full capacity",
+       "weak": "",
+       "checked": "full",
+       "tests": [
+        {
+         "path": "rclcpp/test/rclcpp/test_intra_process_buffer.cpp",
+         "name": "available_capacity",
+         "line": 249,
+         "lines": [
+          {
+           "text": "  EXPECT_EQ(history_depth, intra_process_buffer.available_capacity());",
+           "line": 266
+          }
+         ],
+         "found": true,
+         "level": "unit",
+         "through": ""
+        }
+       ]
+      },
+      {
+       "text": "enqueue() on a buffer with room lowers it by one",
+       "weak": "",
+       "checked": "full",
+       "tests": [
+        {
+         "path": "rclcpp/test/rclcpp/test_intra_process_buffer.cpp",
+         "name": "available_capacity",
+         "line": 249,
+         "lines": [
+          {
+           "text": "  EXPECT_EQ(history_depth - 1u, intra_process_buffer.available_capacity());",
+           "line": 274
+          },
+          {
+           "text": "  EXPECT_EQ(history_depth - 2u, intra_process_buffer.available_capacity());",
+           "line": 296
+          }
+         ],
+         "found": true,
+         "level": "unit",
+         "through": ""
+        }
+       ]
+      },
+      {
+       "text": "enqueue() on a full buffer leaves it at 0",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      },
+      {
+       "text": "dequeue() of a stored element raises it by one",
+       "weak": "",
+       "checked": "full",
+       "tests": [
+        {
+         "path": "rclcpp/test/rclcpp/test_intra_process_buffer.cpp",
+         "name": "available_capacity",
+         "line": 249,
+         "lines": [
+          {
+           "text": "  EXPECT_EQ(history_depth, intra_process_buffer.available_capacity());",
+           "line": 266
+          },
+          {
+           "text": "  EXPECT_EQ(history_depth - 1u, intra_process_buffer.available_capacity());",
+           "line": 274
+          }
+         ],
+         "found": true,
+         "level": "unit",
+         "through": ""
+        }
+       ]
+      },
+      {
+       "text": "dequeue() on an empty buffer leaves it at full capacity",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      }
+     ],
+     "tests": [
+      {
+       "path": "rclcpp/test/rclcpp/test_intra_process_buffer.cpp",
+       "name": "available_capacity",
+       "line": 249,
+       "lines": [
+        {
+         "text": "  EXPECT_EQ(history_depth, intra_process_buffer.available_capacity());",
+         "line": 266
+        },
+        {
+         "text": "  EXPECT_EQ(history_depth - 1u, intra_process_buffer.available_capacity());",
+         "line": 274
+        },
+        {
+         "text": "  EXPECT_EQ(history_depth - 2u, intra_process_buffer.available_capacity());",
+         "line": 296
+        }
+       ],
+       "found": true,
+       "level": "unit",
+       "through": ""
+      }
+     ],
+     "coverage": "partial",
+     "missing": "Not tested: enqueue() on a full buffer leaves it at 0; dequeue() on an empty buffer leaves it at full capacity."
+    },
+    {
+     "kind": "precondition",
+     "owner": "SubscriptionIntraProcessBase",
+     "change": "added",
+     "text": "Every concrete subclass must implement available_capacity() const and return the number of messages it can still store.",
+     "before": "",
+     "on_violation": "The subclass stays abstract, so code that creates an object of it does not compile.",
+     "path": "rclcpp/include/rclcpp/experimental/subscription_intra_process_base.hpp",
+     "side": "new",
+     "level": "code",
+     "clients": "",
+     "code": "  available_capacity() const = 0;",
+     "line": 68,
+     "follows": false,
+     "cases": [
+      {
+       "text": "A subclass without available_capacity() cannot be instantiated",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      }
+     ],
+     "tests": [],
+     "coverage": "none",
+     "missing": "Not tested: A subclass without available_capacity() cannot be instantiated."
+    },
+    {
+     "kind": "precondition",
+     "owner": "IntraProcessBufferBase",
+     "change": "added",
+     "text": "Every concrete subclass, including those of IntraProcessBuffer, must implement available_capacity() const and return its number of free message slots.",
+     "before": "",
+     "on_violation": "The subclass stays abstract, so code that creates an object of it does not compile.",
+     "path": "rclcpp/include/rclcpp/experimental/buffers/intra_process_buffer.hpp",
+     "side": "new",
+     "level": "code",
+     "clients": "",
+     "code": "  virtual size_t available_capacity() const = 0;",
+     "line": 47,
+     "follows": false,
+     "cases": [
+      {
+       "text": "A subclass without available_capacity() cannot be instantiated",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      }
+     ],
+     "tests": [],
+     "coverage": "none",
+     "missing": "Not tested: A subclass without available_capacity() cannot be instantiated."
+    },
+    {
+     "kind": "precondition",
+     "owner": "BufferImplementationBase",
+     "change": "added",
+     "text": "Every concrete subclass must implement available_capacity() const and return its number of free element slots.",
+     "before": "",
+     "on_violation": "The subclass stays abstract, so code that creates an object of it does not compile.",
+     "path": "rclcpp/include/rclcpp/experimental/buffers/buffer_implementation_base.hpp",
+     "side": "new",
+     "level": "code",
+     "clients": "",
+     "code": "  virtual size_t available_capacity() const = 0;",
+     "line": 36,
+     "follows": false,
+     "cases": [
+      {
+       "text": "A subclass without available_capacity() cannot be instantiated",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      }
+     ],
+     "tests": [],
+     "coverage": "none",
+     "missing": "Not tested: A subclass without available_capacity() cannot be instantiated."
+    }
+   ],
+   "untested": "",
+   "parts": [
+    {
+     "id": "p12",
+     "note": "The user-facing method: returns 0 if intra-process is off or the manager is gone, otherwise asks the manager."
+    },
+    {
+     "id": "p9",
+     "note": "Declares and documents the user-facing method."
+    },
+    {
+     "id": "p11",
+     "note": ""
+    },
+    {
+     "id": "p10",
+     "note": "Takes the minimum free space over the shared and the ownership subscriptions of one publisher."
+    },
+    {
+     "id": "p6",
+     "note": "Declares the manager's query."
+    },
+    {
+     "id": "p7",
+     "note": "Adds the pure virtual query that the manager calls on each subscription."
+    },
+    {
+     "id": "p8",
+     "note": "Implements the subscription query by forwarding to its buffer."
+    },
+    {
+     "id": "p2",
+     "note": "Adds the pure virtual query to the buffer interface."
+    },
+    {
+     "id": "p3",
+     "note": "Forwards the query to the wrapped buffer implementation."
+    },
+    {
+     "id": "p1",
+     "note": "Adds the pure virtual query to the buffer implementation interface."
+    },
+    {
+     "id": "p4",
+     "note": "Reads the free space of the ring buffer under its mutex."
+    },
+    {
+     "id": "p5",
+     "note": "Computes capacity minus size; the caller must hold the mutex."
+    },
+    {
+     "id": "p24",
+     "note": "Checks the publisher method with intra-process on and off, using real subscriptions."
+    },
+    {
+     "id": "p23",
+     "note": "Checks the manager's query with mock publishers and subscriptions."
+    },
+    {
+     "id": "p22",
+     "note": ""
+    },
+    {
+     "id": "p14",
+     "note": "Checks the query on a typed buffer that wraps a real ring buffer."
+    },
+    {
+     "id": "p13",
+     "note": ""
+    },
+    {
+     "id": "p15",
+     "note": "Counts messages in the mock buffer, so that the mock subscription can report free space."
+    },
+    {
+     "id": "p16",
+     "note": ""
+    },
+    {
+     "id": "p17",
+     "note": ""
+    },
+    {
+     "id": "p18",
+     "note": ""
+    },
+    {
+     "id": "p19",
+     "note": ""
+    },
+    {
+     "id": "p20",
+     "note": "Mirrors the new pure virtual in the mock base class."
+    },
+    {
+     "id": "p21",
+     "note": "Mock free space is the QoS depth minus the messages counted."
+    }
+   ],
+   "problems": [
+    {
+     "condition": 0,
+     "path": "rclcpp/src/rclcpp/intra_process_manager.cpp",
+     "line": 231,
+     "code": "  size_t capacity = std::numeric_limits<size_t>::max();",
+     "trigger": "One thread calls the capacity query while another creates or destroys a publisher or subscription in the same context. Unlike get_subscription_count() and the publish methods, lowest_available_capacity() never takes a shared lock on mutex_, so it walks the maps and id vectors while they are being modified.",
+     "effect": "The data race is undefined behaviour: the call can crash or return a wrong capacity in a multi-threaded program that adds or removes entities at run time."
+    },
+    {
+     "condition": 1,
+     "path": "rclcpp/include/rclcpp/publisher_base.hpp",
+     "line": 221,
+     "code": "   * If intraprocess is disabled or no intraprocess subscriptions present, return maximum of size_t.",
+     "trigger": "A caller follows this comment and waits while the result is 0, on a publisher with intra-process disabled or without a matched intra-process subscription. The code returns 0 in both cases, not the documented maximum of size_t.",
+     "effect": "The caller takes the publisher for full or failed and holds back its messages, although no intra-process buffer limits it."
+    }
+   ],
+   "hard_parts": [
+    {
+     "path": "rclcpp/test/rclcpp/test_intra_process_manager.cpp",
+     "line": 818,
+     "code": "  ipm->get_subscription_intra_process(s1_id).reset();",
+     "explanation": "get_subscription_intra_process() returns a shared_ptr by value, so reset() only clears that temporary copy. The test's own s1 still keeps the subscription alive and registered, so the assertion after it runs with both subscriptions present."
+    }
+   ]
+  }
+ ],
+ "unexplained": [],
+ "usage": {
+  "duration_ms": 99306,
+  "num_turns": 18,
+  "total_cost_usd": 0.7220168,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 56725,
+   "cache_read_input_tokens": 96364,
+   "output_tokens": 12446,
+   "output_tokens_details": {
+    "thinking_tokens": 4419
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 56725,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 8422,
+     "cache_read_input_tokens": 49368,
+     "cache_creation_input_tokens": 30562,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 30562
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-6": {
+    "inputTokens": 6,
+    "outputTokens": 12446,
+    "cacheReadInputTokens": 96364,
+    "cacheCreationInputTokens": 56725,
+    "webSearchRequests": 0,
+    "costUSD": 0.7220168,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 4419,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 56725,
+    "canonicalModel": "claude-opus-5-6",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  }
+ }
+}

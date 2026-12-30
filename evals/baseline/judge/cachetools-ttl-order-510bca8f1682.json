@@ -1,0 +1,48 @@
+{
+ "conditions": [
+  [
+   "c0",
+   "c3",
+   "c4"
+  ],
+  [
+   "c1",
+   "c7"
+  ],
+  [
+   "c2",
+   "c9",
+   "c8"
+  ],
+  [
+   "c6"
+  ],
+  [
+   "c5",
+   "c10",
+   "c11"
+  ]
+ ],
+ "known_bugs": [
+  {
+   "id": "r0",
+   "known": [
+    "kept-past-ttl"
+   ]
+  },
+  {
+   "id": "r1",
+   "known": [
+    "kept-past-ttl"
+   ]
+  },
+  {
+   "id": "r2",
+   "known": [
+    "kept-past-ttl"
+   ]
+  }
+ ],
+ "other_bugs": [],
+ "cost": 0.023835299999999997
+}
