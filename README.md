@@ -164,6 +164,7 @@ Claude is asked once per case which conditions and bugs of the runs mean the sam
 shuffled, and is not told which run each is from. That judge is always the same model, whichever one is
 tested, and its answer is kept in the folder, so a second report costs nothing. Everything else is
 counted.
+
 How far to trust it:
 
 - Three runs show large differences only. Running the same version again on three cases moved the known
