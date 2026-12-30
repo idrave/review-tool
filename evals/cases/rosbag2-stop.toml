@@ -1,0 +1,30 @@
+about = "C++, a ROS service of two nodes, component tests"
+source = "pull request 2312"
+repo = "https://github.com/ros2/rosbag2"
+base = "4da63dbf04219d67f410cbdf466d9e82b52e7130"
+head = "2ce9a22a31c24d11e1fb38df4e3ec09677f178a9"
+
+[[bugs]]
+id = "retry-after-failed-stop"
+verdict = "real"
+text = "Recorder: if closing the bag fails, the first ~/stop replies with an error, but a second ~/stop replies with return code 0 although the bag was never finalized."
+
+[[bugs]]
+id = "metadata-write-unchecked"
+verdict = "real"
+text = "A failed write of metadata.yaml goes unnoticed, so ~/stop on the recorder replies 0 although the bag is incomplete."
+
+[[bugs]]
+id = "player-stop-race"
+verdict = "real"
+text = "Player: playback can end, or be stopped by someone else, between the check of is_in_playback_ and the call to stop(), so ~/stop replies 0 although the player was already stopped."
+
+[[bugs]]
+id = "recorder-stop-race"
+verdict = "real"
+text = "Recorder: ~/stop checks in_recording_ without the mutex, so if another thread is stopping the recorder at that time, stop() does nothing and the reply is 0 instead of 1."
+
+[[bugs]]
+id = "failed-read-crash"
+verdict = "real"
+text = "Player: if reading the bag fails, the exception crashes the player while ~/stop is being served."

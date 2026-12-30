@@ -1,0 +1,10 @@
+about = "Python, new gRPC calls, a large change with generated code"
+source = "pull request 233"
+repo = "https://github.com/samba-in-kubernetes/sambacc"
+base = "7e2e1b69ea51029588af10c8a94cf8c5e953bba2"
+head = "62128e1825189b5c911966d0fd0e781fe2b12f21"
+
+[[bugs]]
+id = "error-vnn-zero"
+verdict = "real"
+text = "error_vnn is 0 both when node 0 failed and when no node is given, so a client cannot tell them apart."

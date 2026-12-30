@@ -1,0 +1,38 @@
+about = "Python, with a shell script in a string"
+source = "commit, pull request 3126"
+repo = "https://github.com/pallets/click"
+base = "c69643b60cf971cd5d8e5d3902632807ceab9b8f"
+head = "19fd4d6e18bc9fce451f92f422696b11169faa57"
+
+[[bugs]]
+id = "fish-splits-lines"
+verdict = "real"
+text = "fish splits the output of the command into lines, so a completion that is now printed over three lines is broken up and none of it is shown."
+fixed_in = "b7e5fd4"
+
+[[bugs]]
+id = "fish-newline-in-template"
+verdict = "real"
+text = 'The \n in the script template is a real line break in the generated fish script, so string split does not get a newline to split at.'
+fixed_in = "b7e5fd4"
+
+[[bugs]]
+id = "fish-tab-in-template"
+verdict = "real"
+text = 'The \t in the script template is a plain tab in the generated fish script, so it separates arguments and the help text becomes part of the completion or is lost.'
+fixed_in = "b7e5fd4"
+
+[[bugs]]
+id = "saved-scripts-break"
+verdict = "real"
+text = "A fish completion script that was saved with an older version stops working, since the output format changed."
+
+[[bugs]]
+id = "value-not-a-string"
+verdict = "real"
+text = "format_completion calls replace on the value, so a completion item with a value that is not a string now raises an error."
+
+[[bugs]]
+id = "underscore-help"
+verdict = "doubtful"  # it happens, but the zsh script already uses the same placeholder
+text = "An item whose help text is exactly _ is shown without help in fish, because the script uses _ to mean no help."

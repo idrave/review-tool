@@ -1,0 +1,876 @@
+{
+ "run": {
+  "tool": "a740250",
+  "prompt": "822cc73658",
+  "code": "6e608160f3",
+  "model": "default"
+ },
+ "version": 5,
+ "base": "4da63dbf04219d67f410cbdf466d9e82b52e7130",
+ "head": "2ce9a22a31c24d11e1fb38df4e3ec09677f178a9",
+ "not_analysed": [],
+ "parts": [
+  {
+   "id": "p1",
+   "path": "rosbag2_interfaces/srv/Stop.srv",
+   "kind": "code",
+   "symbol": "Stop.Response",
+   "old": null,
+   "new": [
+    2,
+    6
+   ],
+   "what": ""
+  },
+  {
+   "id": "p2",
+   "path": "rosbag2_transport/src/rosbag2_transport/player.cpp",
+   "kind": "code",
+   "symbol": "rosbag2_transport::PlayerImpl::set_service_success",
+   "old": null,
+   "new": [
+    357,
+    366
+   ],
+   "what": ""
+  },
+  {
+   "id": "p3",
+   "path": "rosbag2_transport/src/rosbag2_transport/player.cpp",
+   "kind": "code",
+   "symbol": "rosbag2_transport::PlayerImpl::set_service_error",
+   "old": null,
+   "new": [
+    367,
+    376
+   ],
+   "what": ""
+  },
+  {
+   "id": "p4",
+   "path": "rosbag2_transport/src/rosbag2_transport/player.cpp",
+   "kind": "code",
+   "symbol": "rosbag2_transport::PlayerImpl",
+   "old": null,
+   "new": [
+    431,
+    433
+   ],
+   "what": ""
+  },
+  {
+   "id": "p5",
+   "path": "rosbag2_transport/src/rosbag2_transport/player.cpp",
+   "kind": "code",
+   "symbol": "rosbag2_transport::PlayerImpl::create_control_services",
+   "old": [
+    2137,
+    2138
+   ],
+   "new": [
+    2160,
+    2161
+   ],
+   "what": ""
+  },
+  {
+   "id": "p6",
+   "path": "rosbag2_transport/src/rosbag2_transport/player.cpp",
+   "kind": "code",
+   "symbol": "rosbag2_transport::PlayerImpl::create_control_services",
+   "old": [
+    2140,
+    2140
+   ],
+   "new": [
+    2163,
+    2175
+   ],
+   "what": ""
+  },
+  {
+   "id": "p7",
+   "path": "rosbag2_transport/src/rosbag2_transport/recorder.cpp",
+   "kind": "code",
+   "symbol": "rosbag2_transport::RecorderImpl::create_control_services",
+   "old": [
+    622,
+    622
+   ],
+   "new": [
+    622,
+    622
+   ],
+   "what": ""
+  },
+  {
+   "id": "p8",
+   "path": "rosbag2_transport/src/rosbag2_transport/recorder.cpp",
+   "kind": "code",
+   "symbol": "rosbag2_transport::RecorderImpl::create_control_services",
+   "old": null,
+   "new": [
+    627,
+    627
+   ],
+   "what": ""
+  },
+  {
+   "id": "p9",
+   "path": "rosbag2_transport/src/rosbag2_transport/recorder.cpp",
+   "kind": "code",
+   "symbol": "rosbag2_transport::RecorderImpl::create_control_services",
+   "old": null,
+   "new": [
+    631,
+    631
+   ],
+   "what": ""
+  },
+  {
+   "id": "p10",
+   "path": "rosbag2_transport/src/rosbag2_transport/recorder.cpp",
+   "kind": "code",
+   "symbol": "rosbag2_transport::RecorderImpl::create_control_services",
+   "old": null,
+   "new": [
+    634,
+    634
+   ],
+   "what": ""
+  },
+  {
+   "id": "p11",
+   "path": "rosbag2_transport/test/rosbag2_transport/test_play_services.cpp",
+   "kind": "test",
+   "symbol": "TEST_F",
+   "old": [
+    430,
+    430
+   ],
+   "new": [
+    430,
+    431
+   ],
+   "what": ""
+  },
+  {
+   "id": "p12",
+   "path": "rosbag2_transport/test/rosbag2_transport/test_play_services.cpp",
+   "kind": "test",
+   "symbol": "TEST_F",
+   "old": [
+    465,
+    465
+   ],
+   "new": [
+    466,
+    467
+   ],
+   "what": ""
+  },
+  {
+   "id": "p13",
+   "path": "rosbag2_transport/test/rosbag2_transport/test_play_services.cpp",
+   "kind": "test",
+   "symbol": "TEST_F",
+   "old": null,
+   "new": [
+    470,
+    472
+   ],
+   "what": ""
+  },
+  {
+   "id": "p14",
+   "path": "rosbag2_transport/test/rosbag2_transport/test_record_services.cpp",
+   "kind": "test",
+   "symbol": "",
+   "old": null,
+   "new": [
+    21,
+    21
+   ],
+   "what": ""
+  },
+  {
+   "id": "p15",
+   "path": "rosbag2_transport/test/rosbag2_transport/test_record_services.cpp",
+   "kind": "test",
+   "symbol": "",
+   "old": null,
+   "new": [
+    46,
+    46
+   ],
+   "what": ""
+  },
+  {
+   "id": "p16",
+   "path": "rosbag2_transport/test/rosbag2_transport/test_record_services.cpp",
+   "kind": "test",
+   "symbol": "type_has_return_code",
+   "old": null,
+   "new": [
+    47,
+    49
+   ],
+   "what": ""
+  },
+  {
+   "id": "p17",
+   "path": "rosbag2_transport/test/rosbag2_transport/test_record_services.cpp",
+   "kind": "test",
+   "symbol": "type_has_return_code<T, std::void_t<decltype(std::declval<T &>().return_code)>>",
+   "old": null,
+   "new": [
+    50,
+    54
+   ],
+   "what": ""
+  },
+  {
+   "id": "p18",
+   "path": "rosbag2_transport/test/rosbag2_transport/test_record_services.cpp",
+   "kind": "test",
+   "symbol": "RecordSrvsTest::successful_service_request",
+   "old": null,
+   "new": [
+    176,
+    185
+   ],
+   "what": ""
+  },
+  {
+   "id": "p19",
+   "path": "rosbag2_transport/test/rosbag2_transport/test_record_services.cpp",
+   "kind": "test",
+   "symbol": "TEST_F",
+   "old": null,
+   "new": [
+    395,
+    395
+   ],
+   "what": ""
+  }
+ ],
+ "changes": [
+  {
+   "id": "c1",
+   "title": "Recorder's ~/stop service reports success or failure",
+   "summary": "The recorder's Stop handler used to log problems and send an empty reply. It now fills in return_code and error_string, so that a client can tell whether recording was stopped, was not running, or failed to stop.",
+   "conditions": [
+    {
+     "kind": "postcondition",
+     "owner": "service ~/stop of the recorder node",
+     "change": "changed",
+     "text": "When a recording is running and is stopped without error, the reply comes after the bag has been finalized and has return_code 0 and an empty error_string.",
+     "before": "The reply came after the stop but was empty, so it did not say whether the stop had worked.",
+     "on_violation": "",
+     "path": "rosbag2_transport/src/rosbag2_transport/recorder.cpp",
+     "side": "new",
+     "level": "process",
+     "clients": "A client built against the old Stop definition has to be rebuilt; one that ignores the response needs no code change.",
+     "code": "          set_service_success(response);",
+     "line": 631,
+     "follows": false,
+     "cases": [
+      {
+       "text": "return_code is 0 when a running recording is stopped",
+       "weak": "",
+       "checked": "full",
+       "tests": [
+        {
+         "path": "rosbag2_transport/test/rosbag2_transport/test_record_services.cpp",
+         "name": "record_stop",
+         "line": 386,
+         "lines": [
+          {
+           "text": "  EXPECT_TRUE(successful_service_request<Stop>(cli_stop_));",
+           "line": 393
+          }
+         ],
+         "found": true,
+         "level": "component",
+         "through": "auto future = cli->async_send_request(request);"
+        },
+        {
+         "path": "rosbag2_transport/test/rosbag2_transport/test_record_services.cpp",
+         "name": "record_with_uri",
+         "line": 407,
+         "lines": [
+          {
+           "text": "  ASSERT_TRUE(successful_service_request<Stop>(cli_stop_));",
+           "line": 416
+          }
+         ],
+         "found": true,
+         "level": "component",
+         "through": "auto future = cli->async_send_request(request);"
+        },
+        {
+         "path": "rosbag2_transport/test/rosbag2_transport/test_record_services.cpp",
+         "name": "split_bagfile_ignored_when_not_recording",
+         "line": 309,
+         "lines": [
+          {
+           "text": "  ASSERT_TRUE(successful_service_request<Stop>(cli_stop_));",
+           "line": 320
+          }
+         ],
+         "found": true,
+         "level": "component",
+         "through": "auto future = cli->async_send_request(request);"
+        },
+        {
+         "path": "rosbag2_transport/test/rosbag2_transport/test_record_services.cpp",
+         "name": "trigger_snapshot_ignored_when_not_recording",
+         "line": 263,
+         "lines": [
+          {
+           "text": "  ASSERT_TRUE(successful_service_request<Stop>(cli_stop_));",
+           "line": 269
+          }
+         ],
+         "found": true,
+         "level": "component",
+         "through": "auto future = cli->async_send_request(request);"
+        }
+       ]
+      },
+      {
+       "text": "error_string is empty when a running recording is stopped",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      }
+     ],
+     "tests": [
+      {
+       "path": "rosbag2_transport/test/rosbag2_transport/test_record_services.cpp",
+       "name": "record_stop",
+       "line": 386,
+       "lines": [
+        {
+         "text": "  EXPECT_TRUE(successful_service_request<Stop>(cli_stop_));",
+         "line": 393
+        }
+       ],
+       "found": true,
+       "level": "component",
+       "through": "auto future = cli->async_send_request(request);"
+      },
+      {
+       "path": "rosbag2_transport/test/rosbag2_transport/test_record_services.cpp",
+       "name": "record_with_uri",
+       "line": 407,
+       "lines": [
+        {
+         "text": "  ASSERT_TRUE(successful_service_request<Stop>(cli_stop_));",
+         "line": 416
+        }
+       ],
+       "found": true,
+       "level": "component",
+       "through": "auto future = cli->async_send_request(request);"
+      },
+      {
+       "path": "rosbag2_transport/test/rosbag2_transport/test_record_services.cpp",
+       "name": "split_bagfile_ignored_when_not_recording",
+       "line": 309,
+       "lines": [
+        {
+         "text": "  ASSERT_TRUE(successful_service_request<Stop>(cli_stop_));",
+         "line": 320
+        }
+       ],
+       "found": true,
+       "level": "component",
+       "through": "auto future = cli->async_send_request(request);"
+      },
+      {
+       "path": "rosbag2_transport/test/rosbag2_transport/test_record_services.cpp",
+       "name": "trigger_snapshot_ignored_when_not_recording",
+       "line": 263,
+       "lines": [
+        {
+         "text": "  ASSERT_TRUE(successful_service_request<Stop>(cli_stop_));",
+         "line": 269
+        }
+       ],
+       "found": true,
+       "level": "component",
+       "through": "auto future = cli->async_send_request(request);"
+      }
+     ],
+     "coverage": "partial",
+     "missing": "Not tested: error_string is empty when a running recording is stopped."
+    },
+    {
+     "kind": "precondition",
+     "owner": "service ~/stop of the recorder node",
+     "change": "changed",
+     "text": "A recording must be running when Stop is called.",
+     "before": "Stop could be called at any time; without a recording it did nothing and sent the same empty reply as a successful stop.",
+     "on_violation": "Nothing is stopped, and the reply has return_code 1 and error_string \"Recorder is already stopped.\"",
+     "path": "rosbag2_transport/src/rosbag2_transport/recorder.cpp",
+     "side": "new",
+     "level": "process",
+     "clients": "A client that sends Stop twice, or before recording starts, now gets an error code if it reads the response.",
+     "code": "        set_service_error(response, \"Recorder is already stopped.\");",
+     "line": 627,
+     "follows": false,
+     "cases": [
+      {
+       "text": "return_code is 1 for a Stop while not recording",
+       "weak": "A timeout, a missing response or any other non-zero code would also pass, because the test only expects the helper to fail.",
+       "checked": "partial",
+       "tests": [
+        {
+         "path": "rosbag2_transport/test/rosbag2_transport/test_record_services.cpp",
+         "name": "record_stop",
+         "line": 386,
+         "lines": [
+          {
+           "text": "  EXPECT_FALSE(successful_service_request<Stop>(cli_stop_));  // second stop should fail",
+           "line": 395
+          }
+         ],
+         "found": true,
+         "level": "component",
+         "through": "auto future = cli->async_send_request(request);"
+        }
+       ]
+      },
+      {
+       "text": "error_string is \"Recorder is already stopped.\" for a Stop while not recording",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      }
+     ],
+     "tests": [
+      {
+       "path": "rosbag2_transport/test/rosbag2_transport/test_record_services.cpp",
+       "name": "record_stop",
+       "line": 386,
+       "lines": [
+        {
+         "text": "  EXPECT_FALSE(successful_service_request<Stop>(cli_stop_));  // second stop should fail",
+         "line": 395
+        }
+       ],
+       "found": true,
+       "level": "component",
+       "through": "auto future = cli->async_send_request(request);"
+      }
+     ],
+     "coverage": "partial",
+     "missing": "Not tested: error_string is \"Recorder is already stopped.\" for a Stop while not recording. Weakly tested: return_code is 1 for a Stop while not recording (A timeout, a missing response or any other non-zero code would also pass, because the test only expects the helper to fail)."
+    },
+    {
+     "kind": "postcondition",
+     "owner": "service ~/stop of the recorder node",
+     "change": "changed",
+     "text": "If stopping a running recording fails, the reply has return_code 1 and the text of the error in error_string.",
+     "before": "The error was only written to the recorder's log, and the client got the same empty reply as after a successful stop.",
+     "on_violation": "",
+     "path": "rosbag2_transport/src/rosbag2_transport/recorder.cpp",
+     "side": "new",
+     "level": "process",
+     "clients": "Nothing, unless the client reads the response, which now shows the failure.",
+     "code": "          set_service_error(response, e.what());",
+     "line": 634,
+     "follows": false,
+     "cases": [
+      {
+       "text": "return_code is 1 when finalizing the bag fails",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      },
+      {
+       "text": "error_string holds the text of the error when finalizing the bag fails",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      }
+     ],
+     "tests": [],
+     "coverage": "none",
+     "missing": "Not tested: return_code is 1 when finalizing the bag fails; error_string holds the text of the error when finalizing the bag fails."
+    }
+   ],
+   "untested": "",
+   "parts": [
+    {
+     "id": "p1",
+     "note": "Shared definition; the new fields also change the service type, so clients must be rebuilt against it."
+    },
+    {
+     "id": "p7",
+     "note": "Names the response parameter so that the handler can fill it in."
+    },
+    {
+     "id": "p8",
+     "note": "Reports a stop request that arrives while nothing is being recorded."
+    },
+    {
+     "id": "p9",
+     "note": "Reports success after stop() has returned without an exception."
+    },
+    {
+     "id": "p10",
+     "note": "Passes the text of an exception from stop() to the client."
+    },
+    {
+     "id": "p14",
+     "note": ""
+    },
+    {
+     "id": "p15",
+     "note": ""
+    },
+    {
+     "id": "p16",
+     "note": "Default case of the check for a return_code field: the response has none."
+    },
+    {
+     "id": "p17",
+     "note": ""
+    },
+    {
+     "id": "p18",
+     "note": "Makes the shared request helper fail on a non-zero return_code, for Stop and also for Record, StartDiscovery and StopDiscovery."
+    },
+    {
+     "id": "p19",
+     "note": "Sends a second Stop while the recorder is stopped."
+    }
+   ],
+   "problems": [
+    {
+     "condition": 0,
+     "path": "rosbag2_transport/src/rosbag2_transport/recorder.cpp",
+     "line": 366,
+     "code": "  writer_->close();  // Call writer->close() to finalize current bag file and write metadata",
+     "trigger": "Closing the writer throws, for example because SQLite cannot insert the metadata on a full disk, so in_recording_ stays true and the client gets return_code 1. The client calls Stop again; SequentialWriter::close() already cleared is_open_ and returns at once, so stop() ends normally.",
+     "effect": "The second Stop replies with return_code 0 and an empty error_string although the bag was never finalized."
+    },
+    {
+     "condition": 0,
+     "path": "rosbag2_storage/src/rosbag2_storage/metadata_io.cpp",
+     "line": 37,
+     "code": "  fout << metadata_node;",
+     "trigger": "Stop is called when metadata.yaml cannot be opened or written, for example because the bag directory was removed or lost its write permission during an MCAP recording. The state of the output stream is never checked, so no exception reaches the Stop handler. This is rare.",
+     "effect": "The client gets return_code 0 although the bag has no usable metadata.yaml."
+    }
+   ],
+   "hard_parts": [
+    {
+     "path": "rosbag2_transport/test/rosbag2_transport/test_record_services.cpp",
+     "line": 51,
+     "code": "struct type_has_return_code<T, std::void_t<decltype(std::declval<T &>().return_code)>>",
+     "explanation": "This is the void_t detection idiom. If T has a member return_code, the expression is valid and this specialization (true) is chosen; if not, the compiler silently drops it and uses the primary template (false)."
+    }
+   ]
+  },
+  {
+   "id": "c2",
+   "title": "Player's ~/stop service reports success or failure",
+   "summary": "The player's Stop handler used to send an empty reply whatever happened. It now fills in return_code and error_string, so that a client can tell whether playback was stopped, was not running, or failed to stop. An exception during the stop no longer escapes from the service callback.",
+   "conditions": [
+    {
+     "kind": "postcondition",
+     "owner": "service ~/stop of the player node",
+     "change": "changed",
+     "text": "When playback is running or paused and is stopped without error, the reply comes after playback has ended and has return_code 0 and an empty error_string.",
+     "before": "The reply came after playback had ended but was empty, so it did not say whether the call had stopped anything.",
+     "on_violation": "",
+     "path": "rosbag2_transport/src/rosbag2_transport/player.cpp",
+     "side": "new",
+     "level": "process",
+     "clients": "A client built against the old Stop definition has to be rebuilt; one that ignores the response needs no code change.",
+     "code": "          set_service_success(response);",
+     "line": 2170,
+     "follows": false,
+     "cases": [
+      {
+       "text": "return_code is 0 when Stop is called during active playback",
+       "weak": "",
+       "checked": "full",
+       "tests": [
+        {
+         "path": "rosbag2_transport/test/rosbag2_transport/test_play_services.cpp",
+         "name": "stop_in_active_play",
+         "line": 437,
+         "lines": [
+          {
+           "text": "  ASSERT_EQ(stop_response->return_code, 0);",
+           "line": 467
+          }
+         ],
+         "found": true,
+         "level": "component",
+         "through": "auto future = cli->async_send_request(request);"
+        }
+       ]
+      },
+      {
+       "text": "return_code is 0 when Stop is called while playback is paused",
+       "weak": "",
+       "checked": "full",
+       "tests": [
+        {
+         "path": "rosbag2_transport/test/rosbag2_transport/test_play_services.cpp",
+         "name": "stop_in_pause",
+         "line": 426,
+         "lines": [
+          {
+           "text": "  ASSERT_EQ(stop_response->return_code, 0);",
+           "line": 431
+          }
+         ],
+         "found": true,
+         "level": "component",
+         "through": "auto future = cli->async_send_request(request);"
+        }
+       ]
+      },
+      {
+       "text": "error_string is empty after a successful Stop",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      }
+     ],
+     "tests": [
+      {
+       "path": "rosbag2_transport/test/rosbag2_transport/test_play_services.cpp",
+       "name": "stop_in_active_play",
+       "line": 437,
+       "lines": [
+        {
+         "text": "  ASSERT_EQ(stop_response->return_code, 0);",
+         "line": 467
+        }
+       ],
+       "found": true,
+       "level": "component",
+       "through": "auto future = cli->async_send_request(request);"
+      },
+      {
+       "path": "rosbag2_transport/test/rosbag2_transport/test_play_services.cpp",
+       "name": "stop_in_pause",
+       "line": 426,
+       "lines": [
+        {
+         "text": "  ASSERT_EQ(stop_response->return_code, 0);",
+         "line": 431
+        }
+       ],
+       "found": true,
+       "level": "component",
+       "through": "auto future = cli->async_send_request(request);"
+      }
+     ],
+     "coverage": "partial",
+     "missing": "Not tested: error_string is empty after a successful Stop."
+    },
+    {
+     "kind": "precondition",
+     "owner": "service ~/stop of the player node",
+     "change": "changed",
+     "text": "Playback must be in progress, running or paused, when Stop is called.",
+     "before": "Stop could be called at any time; without playback it did nothing and sent the same empty reply as a successful stop.",
+     "on_violation": "Nothing is stopped, and the reply has return_code 1 and error_string \"Player is already stopped.\"",
+     "path": "rosbag2_transport/src/rosbag2_transport/player.cpp",
+     "side": "new",
+     "level": "process",
+     "clients": "A client that sends Stop twice, or after playback has ended by itself, now gets an error code if it reads the response.",
+     "code": "        set_service_error(response, \"Player is already stopped.\");",
+     "line": 2166,
+     "follows": false,
+     "cases": [
+      {
+       "text": "return_code is 1 for a Stop after playback has ended",
+       "weak": "",
+       "checked": "full",
+       "tests": [
+        {
+         "path": "rosbag2_transport/test/rosbag2_transport/test_play_services.cpp",
+         "name": "stop_in_active_play",
+         "line": 437,
+         "lines": [
+          {
+           "text": "  ASSERT_EQ(stop_response->return_code, 1);",
+           "line": 472
+          }
+         ],
+         "found": true,
+         "level": "component",
+         "through": "auto future = cli->async_send_request(request);"
+        }
+       ]
+      },
+      {
+       "text": "error_string is \"Player is already stopped.\" for a Stop after playback has ended",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      }
+     ],
+     "tests": [
+      {
+       "path": "rosbag2_transport/test/rosbag2_transport/test_play_services.cpp",
+       "name": "stop_in_active_play",
+       "line": 437,
+       "lines": [
+        {
+         "text": "  ASSERT_EQ(stop_response->return_code, 1);",
+         "line": 472
+        }
+       ],
+       "found": true,
+       "level": "component",
+       "through": "auto future = cli->async_send_request(request);"
+      }
+     ],
+     "coverage": "partial",
+     "missing": "Not tested: error_string is \"Player is already stopped.\" for a Stop after playback has ended."
+    },
+    {
+     "kind": "postcondition",
+     "owner": "service ~/stop of the player node",
+     "change": "changed",
+     "text": "If stopping playback fails with an exception, the client still gets a reply, with return_code 1 and the text of the error in error_string, and the node goes on serving calls.",
+     "before": "The exception left the service callback, so the client got no reply and the exception reached the thread that spins the node.",
+     "on_violation": "",
+     "path": "rosbag2_transport/src/rosbag2_transport/player.cpp",
+     "side": "new",
+     "level": "process",
+     "clients": "Such a failure now arrives as a reply instead of a call that is never answered.",
+     "code": "          set_service_error(response, e.what());",
+     "line": 2173,
+     "follows": false,
+     "cases": [
+      {
+       "text": "return_code is 1 when stopping playback throws",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      },
+      {
+       "text": "error_string holds the text of the error when stopping playback throws",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      }
+     ],
+     "tests": [],
+     "coverage": "none",
+     "missing": "Not tested: return_code is 1 when stopping playback throws; error_string holds the text of the error when stopping playback throws."
+    }
+   ],
+   "untested": "",
+   "parts": [
+    {
+     "id": "p1",
+     "note": "Shared definition; the new fields also change the service type, so clients must be rebuilt against it."
+    },
+    {
+     "id": "p2",
+     "note": "Fills in a success reply; same code as the helper in the recorder."
+    },
+    {
+     "id": "p3",
+     "note": "Fills in an error reply; same code as the helper in the recorder."
+    },
+    {
+     "id": "p4",
+     "note": "The two return codes, 0 for success and 1 for any error."
+    },
+    {
+     "id": "p5",
+     "note": "Names the response parameter so that the handler can fill it in."
+    },
+    {
+     "id": "p6",
+     "note": "Checks for running playback, calls stop(), and turns each outcome into a reply."
+    },
+    {
+     "id": "p11",
+     "note": ""
+    },
+    {
+     "id": "p12",
+     "note": ""
+    },
+    {
+     "id": "p13",
+     "note": "Sends a second Stop after playback has ended."
+    }
+   ],
+   "problems": [],
+   "hard_parts": []
+  }
+ ],
+ "unexplained": [],
+ "usage": {
+  "duration_ms": 98946,
+  "num_turns": 23,
+  "total_cost_usd": 0.8903514,
+  "usage": {
+   "input_tokens": 10,
+   "cache_creation_input_tokens": 76893,
+   "cache_read_input_tokens": 194137,
+   "output_tokens": 11817,
+   "output_tokens_details": {
+    "thinking_tokens": 4142
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 76893,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 4814,
+     "cache_read_input_tokens": 73866,
+     "cache_creation_input_tokens": 8718,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 8718
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-6": {
+    "inputTokens": 10,
+    "outputTokens": 11817,
+    "cacheReadInputTokens": 194137,
+    "cacheCreationInputTokens": 76893,
+    "webSearchRequests": 0,
+    "costUSD": 0.8903514,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 4142,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 76893,
+    "canonicalModel": "claude-opus-5-6",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  }
+ }
+}
