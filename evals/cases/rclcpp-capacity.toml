@@ -1,0 +1,26 @@
+about = "C++, a new method through many layers"
+source = "commit, pull request 2173"
+repo = "https://github.com/ros2/rclcpp"
+base = "c4f57a79984acfacec8759d60ba968138845c187"
+head = "fce021b14967f691340a6e90b15bdaa37a2008bd"
+
+[[bugs]]
+id = "no-lock"
+verdict = "real"
+text = "IntraProcessManager::lowest_available_capacity reads the maps of publishers and subscriptions without the mutex that the other methods take, which is a data race."
+fixed_in = "404d2681"
+
+[[bugs]]
+id = "zero-when-disabled"
+verdict = "real"
+text = "lowest_available_ipm_capacity returns 0 if intra-process communication is disabled, but its documentation says the maximum of size_t."
+
+[[bugs]]
+id = "zero-without-subscription"
+verdict = "real"
+text = "lowest_available_ipm_capacity returns 0 if there is no intra-process subscription, but its documentation says the maximum of size_t."
+
+[[bugs]]
+id = "maximum-for-dead-subscriptions"
+verdict = "false"  # a subscription removes its id from the manager while it is still alive
+text = "If all subscriptions of a publisher are destroyed but still listed, lowest_available_capacity returns the maximum of size_t."

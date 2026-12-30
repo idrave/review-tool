@@ -8,7 +8,7 @@ from pathlib import Path
 
 from .analysis import Analysis
 from .claude import ClaudeError, ask, ask_text, build_question
-from . import github, reviews
+from . import evaluate, github, reviews
 from .git import GitError, Repo
 from .report import render
 
@@ -105,9 +105,36 @@ def main(argv: list[str] | None = None) -> int:
 
     show = commands.add_parser("show", help="print a review.json as text")
     show.add_argument("file", nargs="?", default="review.json")
+
+    evaluating = commands.add_parser(
+        "eval", help="measure how good and how steady the reviews of fixed changes are",
+        description="Analyse the changes in evals/cases several times, then compare the answers.")
+    steps = evaluating.add_subparsers(dest="step", required=True)
+    running = steps.add_parser("run", help="analyse each case several times; this uses your Claude plan")
+    running.add_argument("--runs", type=int, default=3, help="how often to analyse each case (default: 3)")
+    running.add_argument("--model", help="the Claude model to test")
+    running.add_argument("--jobs", type=int, default=4, help="how many to run at once (default: 4)")
+    running.add_argument("--clones", type=Path, default=Path.home() / ".cache/review-tool/evals",
+                         help="where to keep the code of the cases")
+    scoring = steps.add_parser("report", help="score the runs in a folder, and print the result")
+    scoring.add_argument("--against", type=Path, metavar="FOLDER", help="runs of an earlier version to compare with")
+    scoring.add_argument("--judge", default=evaluate.JUDGE, metavar="MODEL",
+                         help="the model that tells which conditions mean the same (default: %(default)s)")
+    for step in (running, scoring):
+        step.add_argument("out", type=Path, metavar="FOLDER", help="where the runs are")
+        step.add_argument("--case", action="append", default=[], help="only this case; can be repeated")
     args = parser.parse_args(argv)
 
     try:
+        if args.command == "eval":
+            cases = evaluate.load_cases(args.case)
+            if args.step == "run":
+                return 1 if evaluate.run(cases, args.out, args.runs, args.model, args.jobs, args.clones) else 0
+            results, failed = evaluate.evaluate(cases, args.out, args.against, args.judge)
+            (args.out / "report.json").write_text(json.dumps(results, indent=1, ensure_ascii=False) + "\n",
+                                                  encoding="utf-8")
+            print(evaluate.report(results, failed), end="")
+            return 0
         if args.command == "show":
             print(render(json.loads(Path(args.file).read_text(encoding="utf-8"))))
             return 0

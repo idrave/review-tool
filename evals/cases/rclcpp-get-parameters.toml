@@ -1,0 +1,10 @@
+about = "C++, a ROS service with component tests"
+source = "commit, pull request 3470"
+repo = "https://github.com/ros2/rclcpp"
+base = "3d53b6e83e3d42c33ee5608695dbb6667baeb276"
+head = "25dadbea757e15e7b06b5a472398cf8978975019"
+
+[[bugs]]
+id = "mixed-values"
+verdict = "real"
+text = "The fallback reads the parameters one name at a time and takes the lock for each, so the reply can mix old and new values of parameters that were set together."

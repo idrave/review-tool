@@ -1,0 +1,1135 @@
+{
+ "run": {
+  "tool": "a54968f",
+  "prompt": "822cc73658",
+  "model": "default",
+  "code": "6e608160f3"
+ },
+ "version": 5,
+ "base": "80f952e81fd4b25c4dfa9dc11c9bee9e0aea83c6",
+ "head": "81988d52f4ba3cc65390485da7cd25961d57d8c6",
+ "not_analysed": [],
+ "parts": [
+  {
+   "id": "p1",
+   "path": "nativelink-service/src/ac_server.rs",
+   "kind": "code",
+   "symbol": "AcServer::inner_get_action_result",
+   "old": [
+    87,
+    90
+   ],
+   "new": [
+    87,
+    89
+   ],
+   "what": ""
+  },
+  {
+   "id": "p2",
+   "path": "nativelink-service/src/ac_server.rs",
+   "kind": "code",
+   "symbol": "AcServer::inner_get_action_result",
+   "old": [
+    96,
+    96
+   ],
+   "new": [
+    95,
+    95
+   ],
+   "what": ""
+  },
+  {
+   "id": "p3",
+   "path": "nativelink-service/src/ac_server.rs",
+   "kind": "code",
+   "symbol": "AcServer::inner_update_action_result",
+   "old": [
+    126,
+    129
+   ],
+   "new": [
+    125,
+    127
+   ],
+   "what": ""
+  },
+  {
+   "id": "p4",
+   "path": "nativelink-service/src/ac_server.rs",
+   "kind": "code",
+   "symbol": "AcServer::inner_update_action_result",
+   "old": [
+    141,
+    141
+   ],
+   "new": [
+    139,
+    139
+   ],
+   "what": ""
+  },
+  {
+   "id": "p5",
+   "path": "nativelink-service/src/ac_server.rs",
+   "kind": "code",
+   "symbol": "AcServer::inner_update_action_result",
+   "old": [
+    154,
+    154
+   ],
+   "new": [
+    152,
+    152
+   ],
+   "what": ""
+  },
+  {
+   "id": "p6",
+   "path": "nativelink-service/src/bytestream_server.rs",
+   "kind": "code",
+   "symbol": "ByteStreamServer::inner_query_write_status",
+   "old": [
+    1470,
+    1471
+   ],
+   "new": [
+    1470,
+    1471
+   ],
+   "what": ""
+  },
+  {
+   "id": "p7",
+   "path": "nativelink-service/src/bytestream_server.rs",
+   "kind": "code",
+   "symbol": "ByteStreamServer::read",
+   "old": [
+    1547,
+    1550
+   ],
+   "new": [
+    1547,
+    1549
+   ],
+   "what": ""
+  },
+  {
+   "id": "p8",
+   "path": "nativelink-service/src/bytestream_server.rs",
+   "kind": "code",
+   "symbol": "ByteStreamServer::write",
+   "old": [
+    1665,
+    1668
+   ],
+   "new": [
+    1664,
+    1666
+   ],
+   "what": ""
+  },
+  {
+   "id": "p9",
+   "path": "nativelink-service/src/cas_server.rs",
+   "kind": "code",
+   "symbol": "CasServer::inner_find_missing_blobs",
+   "old": [
+    299,
+    299
+   ],
+   "new": [
+    299,
+    299
+   ],
+   "what": ""
+  },
+  {
+   "id": "p10",
+   "path": "nativelink-service/src/cas_server.rs",
+   "kind": "code",
+   "symbol": "CasServer::inner_batch_update_blobs",
+   "old": [
+    330,
+    330
+   ],
+   "new": [
+    330,
+    330
+   ],
+   "what": ""
+  },
+  {
+   "id": "p11",
+   "path": "nativelink-service/src/cas_server.rs",
+   "kind": "code",
+   "symbol": "CasServer::inner_batch_update_blobs",
+   "old": [
+    352,
+    352
+   ],
+   "new": [
+    352,
+    352
+   ],
+   "what": ""
+  },
+  {
+   "id": "p12",
+   "path": "nativelink-service/src/cas_server.rs",
+   "kind": "code",
+   "symbol": "CasServer::inner_batch_read_blobs",
+   "old": [
+    403,
+    403
+   ],
+   "new": [
+    403,
+    403
+   ],
+   "what": ""
+  },
+  {
+   "id": "p13",
+   "path": "nativelink-service/src/cas_server.rs",
+   "kind": "code",
+   "symbol": "CasServer::inner_get_tree",
+   "old": [
+    503,
+    503
+   ],
+   "new": [
+    503,
+    503
+   ],
+   "what": ""
+  },
+  {
+   "id": "p14",
+   "path": "nativelink-service/src/cas_server.rs",
+   "kind": "code",
+   "symbol": "CasServer::inner_get_tree",
+   "old": [
+    518,
+    518
+   ],
+   "new": [
+    518,
+    518
+   ],
+   "what": ""
+  },
+  {
+   "id": "p15",
+   "path": "nativelink-service/src/cas_server.rs",
+   "kind": "code",
+   "symbol": "CasServer::chunking_instance",
+   "old": [
+    596,
+    596
+   ],
+   "new": [
+    596,
+    596
+   ],
+   "what": ""
+  },
+  {
+   "id": "p16",
+   "path": "nativelink-service/src/cas_server.rs",
+   "kind": "code",
+   "symbol": "CasServer::inner_split_blob",
+   "old": [
+    756,
+    756
+   ],
+   "new": [
+    756,
+    756
+   ],
+   "what": ""
+  },
+  {
+   "id": "p17",
+   "path": "nativelink-service/src/cas_server.rs",
+   "kind": "code",
+   "symbol": "CasServer::inner_splice_blob",
+   "old": [
+    936,
+    936
+   ],
+   "new": [
+    936,
+    936
+   ],
+   "what": ""
+  },
+  {
+   "id": "p18",
+   "path": "nativelink-service/src/execution_server.rs",
+   "kind": "code",
+   "symbol": "InstanceInfo::build_action_info",
+   "old": [
+    271,
+    271
+   ],
+   "new": [
+    271,
+    271
+   ],
+   "what": ""
+  },
+  {
+   "id": "p19",
+   "path": "nativelink-service/src/execution_server.rs",
+   "kind": "code",
+   "symbol": "InstanceInfo::build_action_info",
+   "old": [
+    279,
+    279
+   ],
+   "new": [
+    279,
+    279
+   ],
+   "what": ""
+  },
+  {
+   "id": "p20",
+   "path": "nativelink-service/src/execution_server.rs",
+   "kind": "code",
+   "symbol": "ExecutionServer::inner_execute",
+   "old": [
+    617,
+    620
+   ],
+   "new": [
+    617,
+    619
+   ],
+   "what": ""
+  },
+  {
+   "id": "p21",
+   "path": "nativelink-service/src/execution_server.rs",
+   "kind": "code",
+   "symbol": "ExecutionServer::inner_execute",
+   "old": [
+    625,
+    625
+   ],
+   "new": [
+    624,
+    624
+   ],
+   "what": ""
+  },
+  {
+   "id": "p22",
+   "path": "nativelink-service/src/fetch_server.rs",
+   "kind": "code",
+   "symbol": "FetchServer::inner_fetch_blob",
+   "old": [
+    319,
+    322
+   ],
+   "new": [
+    319,
+    321
+   ],
+   "what": ""
+  },
+  {
+   "id": "p23",
+   "path": "nativelink-service/src/push_server.rs",
+   "kind": "code",
+   "symbol": "PushServer::inner_push_blob",
+   "old": [
+    76,
+    79
+   ],
+   "new": [
+    76,
+    78
+   ],
+   "what": ""
+  },
+  {
+   "id": "p24",
+   "path": "nativelink-service/tests/ac_server_test.rs",
+   "kind": "test",
+   "symbol": "bad_arguments_are_invalid_argument",
+   "old": null,
+   "new": [
+    124,
+    173
+   ],
+   "what": ""
+  },
+  {
+   "id": "p25",
+   "path": "nativelink-service/tests/bytestream_server_test.rs",
+   "kind": "test",
+   "symbol": "read_unknown_instance_is_invalid_argument",
+   "old": null,
+   "new": [
+    1759,
+    1779
+   ],
+   "what": ""
+  },
+  {
+   "id": "p26",
+   "path": "nativelink-service/tests/cas_server_test.rs",
+   "kind": "test",
+   "symbol": "bad_arguments_are_invalid_argument",
+   "old": null,
+   "new": [
+    125,
+    157
+   ],
+   "what": ""
+  },
+  {
+   "id": "p27",
+   "path": "nativelink-service/tests/execution_server_test.rs",
+   "kind": "test",
+   "symbol": "instance_name_fail",
+   "old": null,
+   "new": [
+    145,
+    147
+   ],
+   "what": ""
+  },
+  {
+   "id": "p28",
+   "path": "web/apps/docs/content/docs/reference/protocol-api.mdx",
+   "kind": "other",
+   "symbol": "",
+   "old": null,
+   "new": [
+    162,
+    166
+   ],
+   "what": ""
+  }
+ ],
+ "changes": [
+  {
+   "id": "c1",
+   "title": "Unknown instances and missing required fields now return INVALID_ARGUMENT",
+   "summary": "The Action Cache, CAS, ByteStream, Execution, Fetch and Push services now answer INVALID_ARGUMENT instead of INTERNAL when the instance name is not configured or a required digest or result is missing. Clients such as Bazel retry INTERNAL with backoff but fail fast on INVALID_ARGUMENT, so a mistyped instance name now fails at once. Error messages are unchanged.",
+   "conditions": [
+    {
+     "kind": "precondition",
+     "owner": "ActionCache service",
+     "change": "changed",
+     "text": "GetActionResult and UpdateActionResult require an instance_name that is configured for the Action Cache.",
+     "before": "The same names were required, but an unknown one was answered with INTERNAL.",
+     "on_violation": "The call fails with INVALID_ARGUMENT and the message \"'instance_name' not configured for '<name>'\".",
+     "path": "nativelink-service/src/ac_server.rs",
+     "side": "new",
+     "level": "process",
+     "clients": "Clients that retry INTERNAL, including NativeLink's own gRPC store with default retry settings, now fail at once instead of backing off and retrying.",
+     "code": "        let store_info = self.stores.get(instance_name).ok_or_else(|| {",
+     "line": 87,
+     "follows": false,
+     "cases": [
+      {
+       "text": "GetActionResult with an unknown instance returns INVALID_ARGUMENT",
+       "weak": "",
+       "checked": "full",
+       "tests": [
+        {
+         "path": "nativelink-service/tests/ac_server_test.rs",
+         "name": "bad_arguments_are_invalid_argument",
+         "line": 129,
+         "lines": [
+          {
+           "text": "    assert_eq!(unknown_instance.code(), Code::InvalidArgument);",
+           "line": 152
+          }
+         ],
+         "found": true,
+         "level": "unit",
+         "through": ""
+        }
+       ]
+      },
+      {
+       "text": "UpdateActionResult with an unknown instance returns INVALID_ARGUMENT",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      }
+     ],
+     "tests": [
+      {
+       "path": "nativelink-service/tests/ac_server_test.rs",
+       "name": "bad_arguments_are_invalid_argument",
+       "line": 129,
+       "lines": [
+        {
+         "text": "    assert_eq!(unknown_instance.code(), Code::InvalidArgument);",
+         "line": 152
+        }
+       ],
+       "found": true,
+       "level": "unit",
+       "through": ""
+      }
+     ],
+     "coverage": "partial",
+     "missing": "Not tested: UpdateActionResult with an unknown instance returns INVALID_ARGUMENT."
+    },
+    {
+     "kind": "precondition",
+     "owner": "ActionCache service",
+     "change": "changed",
+     "text": "GetActionResult requires action_digest, and UpdateActionResult requires action_digest and action_result; for an instance backed by a gRPC store, a missing action_result is left to the backend to judge.",
+     "before": "The same fields were required, but a missing one was answered with INTERNAL.",
+     "on_violation": "The call fails with INVALID_ARGUMENT and a message naming the missing field; nothing is stored.",
+     "path": "nativelink-service/src/ac_server.rs",
+     "side": "new",
+     "level": "process",
+     "clients": "Clients that retry INTERNAL now fail at once on such a request.",
+     "code": "            .ok_or_else(|| make_input_err!(\"Action digest was not set in message\"))?",
+     "line": 95,
+     "follows": false,
+     "cases": [
+      {
+       "text": "GetActionResult without action_digest returns INVALID_ARGUMENT",
+       "weak": "",
+       "checked": "full",
+       "tests": [
+        {
+         "path": "nativelink-service/tests/ac_server_test.rs",
+         "name": "bad_arguments_are_invalid_argument",
+         "line": 129,
+         "lines": [
+          {
+           "text": "    assert_eq!(no_digest.code(), Code::InvalidArgument);",
+           "line": 158
+          }
+         ],
+         "found": true,
+         "level": "unit",
+         "through": ""
+        }
+       ]
+      },
+      {
+       "text": "UpdateActionResult without action_digest returns INVALID_ARGUMENT",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      },
+      {
+       "text": "UpdateActionResult without action_result returns INVALID_ARGUMENT",
+       "weak": "",
+       "checked": "full",
+       "tests": [
+        {
+         "path": "nativelink-service/tests/ac_server_test.rs",
+         "name": "bad_arguments_are_invalid_argument",
+         "line": 129,
+         "lines": [
+          {
+           "text": "    assert_eq!(no_result.code(), Code::InvalidArgument);",
+           "line": 170
+          }
+         ],
+         "found": true,
+         "level": "unit",
+         "through": ""
+        }
+       ]
+      }
+     ],
+     "tests": [
+      {
+       "path": "nativelink-service/tests/ac_server_test.rs",
+       "name": "bad_arguments_are_invalid_argument",
+       "line": 129,
+       "lines": [
+        {
+         "text": "    assert_eq!(no_digest.code(), Code::InvalidArgument);",
+         "line": 158
+        },
+        {
+         "text": "    assert_eq!(no_result.code(), Code::InvalidArgument);",
+         "line": 170
+        }
+       ],
+       "found": true,
+       "level": "unit",
+       "through": ""
+      }
+     ],
+     "coverage": "partial",
+     "missing": "Not tested: UpdateActionResult without action_digest returns INVALID_ARGUMENT."
+    },
+    {
+     "kind": "precondition",
+     "owner": "ContentAddressableStorage service",
+     "change": "changed",
+     "text": "FindMissingBlobs, BatchUpdateBlobs, BatchReadBlobs, GetTree, SplitBlob and SpliceBlob require an instance_name that is configured for the CAS.",
+     "before": "The same names were required, but an unknown one was answered with INTERNAL.",
+     "on_violation": "The call fails with INVALID_ARGUMENT and a message that says the instance_name is not configured.",
+     "path": "nativelink-service/src/cas_server.rs",
+     "side": "new",
+     "level": "process",
+     "clients": "Clients that retry INTERNAL, including NativeLink's own gRPC store with default retry settings, now fail at once instead of backing off and retrying.",
+     "code": "            .ok_or_else(|| make_input_err!(\"'instance_name' not configured for '{instance_name}'\"))?",
+     "line": 299,
+     "follows": false,
+     "cases": [
+      {
+       "text": "FindMissingBlobs with an unknown instance returns INVALID_ARGUMENT",
+       "weak": "",
+       "checked": "full",
+       "tests": [
+        {
+         "path": "nativelink-service/tests/cas_server_test.rs",
+         "name": "bad_arguments_are_invalid_argument",
+         "line": 128,
+         "lines": [
+          {
+           "text": "    assert_eq!(unknown_instance.code(), Code::InvalidArgument);",
+           "line": 140
+          }
+         ],
+         "found": true,
+         "level": "unit",
+         "through": ""
+        }
+       ]
+      },
+      {
+       "text": "BatchUpdateBlobs with an unknown instance returns INVALID_ARGUMENT",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      },
+      {
+       "text": "BatchReadBlobs with an unknown instance returns INVALID_ARGUMENT",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      },
+      {
+       "text": "GetTree with an unknown instance returns INVALID_ARGUMENT",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      },
+      {
+       "text": "SplitBlob with an unknown instance returns INVALID_ARGUMENT",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      },
+      {
+       "text": "SpliceBlob with an unknown instance returns INVALID_ARGUMENT",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      }
+     ],
+     "tests": [
+      {
+       "path": "nativelink-service/tests/cas_server_test.rs",
+       "name": "bad_arguments_are_invalid_argument",
+       "line": 128,
+       "lines": [
+        {
+         "text": "    assert_eq!(unknown_instance.code(), Code::InvalidArgument);",
+         "line": 140
+        }
+       ],
+       "found": true,
+       "level": "unit",
+       "through": ""
+      }
+     ],
+     "coverage": "partial",
+     "missing": "Not tested: BatchUpdateBlobs with an unknown instance returns INVALID_ARGUMENT; BatchReadBlobs with an unknown instance returns INVALID_ARGUMENT; GetTree with an unknown instance returns INVALID_ARGUMENT; SplitBlob with an unknown instance returns INVALID_ARGUMENT; SpliceBlob with an unknown instance returns INVALID_ARGUMENT."
+    },
+    {
+     "kind": "precondition",
+     "owner": "ContentAddressableStorage service",
+     "change": "changed",
+     "text": "BatchUpdateBlobs requires a digest in every entry, GetTree requires root_digest, and SplitBlob and SpliceBlob require blob_digest; instances backed by a gRPC store forward the request without this check, and SplitBlob and SpliceBlob answer UNIMPLEMENTED first where chunking is off.",
+     "before": "The same fields were required, but a missing one was answered with INTERNAL.",
+     "on_violation": "The whole call fails with INVALID_ARGUMENT and a message about the missing digest.",
+     "path": "nativelink-service/src/cas_server.rs",
+     "side": "new",
+     "level": "process",
+     "clients": "Clients that retry INTERNAL now fail at once on such a request.",
+     "code": "            .ok_or_else(|| make_input_err!(\"Expected root_digest to exist in GetTreeRequest\"))?",
+     "line": 518,
+     "follows": false,
+     "cases": [
+      {
+       "text": "BatchUpdateBlobs with an entry without digest returns INVALID_ARGUMENT",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      },
+      {
+       "text": "GetTree without root_digest returns INVALID_ARGUMENT",
+       "weak": "",
+       "checked": "full",
+       "tests": [
+        {
+         "path": "nativelink-service/tests/cas_server_test.rs",
+         "name": "bad_arguments_are_invalid_argument",
+         "line": 128,
+         "lines": [
+          {
+           "text": "    assert_eq!(no_root.code(), Code::InvalidArgument);",
+           "line": 154
+          }
+         ],
+         "found": true,
+         "level": "unit",
+         "through": ""
+        }
+       ]
+      },
+      {
+       "text": "SplitBlob without blob_digest returns INVALID_ARGUMENT",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      },
+      {
+       "text": "SpliceBlob without blob_digest returns INVALID_ARGUMENT",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      }
+     ],
+     "tests": [
+      {
+       "path": "nativelink-service/tests/cas_server_test.rs",
+       "name": "bad_arguments_are_invalid_argument",
+       "line": 128,
+       "lines": [
+        {
+         "text": "    assert_eq!(no_root.code(), Code::InvalidArgument);",
+         "line": 154
+        }
+       ],
+       "found": true,
+       "level": "unit",
+       "through": ""
+      }
+     ],
+     "coverage": "partial",
+     "missing": "Not tested: BatchUpdateBlobs with an entry without digest returns INVALID_ARGUMENT; SplitBlob without blob_digest returns INVALID_ARGUMENT; SpliceBlob without blob_digest returns INVALID_ARGUMENT."
+    },
+    {
+     "kind": "precondition",
+     "owner": "ByteStream service",
+     "change": "changed",
+     "text": "Read, Write and QueryWriteStatus require a resource_name whose instance name is configured for ByteStream.",
+     "before": "The same names were required, but an unknown one was answered with INTERNAL.",
+     "on_violation": "The call fails with INVALID_ARGUMENT and a message that says the instance_name is not configured.",
+     "path": "nativelink-service/src/bytestream_server.rs",
+     "side": "new",
+     "level": "process",
+     "clients": "Clients that retry INTERNAL, including NativeLink's own gRPC store with default retry settings, now fail at once instead of backing off and retrying.",
+     "code": "        let instance = self.instance_infos.get(instance_name).ok_or_else(|| {",
+     "line": 1547,
+     "follows": false,
+     "cases": [
+      {
+       "text": "Read with an unknown instance returns INVALID_ARGUMENT",
+       "weak": "",
+       "checked": "full",
+       "tests": [
+        {
+         "path": "nativelink-service/tests/bytestream_server_test.rs",
+         "name": "read_unknown_instance_is_invalid_argument",
+         "line": 1762,
+         "lines": [
+          {
+           "text": "    assert_eq!(status.code(), Code::InvalidArgument, \"{status:?}\");",
+           "line": 1776
+          }
+         ],
+         "found": true,
+         "level": "unit",
+         "through": ""
+        }
+       ]
+      },
+      {
+       "text": "Write with an unknown instance returns INVALID_ARGUMENT",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      },
+      {
+       "text": "QueryWriteStatus with an unknown instance returns INVALID_ARGUMENT",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      }
+     ],
+     "tests": [
+      {
+       "path": "nativelink-service/tests/bytestream_server_test.rs",
+       "name": "read_unknown_instance_is_invalid_argument",
+       "line": 1762,
+       "lines": [
+        {
+         "text": "    assert_eq!(status.code(), Code::InvalidArgument, \"{status:?}\");",
+         "line": 1776
+        }
+       ],
+       "found": true,
+       "level": "unit",
+       "through": ""
+      }
+     ],
+     "coverage": "partial",
+     "missing": "Not tested: Write with an unknown instance returns INVALID_ARGUMENT; QueryWriteStatus with an unknown instance returns INVALID_ARGUMENT."
+    },
+    {
+     "kind": "precondition",
+     "owner": "Execution service, Execute",
+     "change": "changed",
+     "text": "Execute requires an instance_name that is configured for execution.",
+     "before": "The same names were required, but an unknown one was answered with INTERNAL.",
+     "on_violation": "The call fails with INVALID_ARGUMENT and a message that says the instance_name is not configured.",
+     "path": "nativelink-service/src/execution_server.rs",
+     "side": "new",
+     "level": "process",
+     "clients": "Clients that retry INTERNAL now fail at once instead of backing off and retrying.",
+     "code": "        let instance_info = self.instance_infos.get(&instance_name).ok_or_else(|| {",
+     "line": 617,
+     "follows": false,
+     "cases": [
+      {
+       "text": "Execute with an unknown instance returns INVALID_ARGUMENT",
+       "weak": "",
+       "checked": "full",
+       "tests": [
+        {
+         "path": "nativelink-service/tests/execution_server_test.rs",
+         "name": "instance_name_fail",
+         "line": 123,
+         "lines": [
+          {
+           "text": "            assert_eq!(response_err.code(), TonicCode::InvalidArgument);",
+           "line": 147
+          }
+         ],
+         "found": true,
+         "level": "unit",
+         "through": ""
+        }
+       ]
+      }
+     ],
+     "tests": [
+      {
+       "path": "nativelink-service/tests/execution_server_test.rs",
+       "name": "instance_name_fail",
+       "line": 123,
+       "lines": [
+        {
+         "text": "            assert_eq!(response_err.code(), TonicCode::InvalidArgument);",
+         "line": 147
+        }
+       ],
+       "found": true,
+       "level": "unit",
+       "through": ""
+      }
+     ],
+     "coverage": "full",
+     "missing": ""
+    },
+    {
+     "kind": "precondition",
+     "owner": "Execution service, Execute",
+     "change": "changed",
+     "text": "Execute requires action_digest in the request, and the Action that it names in the CAS must have both command_digest and input_root_digest.",
+     "before": "The same digests were required, but a missing one was answered with INTERNAL.",
+     "on_violation": "The call fails with INVALID_ARGUMENT and a message about the missing digest, and no action is scheduled.",
+     "path": "nativelink-service/src/execution_server.rs",
+     "side": "new",
+     "level": "process",
+     "clients": "Clients that retry INTERNAL now fail at once on such a request or Action.",
+     "code": "                .ok_or_else(|| make_input_err!(\"Expected action_digest to exist\"))?,",
+     "line": 624,
+     "follows": false,
+     "cases": [
+      {
+       "text": "Execute without action_digest on a configured instance returns INVALID_ARGUMENT",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      },
+      {
+       "text": "Execute of an Action without command_digest returns INVALID_ARGUMENT",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      },
+      {
+       "text": "Execute of an Action without input_root_digest returns INVALID_ARGUMENT",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      }
+     ],
+     "tests": [],
+     "coverage": "none",
+     "missing": "Not tested: Execute without action_digest on a configured instance returns INVALID_ARGUMENT; Execute of an Action without command_digest returns INVALID_ARGUMENT; Execute of an Action without input_root_digest returns INVALID_ARGUMENT."
+    },
+    {
+     "kind": "precondition",
+     "owner": "Fetch service, FetchBlob",
+     "change": "changed",
+     "text": "FetchBlob requires an instance_name that is configured for the Fetch service.",
+     "before": "The same names were required, but an unknown one was answered with INTERNAL.",
+     "on_violation": "The call fails with INVALID_ARGUMENT and a message that says the instance_name is not configured.",
+     "path": "nativelink-service/src/fetch_server.rs",
+     "side": "new",
+     "level": "process",
+     "clients": "Clients that retry INTERNAL now fail at once instead of backing off and retrying.",
+     "code": "        let store_info = self.stores.get(instance_name).ok_or_else(|| {",
+     "line": 319,
+     "follows": false,
+     "cases": [
+      {
+       "text": "FetchBlob with an unknown instance returns INVALID_ARGUMENT",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      }
+     ],
+     "tests": [],
+     "coverage": "none",
+     "missing": "Not tested: FetchBlob with an unknown instance returns INVALID_ARGUMENT."
+    },
+    {
+     "kind": "precondition",
+     "owner": "Push service, PushBlob",
+     "change": "changed",
+     "text": "PushBlob requires an instance_name that is configured for the Push service.",
+     "before": "The same names were required, but an unknown one was answered with INTERNAL.",
+     "on_violation": "The call fails with INVALID_ARGUMENT and a message that says the instance_name is not configured.",
+     "path": "nativelink-service/src/push_server.rs",
+     "side": "new",
+     "level": "process",
+     "clients": "Clients that retry INTERNAL now fail at once instead of backing off and retrying.",
+     "code": "        let store_info = self.stores.get(instance_name).ok_or_else(|| {",
+     "line": 76,
+     "follows": false,
+     "cases": [
+      {
+       "text": "PushBlob with an unknown instance returns INVALID_ARGUMENT",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      }
+     ],
+     "tests": [],
+     "coverage": "none",
+     "missing": "Not tested: PushBlob with an unknown instance returns INVALID_ARGUMENT."
+    }
+   ],
+   "untested": "",
+   "parts": [
+    {
+     "id": "p1",
+     "note": "Unknown instance in GetActionResult."
+    },
+    {
+     "id": "p2",
+     "note": "Missing action_digest in GetActionResult."
+    },
+    {
+     "id": "p3",
+     "note": "Unknown instance in UpdateActionResult."
+    },
+    {
+     "id": "p4",
+     "note": "Missing action_digest in UpdateActionResult, checked after the read-only refusal."
+    },
+    {
+     "id": "p5",
+     "note": "Missing action_result in UpdateActionResult, checked only when the request is not forwarded to a gRPC backend."
+    },
+    {
+     "id": "p6",
+     "note": "Unknown instance in QueryWriteStatus, taken from the resource name."
+    },
+    {
+     "id": "p7",
+     "note": "Unknown instance in Read, taken from the resource name."
+    },
+    {
+     "id": "p8",
+     "note": "Unknown instance in Write, taken from the resource name in the first stream message."
+    },
+    {
+     "id": "p9",
+     "note": "Unknown instance in FindMissingBlobs."
+    },
+    {
+     "id": "p10",
+     "note": "Unknown instance in BatchUpdateBlobs."
+    },
+    {
+     "id": "p11",
+     "note": "An entry without a digest in BatchUpdateBlobs, which fails the whole call."
+    },
+    {
+     "id": "p12",
+     "note": "Unknown instance in BatchReadBlobs."
+    },
+    {
+     "id": "p13",
+     "note": "Unknown instance in GetTree."
+    },
+    {
+     "id": "p14",
+     "note": "Missing root_digest in GetTree."
+    },
+    {
+     "id": "p15",
+     "note": "Unknown instance in both SplitBlob and SpliceBlob, which share this lookup."
+    },
+    {
+     "id": "p16",
+     "note": "Missing blob_digest in SplitBlob."
+    },
+    {
+     "id": "p17",
+     "note": "Missing blob_digest in SpliceBlob."
+    },
+    {
+     "id": "p18",
+     "note": "Stored Action without a command_digest, found during Execute."
+    },
+    {
+     "id": "p19",
+     "note": "Stored Action without an input_root_digest, found during Execute."
+    },
+    {
+     "id": "p20",
+     "note": "Unknown instance in Execute."
+    },
+    {
+     "id": "p21",
+     "note": "Missing action_digest in Execute."
+    },
+    {
+     "id": "p22",
+     "note": "Unknown instance in FetchBlob."
+    },
+    {
+     "id": "p23",
+     "note": "Unknown instance in PushBlob; its missing-digest check already returned INVALID_ARGUMENT."
+    },
+    {
+     "id": "p24",
+     "note": ""
+    },
+    {
+     "id": "p25",
+     "note": ""
+    },
+    {
+     "id": "p26",
+     "note": ""
+    },
+    {
+     "id": "p27",
+     "note": "Adds a check of the status code to the existing check of the message."
+    },
+    {
+     "id": "p28",
+     "note": "Documents the new code as a promise of every service."
+    }
+   ],
+   "problems": [
+    {
+     "condition": null,
+     "path": "web/apps/docs/content/docs/reference/protocol-api.mdx",
+     "line": 163,
+     "code": "request missing a digest it requires, is a client error, so every service",
+     "trigger": "A client calls GetCapabilities with an unknown instance_name, as with any mistyped `--remote_instance_name`. The handler in capabilities_server.rs treats a failed lookup as an absent optional feature and returns OK; WaitExecution likewise answers NOT_FOUND for an operation name of an unserved instance.",
+     "effect": "The new documentation says every service answers INVALID_ARGUMENT, but a client that checks its instance name with GetCapabilities gets a successful reply with no execution capabilities."
+    }
+   ],
+   "hard_parts": []
+  }
+ ],
+ "unexplained": [],
+ "usage": {
+  "duration_ms": 105950,
+  "num_turns": 34,
+  "total_cost_usd": 1.2181508,
+  "usage": {
+   "input_tokens": 10,
+   "cache_creation_input_tokens": 109495,
+   "cache_read_input_tokens": 340354,
+   "output_tokens": 13704,
+   "output_tokens_details": {
+    "thinking_tokens": 3389
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 109495,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 6359,
+     "cache_read_input_tokens": 122651,
+     "cache_creation_input_tokens": 9590,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 9590
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-6": {
+    "inputTokens": 10,
+    "outputTokens": 13704,
+    "cacheReadInputTokens": 340354,
+    "cacheCreationInputTokens": 109495,
+    "webSearchRequests": 0,
+    "costUSD": 1.2181508,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 3389,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 109495,
+    "canonicalModel": "claude-opus-5-6",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  }
+ }
+}

@@ -137,6 +137,66 @@ it was written by hand to try out steps 1 and 3. It is not the output of a real 
 
 [change]: https://github.com/tkem/cachetools/commit/ec33a65abac52f1e04a3946274b3ccbfcd819f0b
 
+## Check a change of prompt or model
+
+`evals/cases` has fixed changes from open source projects, with the bugs that are known in each. To
+see whether a new prompt, model or approach makes reviews worse, analyse them several times before
+and after, and compare:
+
+```sh
+review-tool eval run out/new                             # 3 runs of each case, with your Claude plan
+review-tool eval run out/other --model claude-sonnet-5-6 --case click-fish --case tonic-tls
+review-tool eval report out/new --against evals/baseline # prints Markdown, writes out/new/report.json
+```
+
+`run` skips what is already in the folder, so you can continue after a usage limit, or raise `--runs`.
+The report has:
+
+- **Known bugs:** in what share of the runs each one was found.
+- **Agreement:** what two runs share, of all that either has, from 0 to 100%. It compares what an
+  answer says and not its words: which code is in the same change, which conditions there are, their
+  kind, tests, label and code, and which bugs. With `--against`, "across" compares old runs with new
+  ones. If that is about as high as two old runs agree, the new version answers as the old one did.
+- **What moved:** conditions and bugs whose share of the runs changed by half or more.
+- **Per run:** cost, time, and cited lines and tests that are not in the code.
+
+Claude is asked once per case which conditions and bugs of the runs mean the same. It gets them
+shuffled, and is not told which run each is from. That judge is always the same model, whichever one is
+tested, and its answer is kept in the folder, so a second report costs nothing. Everything else is
+counted.
+
+How far to trust it:
+
+- Three runs show large differences only. Running the same version again on three cases moved the known
+  bugs by 9 points and one bug from one run in three to all of them. A weaker model lost 30 points.
+- The judge is steady, but sometimes keeps a condition apart that another run splits in two. That
+  makes the agreement on conditions look lower than it is, most of all in cases with few conditions.
+- A bug that a run states only as a condition, and not as a possible bug, counts as missed.
+
+### Add a case
+
+Put a file in `evals/cases`. Use full commit ids, and as `base` the commit that `head` branched off.
+Only these two commits are fetched, so that a later fix cannot be seen.
+
+```toml
+about = "Python, a cache with a race"
+source = "pull request 12"
+repo = "https://github.com/owner/name"
+base = "<commit>"
+head = "<commit>"
+
+[[bugs]]                  # none is fine too
+id = "short-name"
+verdict = "real"          # or "false" or "doubtful": known, but not counted as found or missed
+text = "What goes wrong and when, exactly enough to tell it from similar bugs."
+fixed_in = "<commit>"     # optional
+```
+
+A report lists the bugs that runs name and no case knows. Check those against the code, and add them
+with their verdict. Never use a case as an example in the prompt: it would then find what it was told.
+
+To make a new baseline, copy the runs that you accept to `evals/baseline`.
+
 ## Tests
 
 ```sh

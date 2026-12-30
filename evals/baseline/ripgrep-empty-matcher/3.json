@@ -1,0 +1,170 @@
+{
+ "run": {
+  "tool": "a740250",
+  "prompt": "822cc73658",
+  "code": "6e608160f3",
+  "model": "default"
+ },
+ "version": 5,
+ "base": "fada8f9386df39e7fc9d0e407de764f005900ce0",
+ "head": "c5e744cb436c4d0cc590676551cf1bc08cd1a560",
+ "not_analysed": [],
+ "parts": [
+  {
+   "id": "p1",
+   "path": "crates/ignore/src/gitignore.rs",
+   "kind": "code",
+   "symbol": "GitignoreBuilder::build",
+   "old": null,
+   "new": [
+    350,
+    352
+   ],
+   "what": ""
+  }
+ ],
+ "changes": [
+  {
+   "id": "c1",
+   "title": "Matchers built without globs now report an empty path()",
+   "summary": "GitignoreBuilder::build returns the shared empty matcher when no globs were added, so that it does not allocate a pool of scratch buffers that would never be used. Matching results and counts stay the same, but the built matcher no longer keeps the root directory given to the builder, so path() on it returns an empty path.",
+   "conditions": [
+    {
+     "kind": "postcondition",
+     "owner": "GitignoreBuilder::build",
+     "change": "changed",
+     "text": "If no globs were added (nothing added, or only blank lines, comments, or lines that failed to parse), build() returns Ok with a matcher whose path() is the empty path, and the same is seen through GitignoreBuilder::build_global, Gitignore::new and Gitignore::global.",
+     "before": "The matcher's path() was the root directory given to GitignoreBuilder::new (without a leading \"./\"), or the parent directory of the file given to Gitignore::new, even without globs.",
+     "on_violation": "",
+     "path": "crates/ignore/src/gitignore.rs",
+     "side": "new",
+     "level": "code",
+     "clients": "",
+     "code": "            return Ok(Gitignore::empty());",
+     "line": 351,
+     "follows": false,
+     "cases": [
+      {
+       "text": "path() of a matcher built without globs is the empty path",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      }
+     ],
+     "tests": [],
+     "coverage": "none",
+     "missing": "Not tested: path() of a matcher built without globs is the empty path."
+    },
+    {
+     "kind": "postcondition",
+     "owner": "OverrideBuilder::build",
+     "change": "changed",
+     "text": "If no override globs were added, build() returns Ok with an Override whose path() is the empty path.",
+     "before": "The Override's path() was the directory given to OverrideBuilder::new (without a leading \"./\"), even without globs.",
+     "on_violation": "",
+     "path": "crates/ignore/src/overrides.rs",
+     "side": "new",
+     "level": "code",
+     "clients": "",
+     "code": "        Ok(Override(self.builder.build()?))",
+     "line": 133,
+     "follows": true,
+     "cases": [
+      {
+       "text": "path() of an Override built without globs is the empty path",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      }
+     ],
+     "tests": [],
+     "coverage": "none",
+     "missing": "Not tested: path() of an Override built without globs is the empty path."
+    }
+   ],
+   "untested": "",
+   "parts": [
+    {
+     "id": "p1",
+     "note": "Returns early with Gitignore::empty() when no glob was added, which skips the pool and also drops the builder's root."
+    }
+   ],
+   "problems": [
+    {
+     "condition": null,
+     "path": "crates/ignore/src/gitignore.rs",
+     "line": 351,
+     "code": "            return Ok(Gitignore::empty());",
+     "trigger": "A library user calls Gitignore::new on a file that is missing or holds only comments, or builds a GitignoreBuilder or OverrideBuilder without globs, and then calls path() on the result. No code in this repository does so, but both path() methods are public.",
+     "effect": "path() returns \"\" instead of the directory that its documentation promises (\"the directory containing this gitignore matcher\", \"the directory of this override set\"), so a caller that joins or compares it gets a wrong path without any error."
+    }
+   ],
+   "hard_parts": [
+    {
+     "path": "crates/ignore/src/gitignore.rs",
+     "line": 350,
+     "code": "        if self.globs.is_empty() {",
+     "explanation": "The early return tests the builder's list of globs, while matching uses a separate glob set builder. The two are only ever extended together, at the end of add_line after a glob has parsed, so an empty list means an empty set. The returned matcher has no pool, and the unwrap() of the pool in matched_stripped is safe because that function returns first when the set is empty."
+    }
+   ]
+  }
+ ],
+ "unexplained": [],
+ "usage": {
+  "duration_ms": 32868,
+  "num_turns": 10,
+  "total_cost_usd": 0.4208362,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 42506,
+   "cache_read_input_tokens": 56821,
+   "output_tokens": 3470,
+   "output_tokens_details": {
+    "thinking_tokens": 1319
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 42506,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 2355,
+     "cache_read_input_tokens": 34309,
+     "cache_creation_input_tokens": 19161,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 19161
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-6": {
+    "inputTokens": 6,
+    "outputTokens": 3470,
+    "cacheReadInputTokens": 56821,
+    "cacheCreationInputTokens": 42506,
+    "webSearchRequests": 0,
+    "costUSD": 0.4208362,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 1319,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 42506,
+    "canonicalModel": "claude-opus-5-6",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  }
+ }
+}
