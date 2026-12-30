@@ -4,7 +4,8 @@ import * as vscode from 'vscode';
 import { BASE, Diffs } from './diffs';
 import { git } from './git';
 import { ChangeList, FileList } from './lists';
-import { Change, doubt, interfacesOf, isRest, needsTest, Note, notesPrompt, onlyUnitTested, Place, placesOf, startOf } from './model';
+import { FromMap, ReviewMap } from './map';
+import { Change, doubt, interfacesOf, isRest, needsTest, Note, notesPrompt, onlyUnitTested, Place, placesFor, placesOf, startOf, tick } from './model';
 import { NoteComment, Notes } from './notes';
 import { FromPanel, Panel } from './panel';
 import { Saved, sharedRoot, Store, WORKSPACE } from './store';
@@ -153,6 +154,11 @@ async function activateReview(context: vscode.ExtensionContext, store: Store, sa
   const diffs = new Diffs(saved.tree, review);
   const notes = new Notes(await store.notes(saved.dir), diffs, (all) => store.save(saved.dir, 'notes.json', all));
   let current: Change | undefined;
+  let at = ''; // the diff that is open
+  let opening: Promise<void> = Promise.resolve();
+  const places = new Map(review.changes.map((c) => [c.id, placesOf(review, c)]));
+  const all = [...places.values()].flat();
+  for (const c of review.changes) if (done.has(c.id)) tick(done, all, c.id, true); // from before each diff had a box
   let asked = 0;
 
   const showTest = async (index: number, test: number) => {
@@ -176,10 +182,16 @@ async function activateReview(context: vscode.ExtensionContext, store: Store, sa
     if (!current) return;
     const c = 'index' in m && m.type !== 'problem' ? current.conditions[m.index] : undefined;
     if (m.type === 'condition' && c) {
+      map.dim(placesFor(places.get(current.id)!, c));
       const first = c.tests.findIndex((t) => t.line);
-      if (first >= 0) await showTest(m.index, first);
+      // The test would open on top of the map.
+      if (first >= 0 && !map.visible) await showTest(m.index, first);
       if (c.line) await diffs.show(c.path, c.side, c.line, true);
     } else if (m.type === 'test') await showTest(m.index, m.test);
+    else if (m.type === 'place') await showChange(current.id, m.key);
+    else if (m.type === 'tick') await setDone([[m.key, m.on]]);
+    else if (m.type === 'step') await step(m.by);
+    else if (m.type === 'map') await openMap();
     else if (m.type === 'line') await diffs.show(m.path, m.side, m.line);
     else if (m.type === 'note' && c) {
       const part = review.parts.find((p) => p.id === current!.parts[0]?.id);
@@ -203,30 +215,58 @@ async function activateReview(context: vscode.ExtensionContext, store: Store, sa
   });
   const panel = new Panel(vscode.Uri.joinPath(context.extensionUri, 'media'), onPanel);
 
-  const list = vscode.window.createTreeView('reviewTool.changes', { treeDataProvider: new ChangeList(review, done), manageCheckboxStateManually: true });
+  const map = new ReviewMap(vscode.Uri.joinPath(context.extensionUri, 'media'), diffs, review, guard(async (m: FromMap) => {
+    if (m.type === 'place' && current) await showChange(current.id, m.key);
+    else if (m.type === 'tick') await setDone([[m.key, m.on]]);
+  }));
+
+  const tree = new ChangeList(review, places, done);
+  const list = vscode.window.createTreeView('reviewTool.changes', { treeDataProvider: tree, manageCheckboxStateManually: true });
   const progress = () => {
-    list.message = review.changes.length ? `${done.size} of ${review.changes.length} reviewed. Every changed line and file is in this list.` : 'Nothing changed.';
+    const count = all.filter((p) => done.has(p.key)).length;
+    list.message = review.changes.length ? `${count} of ${all.length} diffs reviewed. Every changed line and file is in this list.` : 'Nothing changed.';
   };
   progress();
   list.title = 'Changes';
   list.description = saved.meta.title;
   list.onDidChangeCheckboxState(guard(async ({ items }: vscode.TreeCheckboxChangeEvent<Change | Place>) => {
-    for (const [s, state] of items) if ('id' in s) state === vscode.TreeItemCheckboxState.Checked ? done.add(s.id) : done.delete(s.id);
-    progress();
-    await store.save(saved.dir, 'done.json', [...done]);
+    await setDone(items.map(([s, state]) => ['id' in s ? s.id : s.key, state === vscode.TreeItemCheckboxState.Checked]));
   }));
+  const mark = () => { panel.mark(at, [...done]); map.mark(at, [...done]); };
+  const setDone = async (changes: [string, boolean][]) => {
+    for (const [id, on] of changes) tick(done, all, id, on);
+    progress();
+    tree.refresh();
+    mark();
+    await store.save(saved.dir, 'done.json', [...done]);
+  };
 
-  const showChange = async (id: string, path?: string, side: 'new' | 'old' = 'new', line = 1) => {
+  const showChange = async (id: string, key?: string) => {
     const change = review.changes.find((c) => c.id === id);
     if (!change) return;
     if (current !== change) {
       current = change;
-      panel.show(change, placesOf(review, change), interfacesOf(review, change));
+      panel.show(change, places.get(id)!, interfacesOf(review, change));
+      map.show(change, places.get(id)!);
       diffs.setFocus(change.parts.map((p) => p.id));
     }
-    const first = review.parts.find((p) => p.id === change.parts[0]?.id);
-    if (path) await diffs.show(path, side, line);
-    else if (first) await diffs.show(first.path, startOf(first).side, startOf(first).line);
+    const place = places.get(id)!.find((p) => p.key === key) ?? places.get(id)![0];
+    at = place?.key ?? '';
+    mark();
+    // One at a time, and only the last one asked for, or a slow one could end up on top.
+    opening = opening.catch(() => undefined).then(async () => {
+      if (place && at === place.key) await diffs.show(place.path, startOf(place.parts[0]).side, startOf(place.parts[0]).line);
+    });
+    await opening;
+  };
+  const openMap = async () => {
+    await map.open();
+    if (current) await showChange(current.id, at); // the diff now has less room, so its lines may be out of view
+  };
+  /** Goes to the next or previous diff in reading order, also into the next change. */
+  const step = async (by: number) => {
+    const next = all[all.findIndex((p) => p.key === at) + by];
+    if (next) await showChange(next.change, next.key);
   };
 
   const send = async () => {
@@ -259,7 +299,7 @@ async function activateReview(context: vscode.ExtensionContext, store: Store, sa
   };
 
   context.subscriptions.push(
-    diffs, notes, list,
+    diffs, notes, list, map,
     vscode.workspace.registerTextDocumentContentProvider(BASE, diffs),
     vscode.window.registerWebviewViewProvider('reviewTool.conditions', panel, { webviewOptions: { retainContextWhenHidden: true } }),
     vscode.window.registerTreeDataProvider('reviewTool.files', new FileList(review)),
@@ -275,6 +315,9 @@ async function activateReview(context: vscode.ExtensionContext, store: Store, sa
       },
     }),
     command('reviewTool.showChange', showChange),
+    command('reviewTool.nextDiff', () => step(1)),
+    command('reviewTool.previousDiff', () => step(-1)),
+    command('reviewTool.openMap', openMap),
     command('reviewTool.showFile', (p: string) => diffs.show(p)),
     command('reviewTool.showNote', (n: Note) => diffs.show(n.path, n.side, n.start)),
     command('reviewTool.send', send),

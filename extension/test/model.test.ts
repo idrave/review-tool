@@ -4,7 +4,7 @@ import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { test } from 'node:test';
-import { Condition, describe, doubt, interfacesOf, mapLine, Note, notesPrompt, onlyUnitTested, parseReview, placesOf, shortName } from '../src/model';
+import { Condition, describe, doubt, interfacesOf, mapLine, Note, notesPrompt, onlyUnitTested, parseReview, Part, Place, placesFor, placesOf, rowsOf, shortName, tick } from '../src/model';
 import { Store } from '../src/store';
 
 test('parts are grouped by function, and code in no change gets an entry of its own', () => {
@@ -65,6 +65,7 @@ test('the question about a condition names it and what happens otherwise', () =>
 
 test('long C++ scopes are shortened', () => {
   assert.equal(shortName('a::b::c::table::lookup'), 'table::lookup');
+  assert.equal(shortName('a::b::has<T, std::void_t<int>>'), 'b::has<T, std::void_t<int>>');
   assert.equal(shortName('TTLCache._Link.insert'), 'TTLCache._Link.insert');
 });
 
@@ -120,4 +121,52 @@ test('saved reviews are found in each place, and deleted without a trace', async
   assert.deepEqual(await store.list(), []);
   assert.equal(run('worktree', 'list').trim().split('\n').length, 1);
   fs.rmSync(tmp, { recursive: true });
+});
+
+const changeOf = (parts: object[], extra: object = {}) => parseReview(JSON.stringify({
+  version: 5, files: [], unexplained: [], changes: [{ id: 'c1', parts, conditions: [] }],
+  parts: ['f', 'g', 'h', 'f'].map((symbol, i) => ({ id: `p${i + 1}`, symbol, path: 'a.py', kind: 'code', old: null, new: [i * 10 + 1, i * 10 + 2] })), ...extra,
+}));
+
+test('places are in reading order, each after what leads to it', () => {
+  const review = changeOf([{ id: 'p2', note: '' }, { id: 'p1', note: '', after: 'p2', link: 'calls' },
+    { id: 'p3', note: '', after: 'p2', link: 'tested by' }, { id: 'p4', note: '', after: 'p1', link: '' }]);
+  assert.deepEqual(placesOf(review, review.changes[0]).map((p) => [p.symbol, p.depth, p.link, p.parts.length]),
+    [['g', 0, '', 1], ['f', 1, 'calls', 2], ['h', 1, 'tested by', 1]]);
+  // f leads to g, and a later part of f is reached from g.
+  const loop = changeOf([{ id: 'p1', note: '' }, { id: 'p2', note: '', after: 'p1', link: 'calls' }, { id: 'p4', note: '', after: 'p2', link: 'calls' }]);
+  assert.deepEqual(placesOf(loop, loop.changes[0]).map((p) => [p.symbol, p.depth]), [['f', 0], ['g', 1]]);
+  // A review from before there was an order is a flat list.
+  const flat = changeOf([{ id: 'p3', note: '' }, { id: 'p1', note: '' }]);
+  assert.deepEqual(placesOf(flat, flat.changes[0]).map((p) => [p.symbol, p.depth]), [['h', 0], ['f', 0]]);
+  assert.deepEqual(placesFor(placesOf(review, review.changes[0]), { parts: ['p4', 'p9'] } as Condition), ['c1/a.py/f']);
+  assert.equal(placesFor([], {} as Condition), undefined);
+});
+
+test('a change is reviewed when all of its diffs are', () => {
+  const review = changeOf([{ id: 'p1', note: '' }, { id: 'p2', note: '' }]);
+  const places = placesOf(review, review.changes[0]);
+  const done = new Set<string>();
+  tick(done, places, places[0].key, true);
+  assert.equal(done.has('c1'), false);
+  tick(done, places, places[1].key, true);
+  assert.equal(done.has('c1'), true);
+  tick(done, places, places[0].key, false);
+  assert.deepEqual([...done], [places[1].key]);
+  tick(done, places, 'c1', true);
+  assert.equal(done.size, 3);
+  tick(done, places, 'c1', false);
+  assert.equal(done.size, 0);
+});
+
+test('the lines of a place show what is removed, where it was, and what is around it', () => {
+  const old = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
+  const now = ['a', 'B', 'BB', 'c', 'd', 'f', 'g', 'H']; // b changed, e removed, h changed
+  const part = (id: string, was: number[] | null, is: number[] | null) => ({ id, symbol: '', path: 'x', old: was, new: is }) as Part;
+  const parts = [part('p1', [2, 2], [2, 3]), part('p2', [5, 5], null), part('p3', [8, 8], [8, 8])];
+  const rows = (ids: string[], context: number) => rowsOf({ parts: parts.filter((p) => ids.includes(p.id)) } as Place, parts, old, now, context)
+    .map((r) => `${r.kind}${r.line || ''}${r.text}`).join(' ');
+  assert.equal(rows(['p1', 'p2', 'p3'], 1), ' 1a -2b +2B +3BB  4c  5d -5e  6f  7g -8h +8H');
+  assert.equal(rows(['p1', 'p3'], 0), '-2b +2B +3BB … -8h +8H');
+  assert.equal(rows(['p2'], 9), ' 1a …  4c  5d -5e  6f  7g');
 });

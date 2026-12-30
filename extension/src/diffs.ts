@@ -34,6 +34,15 @@ export class Diffs implements vscode.TextDocumentContentProvider {
     return git(this.tree, 'cat-file', 'blob', `${this.review.base}:${uri.path.slice(1)}`);
   }
 
+  /** The lines of a changed file before or after the change. They come from git, as a link in the checkout could lead anywhere. */
+  async lines(side: 'new' | 'old', p: string): Promise<string[]> {
+    const file = this.file(p);
+    const own = side === 'new' ? file?.new_path : file?.old_path;
+    if (!own) return [];
+    const text = await git(this.tree, 'cat-file', 'blob', `${side === 'new' ? this.review.head : this.review.base}:${own}`).catch(() => '');
+    return text.replace(/\n$/, '').split('\n');
+  }
+
   private file(p: string): FileChange | undefined {
     return this.review.files.find((f) => f.new_path === p || f.old_path === p);
   }
@@ -105,11 +114,16 @@ export class Diffs implements vscode.TextDocumentContentProvider {
     }
   }
 
+  /** Makes room under the diff, if there is no second group of editors yet. */
+  async makeRoom(size: number): Promise<void> {
+    if (vscode.window.tabGroups.all.length < 2) {
+      await vscode.commands.executeCommand('vscode.setEditorLayout', { orientation: 1, groups: [{ size: 1 - size }, { size }] });
+    }
+  }
+
   /** Opens a test under the diff, with the lines that check the condition marked. */
   async showTest(p: string, line: number, lines: number[]): Promise<void> {
-    if (vscode.window.tabGroups.all.length < 2) {
-      await vscode.commands.executeCommand('vscode.setEditorLayout', { orientation: 1, groups: [{ size: 0.62 }, { size: 0.38 }] });
-    }
+    await this.makeRoom(0.38);
     const editor = await vscode.window.showTextDocument(vscode.Uri.file(path.join(this.tree, p)), {
       viewColumn: vscode.ViewColumn.Two, preview: true, preserveFocus: true,
     });

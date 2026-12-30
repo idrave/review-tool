@@ -4,8 +4,9 @@ Shows a code change beside the conditions it alters and the tests that check the
 
 - **Changes** lists what there is to review, one entry for each separate change. Changes in
   behaviour come first, then internal ones, which leave everything that callers rely on as it
-  was. Under each one is the code it is in. Tick it when you have reviewed it. The list has
-  every changed line and file, documentation and tests included. What Claude put in no change
+  was. Under each one are its diffs, in the order in which one would read them: each is under the
+  one that leads to it, with how, such as "calls" or "tested by". Tick them as you review them.
+  The list has every changed line and file, documentation and tests included. What Claude put in no change
   is at the end.
 - **The diff** marks the lines of the selected change and fades those of the others. Its right
   side has the real files, so Go to Definition and other language features work there.
@@ -15,6 +16,11 @@ Shows a code change beside the conditions it alters and the tests that check the
   with what triggers it. You can draft a note from it.
   **When does this not hold?** asks Claude to look for cases that break one condition. It finds bugs
   that the review missed, but also lists unlikely ones, so check them. You can also ask Claude about the change.
+  Below them are the same diffs in reading order. A selected condition shows only the diffs that it
+  rests on. **Next** (`Alt+J`) and **Previous** (`Alt+K`) go through them, also into the next change.
+- **Map** shows the diffs of the change as boxes, with an arrow from each to those that it leads to.
+  It opens under the diff, from the Conditions panel or the top of the Changes list. Select a box to
+  open its diff. When a condition is selected, the other diffs fade. **Names only** hides the code.
 - **Notes** are drafts on lines of the diff. Send them to Claude when you are done, and it
   works through them in a terminal in your repository, with its usual permission prompts.
 
@@ -28,7 +34,7 @@ uv tool install --editable .   # the review-tool command, or: pip install -e .
 cd extension
 npm install
 npm run package
-code --install-extension review-tool-0.8.1.vsix
+code --install-extension review-tool-0.9.0.vsix
 ```
 
 If `review-tool` is in a virtual environment, set **Review Tool: Command** to its full path,
@@ -42,7 +48,8 @@ such as `/home/me/review-tool/.venv/bin/review-tool`.
    Change...**, then choose the branch or commit and what to compare it with.
 2. Claude's analysis takes a minute or more. A pull request that was already prepared opens
    at once. [Prepare them ahead of time](../README.md#prepare-pull-requests-ahead-of-time) to
-   have them all ready.
+   have them all ready. Reviews from before version 0.9.0 have no reading order, so they show a
+   plain list. `review-tool prepare --again` makes them anew.
 3. The review opens in a new window. It may start in Restricted Mode, where the review
    works but most language features do not. To use those, and to send notes, select
    **Manage** in the banner and trust the window.

@@ -79,6 +79,11 @@ class Table {
     assert "MY_LIB_FAST" in found[2].text  # read from the source, not from the cleaned copy
 
 
+def test_cpp_tests_are_named_by_their_own_name():
+    source = b"TEST_F(Recorder, stops)\n{\n  a();\n}\nTEST(Player, pauses) { b(); }\nvoid TESTER(int a) {}\n"
+    assert [s.name for s in symbols(source, "cpp")] == ["stops", "pauses", "TESTER"]
+
+
 def test_test_paths():
     for path in ("tests/test_a.py", "test/unit/a.cpp", "src/a_test.cc", "test_a.py", "pkg/tests/x.rs"):
         assert is_test_path(path), path

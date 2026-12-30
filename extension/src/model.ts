@@ -12,6 +12,7 @@ export interface Condition {
   level?: 'code' | 'process'; clients?: string; // what clients that are not updated notice
   owner: string; follows?: boolean; change: 'added' | 'removed' | 'changed';
   text: string; before: string; on_violation: string; missing: string;
+  parts?: string[]; // what to read to check it, absent in older reviews
   path: string; side: 'new' | 'old'; code: string; line: number | null;
   cases?: Case[]; // absent in older reviews, where Claude judged the coverage itself
   tests: TestRef[]; coverage: 'full' | 'partial' | 'none' | 'unconfirmed';
@@ -28,14 +29,19 @@ export interface Part {
   kind?: 'code' | 'test' | 'generated' | 'other';
   what?: string; // how a file changed that has no changed lines, such as a binary one
 }
+/** A part in a change. They are in reading order, and `after` is the part that leads to it. */
+export interface PartOf { id: string; note: string; after?: string; link?: string }
 /** One thing to review: a change in behaviour with all that follows from it, or an internal change. */
 export interface Change {
   id: string; title: string; summary: string; untested: string;
-  conditions: Condition[]; parts: { id: string; note: string }[]; hard_parts: HardPart[];
+  conditions: Condition[]; parts: PartOf[]; hard_parts: HardPart[];
   problems?: Problem[]; // absent in older reviews
 }
 /** The parts of a change that are in one function, or in one file outside any function. */
-export interface Place { change: string; symbol: string; path: string; parts: Part[]; notes: string[] }
+export interface Place {
+  key: string; change: string; symbol: string; path: string; parts: Part[]; notes: string[];
+  parent?: Place; link: string; depth: number; // the place that leads here in reading order, and how
+}
 /** What differs in a .proto file or ROS interface, and what that does to its users. */
 export interface InterfaceRow {
   kind: string; name: string; change: 'added' | 'removed' | 'changed';
@@ -113,8 +119,9 @@ export function interfacesOf(review: Review, change: Change): Interface[] {
 
 /** The name without the scopes around its class, which can be long in C++. */
 export function shortName(name: string): string {
-  const parts = name.split('::');
-  return parts.length > 2 ? parts.slice(-2).join('::') : name;
+  const at = name.search(/<|$/); // what is between < and > can have names of its own
+  const parts = name.slice(0, at).split('::');
+  return parts.slice(-2).join('::') + name.slice(at);
 }
 
 export function describe(change: Change): string {
@@ -125,18 +132,98 @@ export function describe(change: Change): string {
   return [bugs ? `${bugs} possible bug${bugs > 1 ? 's' : ''}` : '', missing ? `${missing} to test` : '', unit ? `${unit} only unit tested` : '', change.conditions.length ? '' : 'internal'].filter(Boolean).join(', ');
 }
 
+/** The diffs of a change in reading order, each after the one that leads to it. */
 export function placesOf(review: Review, change: Change): Place[] {
   const places: Place[] = [];
-  for (const { id, note } of change.parts) {
+  const by = new Map<string, Place>();
+  for (const { id, note, after, link } of change.parts) {
     const part = review.parts.find((p) => p.id === id);
     if (!part) continue;
     let place = places.find((p) => p.path === part.path && p.symbol === part.symbol);
-    if (!place) places.push(place = { change: change.id, symbol: part.symbol, path: part.path, parts: [], notes: [] });
+    if (!place) {
+      place = { key: `${change.id}/${part.path}/${part.symbol}`, change: change.id, symbol: part.symbol, path: part.path, parts: [], notes: [], link: '', depth: 0 };
+      places.push(place);
+    }
+    by.set(id, place);
     place.parts.push(part);
     if (note) place.notes.push(note);
+    // Two functions can lead to each other through different parts. The first to lead stays the parent.
+    const from = by.get(after ?? '');
+    if (from && from !== place && !place.parent && !leadsTo(place, from)) {
+      place.parent = from;
+      place.link = link ?? '';
+    }
   }
-  return places;
+  const ordered: Place[] = [];
+  const add = (parent: Place | undefined, depth: number) => {
+    for (const place of places.filter((p) => p.parent === parent)) {
+      place.depth = depth;
+      ordered.push(place);
+      add(place, depth + 1);
+    }
+  };
+  add(undefined, 0);
+  return ordered;
 }
+
+function leadsTo(place: Place, other: Place): boolean {
+  for (let p: Place | undefined = other; p; p = p.parent) if (p === place) return true;
+  return false;
+}
+
+/** The places that a condition rests on, or undefined if the review does not say. */
+export function placesFor(places: Place[], condition: Condition): string[] | undefined {
+  const keys = places.filter((p) => p.parts.some((part) => condition.parts?.includes(part.id))).map((p) => p.key);
+  return keys.length ? keys : undefined;
+}
+
+/** How many lines a place adds and removes. */
+export function sizeOf(place: Place): { added: number; removed: number } {
+  const count = (side: 'new' | 'old') => place.parts.reduce((n, p) => n + (p[side] ? p[side]![1] - p[side]![0] + 1 : 0), 0);
+  return { added: count('new'), removed: count('old') };
+}
+
+/** Marks a change, or one place in it, as reviewed or not. A change is reviewed when all of its places are. */
+export function tick(done: Set<string>, places: Place[], id: string, on: boolean) {
+  const change = places.find((p) => p.key === id)?.change ?? id;
+  const own = places.filter((p) => p.change === change);
+  const keys = id === change ? [change, ...own.map((p) => p.key)] : [id];
+  for (const key of keys) if (on) done.add(key); else done.delete(key);
+  if (own.length && own.every((p) => done.has(p.key))) done.add(change); else if (own.length) done.delete(change);
+}
+
+export interface Row { kind: ' ' | '+' | '-' | '…'; line: number; text: string }
+
+/** The changed lines of a place, with a few unchanged ones around them. `parts` are all those of its file. */
+export function rowsOf(place: Place, parts: Part[], oldLines: string[], newLines: string[], context: number): Row[] {
+  const rows: Row[] = [];
+  let shift = 0; // from a line of the old file to where it is in the new one
+  let next = 1; // the first new line that is not shown yet
+  const own = new Set(place.parts.map((p) => p.id));
+  const changed = new Set(parts.flatMap((p) => p.new ? range(p.new) : []));
+  const plain = (from: number, to: number) => {
+    for (const n of range([Math.max(from, next), Math.min(to, newLines.length)])) {
+      if (changed.has(n)) continue; // it belongs to another place
+      if (rows.length && n > next) rows.push({ kind: '…', line: 0, text: '' });
+      rows.push({ kind: ' ', line: n, text: newLines[n - 1] });
+      next = n + 1;
+    }
+  };
+  for (const part of parts) {
+    const at = part.new ? part.new[0] : part.old ? part.old[0] + shift : 1; // removed lines were before this one
+    const size = { new: part.new ? part.new[1] - part.new[0] + 1 : 0, old: part.old ? part.old[1] - part.old[0] + 1 : 0 };
+    shift += size.new - size.old;
+    if (!own.has(part.id)) continue;
+    plain(at - context, at - 1);
+    if (rows.length && at > next && rows[rows.length - 1].kind !== '…') rows.push({ kind: '…', line: 0, text: '' });
+    if (part.old) for (const n of range(part.old)) rows.push({ kind: '-', line: n, text: oldLines[n - 1] ?? '' });
+    if (part.new) for (const n of range(part.new)) rows.push({ kind: '+', line: n, text: newLines[n - 1] ?? '' });
+    next = Math.max(next, at + size.new);
+    plain(next, next + context - 1);
+  }
+  return rows;
+}
+const range = ([a, b]: [number, number]) => Array.from({ length: Math.max(0, b - a + 1) }, (_, i) => a + i);
 
 /** Where to go first to see a part. */
 export function startOf(part: Part): { side: 'new' | 'old'; line: number } {

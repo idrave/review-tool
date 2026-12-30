@@ -2,7 +2,7 @@
   "name": "review-tool",
   "displayName": "Review Tool",
   "description": "Review a code change beside its conditions and the tests that check them",
-  "version": "0.8.1",
+  "version": "0.9.0",
   "publisher": "idrave",
   "license": "MIT",
   "repository": {
@@ -49,6 +49,22 @@
         "command": "reviewTool.delete",
         "title": "Delete a Saved Review...",
         "category": "Review Tool"
+      },
+      {
+        "command": "reviewTool.nextDiff",
+        "title": "Next Diff in Reading Order",
+        "category": "Review Tool"
+      },
+      {
+        "command": "reviewTool.previousDiff",
+        "title": "Previous Diff in Reading Order",
+        "category": "Review Tool"
+      },
+      {
+        "command": "reviewTool.openMap",
+        "title": "Open the Map",
+        "category": "Review Tool",
+        "icon": "$(type-hierarchy)"
       },
       {
         "command": "reviewTool.send",
@@ -178,6 +194,11 @@
     "menus": {
       "view/title": [
         {
+          "command": "reviewTool.openMap",
+          "when": "view == reviewTool.changes && reviewTool.active",
+          "group": "navigation"
+        },
+        {
           "command": "reviewTool.send",
           "when": "view == reviewTool.notes",
           "group": "navigation"
@@ -221,6 +242,18 @@
       ],
       "commandPalette": [
         {
+          "command": "reviewTool.nextDiff",
+          "when": "reviewTool.active"
+        },
+        {
+          "command": "reviewTool.previousDiff",
+          "when": "reviewTool.active"
+        },
+        {
+          "command": "reviewTool.openMap",
+          "when": "reviewTool.active"
+        },
+        {
           "command": "reviewTool.send",
           "when": "reviewTool.active"
         },
@@ -261,7 +294,19 @@
           "when": "false"
         }
       ]
-    }
+    },
+    "keybindings": [
+      {
+        "command": "reviewTool.nextDiff",
+        "key": "alt+j",
+        "when": "reviewTool.active"
+      },
+      {
+        "command": "reviewTool.previousDiff",
+        "key": "alt+k",
+        "when": "reviewTool.active"
+      }
+    ]
   },
   "scripts": {
     "build": "tsc -p .",

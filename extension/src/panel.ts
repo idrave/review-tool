@@ -1,21 +1,33 @@
 import { randomBytes } from 'node:crypto';
 import * as vscode from 'vscode';
-import { Change, Interface, onlyUnitTested, Place, shortName, startOf } from './model';
+import { Change, Interface, onlyUnitTested, Place, placesFor, shortName, sizeOf, startOf } from './model';
 
 export type FromPanel =
   | { type: 'ready' }
   | { type: 'condition'; index: number }
   | { type: 'test'; index: number; test: number }
+  | { type: 'place'; key: string }
+  | { type: 'tick'; key: string; on: boolean }
+  | { type: 'step'; by: 1 | -1 }
+  | { type: 'map' }
   | { type: 'line'; path: string; side: 'new' | 'old'; line: number }
   | { type: 'note'; index: number }
   | { type: 'problem'; index: number }
   | { type: 'doubt'; index: number }
   | { type: 'ask'; question: string };
 
+/** What a list of diffs or the map says about a place. */
+export const summary = (p: Place) => ({
+  key: p.key, parent: p.parent?.key, link: p.link, depth: p.depth, ...sizeOf(p),
+  name: p.symbol ? shortName(p.symbol) : p.path.split('/').pop()!, notes: p.notes, what: p.parts[0].what,
+  at: `${p.path.split('/').pop()}${p.parts[0].what ? '' : `:${startOf(p.parts[0]).line}`}`, path: p.path,
+});
+
 /** The conditions, code and tests of the selected change. */
 export class Panel implements vscode.WebviewViewProvider {
   private view?: vscode.WebviewView;
   private shown?: { change: Change; places: Place[]; interfaces: Interface[] };
+  private marked = { current: '', done: [] as string[] };
   constructor(private readonly media: vscode.Uri, private readonly handle: (message: FromPanel) => unknown) {}
 
   resolveWebviewView(view: vscode.WebviewView) {
@@ -34,6 +46,12 @@ export class Panel implements vscode.WebviewViewProvider {
 
   show(change: Change, places: Place[], interfaces: Interface[]) { this.shown = { change, places, interfaces }; this.draw(); }
 
+  /** Shows which diff is open and which are reviewed. */
+  mark(current: string, done: string[]) {
+    this.marked = { current, done };
+    void this.view?.webview.postMessage({ type: 'mark', ...this.marked });
+  }
+
   answer(id: string, question: string, text: string, state: 'waiting' | 'done' | 'failed', condition?: number) {
     void this.view?.webview.postMessage({ type: 'answer', id, question, text, state, condition });
   }
@@ -43,7 +61,7 @@ export class Panel implements vscode.WebviewViewProvider {
     const { change, places, interfaces } = this.shown;
     void this.view?.webview.postMessage({
       type: 'change', change, interfaces, unitOnly: change.conditions.map(onlyUnitTested),
-      places: places.map((p) => ({ name: p.symbol ? shortName(p.symbol) : p.path, path: p.path, notes: p.notes, ...startOf(p.parts[0]) })),
+      places: places.map(summary), read: change.conditions.map((c) => placesFor(places, c)), ...this.marked,
     });
   }
 }
