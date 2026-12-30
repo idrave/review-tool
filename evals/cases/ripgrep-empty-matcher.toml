@@ -1,0 +1,11 @@
+about = "Rust library, a three-line optimisation"
+source = "commit, pull request 3555"
+repo = "https://github.com/BurntSushi/ripgrep"
+base = "fada8f9386df39e7fc9d0e407de764f005900ce0"
+head = "c5e744cb436c4d0cc590676551cf1bc08cd1a560"
+
+[[bugs]]
+id = "empty-matcher-root"
+verdict = "real"
+text = "GitignoreBuilder::build returns Gitignore::empty() if there are no globs, so the matcher loses the root that the builder was given."
+fixed_in = "7c7ffc0"

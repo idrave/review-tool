@@ -1,0 +1,20 @@
+about = "Rust, gRPC status codes that change without the .proto file, handlers tested directly"
+source = "pull request 3154"
+repo = "https://github.com/TraceMachina/nativelink"
+base = "80f952e81fd4b25c4dfa9dc11c9bee9e0aea83c6"
+head = "81988d52f4ba3cc65390485da7cd25961d57d8c6"
+
+[[bugs]]
+id = "docs-promise-every-service"
+verdict = "real"
+text = "The new documentation promises INVALID_ARGUMENT for an unknown instance name from every service, but GetCapabilities accepts an unknown instance."
+
+[[bugs]]
+id = "malformed-resource-name"
+verdict = "real"
+text = "A malformed ByteStream resource_name is a bad argument too, but still gives INTERNAL."
+
+[[bugs]]
+id = "order-of-checks"
+verdict = "real"
+text = "A missing blob or another problem is looked for before the check for the missing required field, so the client gets another status than INVALID_ARGUMENT for the missing field."
