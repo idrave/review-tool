@@ -48,8 +48,8 @@ the bugs that they say it has, in random order. Find those that mean the same.
   requirement. Whoever holds one to be true must hold the other to be true. Wording, order, level of
   detail and the examples given do not matter, nor does it matter if one calls it a precondition and the
   other a postcondition. Keep them apart if they are about different situations, such as success and
-  failure, or if one promises something important that the other does not. If one is only a part of
-  another, put them together only if it is the main part.
+  failure, or if one promises something important that the other does not. The exception is one that
+  states in one condition what others split in two or more: put it and all its pieces in one group.
 - known_bugs: for each reported bug that is one of the known bugs, its id and the ids of the known ones
   that it describes. It is the same bug if fixing one would fix the other: the same fault in the code
   with the same kind of wrong result. The same symptom from another cause is not.
@@ -99,7 +99,10 @@ def version() -> dict:
     except GitError:
         commit = ""
     told = PROMPT + json.dumps(SCHEMA, sort_keys=True)
-    return {"tool": commit, "prompt": hashlib.sha256(told.encode()).hexdigest()[:10]}
+    # Only what an answer depends on, so that work on the measuring does not make runs outdated.
+    code = b"".join((Path(__file__).parent / f"{n}.py").read_bytes() for n in ("analysis", "claude", "git", "interfaces", "symbols"))
+    short = lambda data: hashlib.sha256(data).hexdigest()[:10]
+    return {"tool": commit, "prompt": short(told.encode()), "code": short(code)}
 
 
 def run(cases: list[dict], out: Path, runs: int, model: str | None, jobs: int, clones: Path,
@@ -107,7 +110,10 @@ def run(cases: list[dict], out: Path, runs: int, model: str | None, jobs: int, c
     """Analyse each case `runs` times. What is already in `out` is kept, so it can be continued."""
     made = {**version(), "model": model or "default"}
     for saved in out.glob("*/*.json"):
-        if saved.parent.name != "judge" and (other := json.loads(saved.read_text())["run"]) != made:
+        if saved.parent.name == "judge":
+            continue
+        other = json.loads(saved.read_text(encoding="utf-8"))["run"]
+        if any(other[k] != made[k] for k in ("prompt", "code", "model")):
             raise ValueError(f"{out} has runs of another version, {other}. Give another folder")
     repos = {c["name"]: fetch(c, clones) for c in cases}
     parsing = Lock()  # tree-sitter's parsers are shared, and cannot parse two files at once
@@ -182,7 +188,7 @@ def judge(case: dict, answers: list[dict], cache: Path, model: str = JUDGE, ask:
             reply = ask(prompt, Path(empty), model, 900, "--json-schema", json.dumps(JUDGED))
         if "structured_output" not in reply:
             raise ClaudeError(str(reply.get("result") or "The judge gave no structured answer"))
-        verdict = reply["structured_output"]
+        verdict = {**reply["structured_output"], "cost": reply.get("total_cost_usd")}
         cache.mkdir(parents=True, exist_ok=True)
         saved.write_text(json.dumps(verdict, indent=1) + "\n", encoding="utf-8")
     else:
@@ -210,6 +216,12 @@ def judge(case: dict, answers: list[dict], cache: Path, model: str = JUDGE, ask:
 
 # Measuring
 
+def _made(answer: dict) -> str:
+    """The models that answered, by their full names since a default can move, and the version of the tool."""
+    run, models = answer.get("run", {}), (answer.get("usage") or {}).get("modelUsage") or {}
+    return f"{' and '.join(sorted(models)) or run.get('model', '?')}, prompt {run.get('prompt', '?')}, code {run.get('code', '?')}"
+
+
 def graph(answer: dict, names: dict) -> dict:
     """What an answer says, as sets that can be compared with those of another answer."""
     place = {p["id"]: (p["path"], *(tuple(p[side] or ()) for side in ("old", "new"))) for p in answer["parts"]}
@@ -233,7 +245,7 @@ def graph(answer: dict, names: dict) -> dict:
                 texts.setdefault(name, f"{given['path']}:{given['line'] or '?'}: {given['trigger']} {given['effect']}")
     given = [c for change in answer["changes"] for c in change["conditions"]]
     return {
-        "together": together, "sorts": sorts, "conditions": conditions, "bugs": bugs, "texts": texts,
+        "made": _made(answer), "together": together, "sorts": sorts, "conditions": conditions, "bugs": bugs, "texts": texts,
         "counts": {
             "changes": len(answer["changes"]),
             "conditions": len(given),
@@ -292,6 +304,7 @@ def measure(case: dict, runs: list[dict], base: list[dict]) -> dict:
     sets = {"new": runs, **({"base": base} if base else {})}
     result = {
         "case": case["name"],
+        "made": {s: sorted({g["made"] for g in gs}) for s, gs in sets.items()},
         "runs": {s: len(g) for s, g in sets.items()},
         "agreement": {s: agreement(list(combinations(g, 2))) for s, g in sets.items()},
         "known": {b["id"]: {s: rates(g, "bugs").get(b["id"], 0.0) for s, g in sets.items()}
@@ -344,7 +357,9 @@ def report(results: list[dict], failed: dict[str, int]) -> str:
     title = {"base": "Before", "new": "Now"}
     row = lambda *cells: f"| {' | '.join(str(c) for c in cells)} |"
     head = lambda *cells: [row(*cells), row(*("---" for _ in cells))]
-    out = ["# Review evaluation", "", "## Known bugs", ""]
+    out = ["# Review evaluation", ""]
+    out += [f"- {title[s]}: {made}" for s in sets for made in sorted({m for r in results for m in r["made"].get(s, [])})]
+    out += ["", "## Known bugs", ""]
     out += head("Case", "Runs", "Bug", *(title[s] for s in sets))
     totals: dict[str, list[float]] = {s: [] for s in sets}
     for r in results:
