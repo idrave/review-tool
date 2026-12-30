@@ -1,0 +1,1105 @@
+{
+  "version": 5,
+  "base": "16cf76b84baeda86fe5b4e2630e8f498a31aee22",
+  "head": "bd4294dcba91bb6a363b4903f6ea88b66984cd83",
+  "files": [
+    {
+      "status": "M",
+      "old_path": "config/config.yaml",
+      "new_path": "config/config.yaml"
+    },
+    {
+      "status": "M",
+      "old_path": "lib/collection/src/shards/channel_service.rs",
+      "new_path": "lib/collection/src/shards/channel_service.rs"
+    },
+    {
+      "status": "M",
+      "old_path": "src/settings.rs",
+      "new_path": "src/settings.rs"
+    },
+    {
+      "status": "M",
+      "old_path": "src/tonic/api/snapshots_api.rs",
+      "new_path": "src/tonic/api/snapshots_api.rs"
+    },
+    {
+      "status": "M",
+      "old_path": "src/tonic/mod.rs",
+      "new_path": "src/tonic/mod.rs"
+    },
+    {
+      "status": "M",
+      "old_path": "tests/consensus_tests/test_disable_url_snapshot_recovery.py",
+      "new_path": "tests/consensus_tests/test_disable_url_snapshot_recovery.py"
+    }
+  ],
+  "not_analysed": [],
+  "symbols": [
+    {
+      "name": "ChannelService",
+      "kind": "class",
+      "change": "modified",
+      "internal": false,
+      "path": "lib/collection/src/shards/channel_service.rs",
+      "language": "rust",
+      "start": 19,
+      "end": 36,
+      "signature": "pub struct ChannelService",
+      "old_signature": null,
+      "old_start": 19,
+      "old_end": 36,
+      "changed_methods": [
+        "ChannelService::is_peer_host"
+      ],
+      "constructor_changed": false
+    },
+    {
+      "name": "ChannelService::is_peer_host",
+      "kind": "function",
+      "change": "added",
+      "internal": false,
+      "path": "lib/collection/src/shards/channel_service.rs",
+      "language": "rust",
+      "start": 252,
+      "end": 265,
+      "signature": "pub fn is_peer_host(&self, url: &Url, peer_id: Option<PeerId>) -> bool",
+      "old_signature": null,
+      "old_start": null,
+      "old_end": null,
+      "changed_methods": [],
+      "constructor_changed": false
+    },
+    {
+      "name": "ServiceConfig",
+      "kind": "class",
+      "change": "modified",
+      "internal": false,
+      "path": "src/settings.rs",
+      "language": "rust",
+      "start": 26,
+      "end": 115,
+      "signature": "pub struct ServiceConfig",
+      "old_signature": null,
+      "old_start": 26,
+      "old_end": 114,
+      "changed_methods": [],
+      "constructor_changed": false
+    },
+    {
+      "name": "ShardSnapshotsService",
+      "kind": "class",
+      "change": "modified",
+      "internal": false,
+      "path": "src/tonic/api/snapshots_api.rs",
+      "language": "rust",
+      "start": 176,
+      "end": 180,
+      "signature": "pub struct ShardSnapshotsService",
+      "old_signature": null,
+      "old_start": 172,
+      "old_end": 175,
+      "changed_methods": [
+        "ShardSnapshotsService::new",
+        "ShardSnapshotsService::recover"
+      ],
+      "constructor_changed": true
+    },
+    {
+      "name": "ShardSnapshotsService::new",
+      "kind": "function",
+      "change": "modified",
+      "internal": false,
+      "path": "src/tonic/api/snapshots_api.rs",
+      "language": "rust",
+      "start": 183,
+      "end": 193,
+      "signature": "pub fn new( toc: Arc<TableOfContent>, http_client: HttpClient, service_config: ServiceConfig, ) -> Self",
+      "old_signature": "pub fn new(toc: Arc<TableOfContent>, http_client: HttpClient) -> Self",
+      "old_start": 178,
+      "old_end": 180,
+      "changed_methods": [],
+      "constructor_changed": false
+    },
+    {
+      "name": "ShardSnapshotsService::recover",
+      "kind": "function",
+      "change": "modified",
+      "internal": false,
+      "path": "src/tonic/api/snapshots_api.rs",
+      "language": "rust",
+      "start": 273,
+      "end": 340,
+      "signature": "async fn recover( &self, mut request: Request<RecoverShardSnapshotRequest>, ) -> Result<Response<RecoverSnapshotResponse>, Status>",
+      "old_signature": null,
+      "old_start": 260,
+      "old_end": 299,
+      "changed_methods": [],
+      "constructor_changed": false
+    },
+    {
+      "name": "init_internal",
+      "kind": "function",
+      "change": "modified",
+      "internal": false,
+      "path": "src/tonic/mod.rs",
+      "language": "rust",
+      "start": 248,
+      "end": 376,
+      "signature": "pub fn init_internal( toc: Arc<TableOfContent>, consensus_state: ConsensusStateRef, telemetry_collector: Arc<tokio::sync::Mutex<TelemetryCollector>>, tonic_telemetry_collector: Arc<parking_lot::Mutex<TonicTelemetryCollector>>, settings: Settings, host: String, internal_grpc_port: u16, tls_config: Option<ServerTlsConfig>, to_consensus: tokio::sync::mpsc::Sender<crate::consensus::Message>, runtime: Handle, ) -> std::io::Result<()>",
+      "old_signature": null,
+      "old_start": 248,
+      "old_end": 375,
+      "changed_methods": [],
+      "constructor_changed": false
+    }
+  ],
+  "interfaces": [],
+  "parts": [
+    {
+      "id": "p1",
+      "path": "config/config.yaml",
+      "kind": "other",
+      "symbol": "",
+      "old": null,
+      "new": [
+        487,
+        487
+      ],
+      "what": ""
+    },
+    {
+      "id": "p2",
+      "path": "lib/collection/src/shards/channel_service.rs",
+      "kind": "code",
+      "symbol": "ChannelService::is_peer_host",
+      "old": null,
+      "new": [
+        252,
+        266
+      ],
+      "what": ""
+    },
+    {
+      "id": "p3",
+      "path": "lib/collection/src/shards/channel_service.rs",
+      "kind": "code",
+      "symbol": "",
+      "old": null,
+      "new": [
+        295,
+        299
+      ],
+      "what": ""
+    },
+    {
+      "id": "p4",
+      "path": "lib/collection/src/shards/channel_service.rs",
+      "kind": "code",
+      "symbol": "tests::test_is_peer_host",
+      "old": null,
+      "new": [
+        300,
+        331
+      ],
+      "what": ""
+    },
+    {
+      "id": "p5",
+      "path": "src/settings.rs",
+      "kind": "code",
+      "symbol": "ServiceConfig",
+      "old": null,
+      "new": [
+        106,
+        106
+      ],
+      "what": ""
+    },
+    {
+      "id": "p6",
+      "path": "src/tonic/api/snapshots_api.rs",
+      "kind": "code",
+      "symbol": "",
+      "old": [
+        15,
+        15
+      ],
+      "new": [
+        15,
+        17
+      ],
+      "what": ""
+    },
+    {
+      "id": "p7",
+      "path": "src/tonic/api/snapshots_api.rs",
+      "kind": "code",
+      "symbol": "",
+      "old": null,
+      "new": [
+        19,
+        19
+      ],
+      "what": ""
+    },
+    {
+      "id": "p8",
+      "path": "src/tonic/api/snapshots_api.rs",
+      "kind": "code",
+      "symbol": "",
+      "old": null,
+      "new": [
+        32,
+        32
+      ],
+      "what": ""
+    },
+    {
+      "id": "p9",
+      "path": "src/tonic/api/snapshots_api.rs",
+      "kind": "code",
+      "symbol": "ShardSnapshotsService",
+      "old": null,
+      "new": [
+        179,
+        179
+      ],
+      "what": ""
+    },
+    {
+      "id": "p10",
+      "path": "src/tonic/api/snapshots_api.rs",
+      "kind": "code",
+      "symbol": "ShardSnapshotsService::new",
+      "old": [
+        178,
+        179
+      ],
+      "new": [
+        183,
+        192
+      ],
+      "what": ""
+    },
+    {
+      "id": "p11",
+      "path": "src/tonic/api/snapshots_api.rs",
+      "kind": "code",
+      "symbol": "ShardSnapshotsService::recover",
+      "old": null,
+      "new": [
+        294,
+        321
+      ],
+      "what": ""
+    },
+    {
+      "id": "p12",
+      "path": "src/tonic/api/snapshots_api.rs",
+      "kind": "code",
+      "symbol": "ShardSnapshotsService::recover",
+      "old": [
+        286,
+        287
+      ],
+      "new": [
+        327,
+        328
+      ],
+      "what": ""
+    },
+    {
+      "id": "p13",
+      "path": "src/tonic/mod.rs",
+      "kind": "code",
+      "symbol": "init_internal",
+      "old": null,
+      "new": [
+        287,
+        288
+      ],
+      "what": ""
+    },
+    {
+      "id": "p14",
+      "path": "src/tonic/mod.rs",
+      "kind": "code",
+      "symbol": "init_internal",
+      "old": [
+        290,
+        290
+      ],
+      "new": null,
+      "what": ""
+    },
+    {
+      "id": "p15",
+      "path": "tests/consensus_tests/test_disable_url_snapshot_recovery.py",
+      "kind": "test",
+      "symbol": "",
+      "old": null,
+      "new": [
+        3,
+        4
+      ],
+      "what": ""
+    },
+    {
+      "id": "p16",
+      "path": "tests/consensus_tests/test_disable_url_snapshot_recovery.py",
+      "kind": "test",
+      "symbol": "",
+      "old": null,
+      "new": [
+        6,
+        6
+      ],
+      "what": ""
+    },
+    {
+      "id": "p17",
+      "path": "tests/consensus_tests/test_disable_url_snapshot_recovery.py",
+      "kind": "test",
+      "symbol": "",
+      "old": [
+        5,
+        5
+      ],
+      "new": [
+        8,
+        8
+      ],
+      "what": ""
+    },
+    {
+      "id": "p18",
+      "path": "tests/consensus_tests/test_disable_url_snapshot_recovery.py",
+      "kind": "test",
+      "symbol": "",
+      "old": null,
+      "new": [
+        13,
+        59
+      ],
+      "what": ""
+    },
+    {
+      "id": "p19",
+      "path": "tests/consensus_tests/test_disable_url_snapshot_recovery.py",
+      "kind": "test",
+      "symbol": "",
+      "old": null,
+      "new": [
+        124,
+        125
+      ],
+      "what": ""
+    },
+    {
+      "id": "p20",
+      "path": "tests/consensus_tests/test_disable_url_snapshot_recovery.py",
+      "kind": "test",
+      "symbol": "_local_shard",
+      "old": null,
+      "new": [
+        126,
+        130
+      ],
+      "what": ""
+    },
+    {
+      "id": "p21",
+      "path": "tests/consensus_tests/test_disable_url_snapshot_recovery.py",
+      "kind": "test",
+      "symbol": "_has_active_shard_with_points",
+      "old": null,
+      "new": [
+        131,
+        139
+      ],
+      "what": ""
+    },
+    {
+      "id": "p22",
+      "path": "tests/consensus_tests/test_disable_url_snapshot_recovery.py",
+      "kind": "test",
+      "symbol": "test_disable_url_snapshot_recovery_internal_grpc",
+      "old": null,
+      "new": [
+        140,
+        209
+      ],
+      "what": ""
+    }
+  ],
+  "changes": [
+    {
+      "id": "c1",
+      "title": "Internal gRPC shard recovery respects enable_snapshot_url_recovery",
+      "summary": "When service.enable_snapshot_url_recovery is false, the internal gRPC call ShardSnapshots/Recover now refuses remote URLs, as the REST recovery endpoints already did. The one exception is a shard-transfer recovery whose URL is on a cluster peer's host, so snapshot shard transfers keep working. With the default setting (true) nothing changes.",
+      "conditions": [
+        {
+          "kind": "precondition",
+          "owner": "gRPC call qdrant.ShardSnapshots/Recover (internal API)",
+          "change": "added",
+          "text": "If service.enable_snapshot_url_recovery is false, a snapshot_location given as a URL must come with the ShardTransfer priority and be on the host of the peer named by from_peer_id, or of any known peer if from_peer_id is omitted; the port, scheme and path are not restricted by this rule.",
+          "before": "The setting was ignored by this call, so any http or https URL was accepted with any priority.",
+          "on_violation": "The call fails with PERMISSION_DENIED and a message that recovery from remote URLs is disabled except for shard transfers from cluster peers, before anything is downloaded or the shard is cleared.",
+          "path": "src/tonic/api/snapshots_api.rs",
+          "side": "new",
+          "level": "process",
+          "clients": "With the setting disabled, a client that calls this internal API directly with a remote URL now gets PERMISSION_DENIED, while shard transfers started by Qdrant peers are unaffected.",
+          "parts": [
+            "p11",
+            "p2",
+            "p9",
+            "p10",
+            "p13",
+            "p22",
+            "p18",
+            "p20",
+            "p21",
+            "p4"
+          ],
+          "code": "            if !is_shard_transfer",
+          "line": 309,
+          "follows": false,
+          "cases": [
+            {
+              "text": "A refused call returns the code PERMISSION_DENIED.",
+              "weak": "",
+              "checked": "full",
+              "tests": [
+                {
+                  "path": "tests/consensus_tests/test_disable_url_snapshot_recovery.py",
+                  "name": "test_disable_url_snapshot_recovery_internal_grpc",
+                  "line": 143,
+                  "lines": [
+                    {
+                      "text": "        assert error.value.code() == grpc.StatusCode.PERMISSION_DENIED, (",
+                      "line": 198
+                    }
+                  ],
+                  "found": true,
+                  "level": "integration",
+                  "through": "peer_urls, _, _ = start_cluster("
+                }
+              ]
+            },
+            {
+              "text": "A refused call says that recovery from remote URLs is disabled.",
+              "weak": "A message without the exception for shard transfers from peers would pass.",
+              "checked": "partial",
+              "tests": [
+                {
+                  "path": "tests/consensus_tests/test_disable_url_snapshot_recovery.py",
+                  "name": "test_disable_url_snapshot_recovery_internal_grpc",
+                  "line": 143,
+                  "lines": [
+                    {
+                      "text": "        assert BLOCKED_ERROR_MESSAGE in error.value.details()",
+                      "line": 202
+                    }
+                  ],
+                  "found": true,
+                  "level": "integration",
+                  "through": "peer_urls, _, _ = start_cluster("
+                }
+              ]
+            },
+            {
+              "text": "A refused shard-transfer call leaves the data of an existing local shard in place.",
+              "weak": "",
+              "checked": "none",
+              "tests": []
+            },
+            {
+              "text": "A URL on a peer's host is refused if the priority is not ShardTransfer.",
+              "weak": "Accepting the NoSync or Replica priority would pass, as only Snapshot is sent.",
+              "checked": "partial",
+              "tests": [
+                {
+                  "path": "tests/consensus_tests/test_disable_url_snapshot_recovery.py",
+                  "name": "test_disable_url_snapshot_recovery_internal_grpc",
+                  "line": 143,
+                  "lines": [
+                    {
+                      "text": "        assert error.value.code() == grpc.StatusCode.PERMISSION_DENIED, (",
+                      "line": 198
+                    },
+                    {
+                      "text": "        assert BLOCKED_ERROR_MESSAGE in error.value.details()",
+                      "line": 202
+                    }
+                  ],
+                  "found": true,
+                  "level": "integration",
+                  "through": "peer_urls, _, _ = start_cluster("
+                }
+              ]
+            },
+            {
+              "text": "A shard transfer is refused if the URL is not on the named peer's host.",
+              "weak": "",
+              "checked": "full",
+              "tests": [
+                {
+                  "path": "tests/consensus_tests/test_disable_url_snapshot_recovery.py",
+                  "name": "test_disable_url_snapshot_recovery_internal_grpc",
+                  "line": 143,
+                  "lines": [
+                    {
+                      "text": "        assert error.value.code() == grpc.StatusCode.PERMISSION_DENIED, (",
+                      "line": 198
+                    },
+                    {
+                      "text": "        assert BLOCKED_ERROR_MESSAGE in error.value.details()",
+                      "line": 202
+                    }
+                  ],
+                  "found": true,
+                  "level": "integration",
+                  "through": "peer_urls, _, _ = start_cluster("
+                }
+              ]
+            },
+            {
+              "text": "A shard transfer is refused if from_peer_id is not a known peer.",
+              "weak": "",
+              "checked": "full",
+              "tests": [
+                {
+                  "path": "tests/consensus_tests/test_disable_url_snapshot_recovery.py",
+                  "name": "test_disable_url_snapshot_recovery_internal_grpc",
+                  "line": 143,
+                  "lines": [
+                    {
+                      "text": "        assert error.value.code() == grpc.StatusCode.PERMISSION_DENIED, (",
+                      "line": 198
+                    },
+                    {
+                      "text": "        assert BLOCKED_ERROR_MESSAGE in error.value.details()",
+                      "line": 202
+                    }
+                  ],
+                  "found": true,
+                  "level": "integration",
+                  "through": "peer_urls, _, _ = start_cluster("
+                }
+              ]
+            },
+            {
+              "text": "Without from_peer_id, a shard transfer is refused if no known peer has the host.",
+              "weak": "",
+              "checked": "full",
+              "tests": [
+                {
+                  "path": "tests/consensus_tests/test_disable_url_snapshot_recovery.py",
+                  "name": "test_disable_url_snapshot_recovery_internal_grpc",
+                  "line": 143,
+                  "lines": [
+                    {
+                      "text": "        assert error.value.code() == grpc.StatusCode.PERMISSION_DENIED, (",
+                      "line": 198
+                    },
+                    {
+                      "text": "        assert BLOCKED_ERROR_MESSAGE in error.value.details()",
+                      "line": 202
+                    }
+                  ],
+                  "found": true,
+                  "level": "integration",
+                  "through": "peer_urls, _, _ = start_cluster("
+                }
+              ]
+            },
+            {
+              "text": "A real snapshot shard transfer from the named peer still completes.",
+              "weak": "",
+              "checked": "full",
+              "tests": [
+                {
+                  "path": "tests/consensus_tests/test_disable_url_snapshot_recovery.py",
+                  "name": "test_disable_url_snapshot_recovery_internal_grpc",
+                  "line": 143,
+                  "lines": [
+                    {
+                      "text": "    wait_for(_has_active_shard_with_points, target_url, shard_id, 100)",
+                      "line": 209
+                    }
+                  ],
+                  "found": true,
+                  "level": "integration",
+                  "through": "peer_urls, _, _ = start_cluster("
+                }
+              ]
+            },
+            {
+              "text": "Without from_peer_id, a shard transfer from any known peer's host is let through.",
+              "weak": "The call itself could refuse every request without from_peer_id, as only the host comparison is tested.",
+              "checked": "partial",
+              "tests": [
+                {
+                  "path": "lib/collection/src/shards/channel_service.rs",
+                  "name": "test_is_peer_host",
+                  "line": 301,
+                  "lines": [
+                    {
+                      "text": "        assert!(is_peer_host(\"http://node-b.example:6333/\", None));",
+                      "line": 323
+                    }
+                  ],
+                  "found": true,
+                  "level": "unit",
+                  "through": ""
+                }
+              ]
+            }
+          ],
+          "tests": [
+            {
+              "path": "tests/consensus_tests/test_disable_url_snapshot_recovery.py",
+              "name": "test_disable_url_snapshot_recovery_internal_grpc",
+              "line": 143,
+              "lines": [
+                {
+                  "text": "        assert error.value.code() == grpc.StatusCode.PERMISSION_DENIED, (",
+                  "line": 198
+                },
+                {
+                  "text": "        assert BLOCKED_ERROR_MESSAGE in error.value.details()",
+                  "line": 202
+                },
+                {
+                  "text": "    wait_for(_has_active_shard_with_points, target_url, shard_id, 100)",
+                  "line": 209
+                }
+              ],
+              "found": true,
+              "level": "integration",
+              "through": "peer_urls, _, _ = start_cluster("
+            },
+            {
+              "path": "lib/collection/src/shards/channel_service.rs",
+              "name": "test_is_peer_host",
+              "line": 301,
+              "lines": [
+                {
+                  "text": "        assert!(is_peer_host(\"http://node-b.example:6333/\", None));",
+                  "line": 323
+                }
+              ],
+              "found": true,
+              "level": "unit",
+              "through": ""
+            }
+          ],
+          "coverage": "partial",
+          "missing": "Not tested: A refused shard-transfer call leaves the data of an existing local shard in place. Weakly tested: A refused call says that recovery from remote URLs is disabled (A message without the exception for shard transfers from peers would pass). Weakly tested: A URL on a peer's host is refused if the priority is not ShardTransfer (Accepting the NoSync or Replica priority would pass, as only Snapshot is sent). Weakly tested: Without from_peer_id, a shard transfer from any known peer's host is let through (The call itself could refuse every request without from_peer_id, as only the host comparison is tested)."
+        },
+        {
+          "kind": "postcondition",
+          "owner": "ChannelService::is_peer_host",
+          "change": "added",
+          "text": "Returns true exactly when the URL's host equals the host in the registered address of the given peer, or of any registered peer if peer_id is None, ignoring scheme, port and path; an unknown peer id gives false.",
+          "before": "",
+          "on_violation": "",
+          "path": "lib/collection/src/shards/channel_service.rs",
+          "side": "new",
+          "level": "code",
+          "clients": "",
+          "parts": [
+            "p2",
+            "p4",
+            "p3"
+          ],
+          "code": "            Url::parse(&peer_uri.to_string()).is_ok_and(|peer_url| peer_url.host() == url.host())",
+          "line": 257,
+          "follows": false,
+          "cases": [
+            {
+              "text": "True for the given peer's host, whatever the port and scheme.",
+              "weak": "",
+              "checked": "full",
+              "tests": [
+                {
+                  "path": "lib/collection/src/shards/channel_service.rs",
+                  "name": "test_is_peer_host",
+                  "line": 301,
+                  "lines": [
+                    {
+                      "text": "        assert!(is_peer_host(\"http://10.0.0.1:6333/collections/a\", Some(1)));",
+                      "line": 313
+                    },
+                    {
+                      "text": "        assert!(is_peer_host(\"https://10.0.0.1:7000/collections/a\", Some(1)));",
+                      "line": 314
+                    },
+                    {
+                      "text": "        assert!(is_peer_host(\"http://node-b.example:6333/\", Some(2)));",
+                      "line": 315
+                    },
+                    {
+                      "text": "        assert!(is_peer_host(\"http://[::1]:6333/\", Some(3)));",
+                      "line": 316
+                    }
+                  ],
+                  "found": true,
+                  "level": "unit",
+                  "through": ""
+                }
+              ]
+            },
+            {
+              "text": "False for the host of a peer other than the given one.",
+              "weak": "",
+              "checked": "full",
+              "tests": [
+                {
+                  "path": "lib/collection/src/shards/channel_service.rs",
+                  "name": "test_is_peer_host",
+                  "line": 301,
+                  "lines": [
+                    {
+                      "text": "        assert!(!is_peer_host(\"http://10.0.0.1:6333/\", Some(2)));",
+                      "line": 319
+                    }
+                  ],
+                  "found": true,
+                  "level": "unit",
+                  "through": ""
+                }
+              ]
+            },
+            {
+              "text": "False if the given peer id is not registered.",
+              "weak": "",
+              "checked": "full",
+              "tests": [
+                {
+                  "path": "lib/collection/src/shards/channel_service.rs",
+                  "name": "test_is_peer_host",
+                  "line": 301,
+                  "lines": [
+                    {
+                      "text": "        assert!(!is_peer_host(\"http://10.0.0.1:6333/\", Some(4)));",
+                      "line": 320
+                    }
+                  ],
+                  "found": true,
+                  "level": "unit",
+                  "through": ""
+                }
+              ]
+            },
+            {
+              "text": "With None, true if any registered peer has the host.",
+              "weak": "",
+              "checked": "full",
+              "tests": [
+                {
+                  "path": "lib/collection/src/shards/channel_service.rs",
+                  "name": "test_is_peer_host",
+                  "line": 301,
+                  "lines": [
+                    {
+                      "text": "        assert!(is_peer_host(\"http://node-b.example:6333/\", None));",
+                      "line": 323
+                    }
+                  ],
+                  "found": true,
+                  "level": "unit",
+                  "through": ""
+                }
+              ]
+            },
+            {
+              "text": "With None, false if no registered peer has the host.",
+              "weak": "",
+              "checked": "full",
+              "tests": [
+                {
+                  "path": "lib/collection/src/shards/channel_service.rs",
+                  "name": "test_is_peer_host",
+                  "line": 301,
+                  "lines": [
+                    {
+                      "text": "        assert!(!is_peer_host(\"http://10.0.0.2:6333/\", None));",
+                      "line": 324
+                    },
+                    {
+                      "text": "        assert!(!is_peer_host(\"http://localhost:6333/\", None));",
+                      "line": 329
+                    }
+                  ],
+                  "found": true,
+                  "level": "unit",
+                  "through": ""
+                }
+              ]
+            }
+          ],
+          "tests": [
+            {
+              "path": "lib/collection/src/shards/channel_service.rs",
+              "name": "test_is_peer_host",
+              "line": 301,
+              "lines": [
+                {
+                  "text": "        assert!(is_peer_host(\"http://10.0.0.1:6333/collections/a\", Some(1)));",
+                  "line": 313
+                },
+                {
+                  "text": "        assert!(is_peer_host(\"https://10.0.0.1:7000/collections/a\", Some(1)));",
+                  "line": 314
+                },
+                {
+                  "text": "        assert!(is_peer_host(\"http://node-b.example:6333/\", Some(2)));",
+                  "line": 315
+                },
+                {
+                  "text": "        assert!(is_peer_host(\"http://[::1]:6333/\", Some(3)));",
+                  "line": 316
+                },
+                {
+                  "text": "        assert!(!is_peer_host(\"http://10.0.0.1:6333/\", Some(2)));",
+                  "line": 319
+                },
+                {
+                  "text": "        assert!(!is_peer_host(\"http://10.0.0.1:6333/\", Some(4)));",
+                  "line": 320
+                },
+                {
+                  "text": "        assert!(is_peer_host(\"http://node-b.example:6333/\", None));",
+                  "line": 323
+                },
+                {
+                  "text": "        assert!(!is_peer_host(\"http://10.0.0.2:6333/\", None));",
+                  "line": 324
+                },
+                {
+                  "text": "        assert!(!is_peer_host(\"http://localhost:6333/\", None));",
+                  "line": 329
+                }
+              ],
+              "found": true,
+              "level": "unit",
+              "through": ""
+            }
+          ],
+          "coverage": "full",
+          "missing": ""
+        }
+      ],
+      "untested": "",
+      "parts": [
+        {
+          "id": "p11",
+          "note": "Parses location and priority first, then refuses a URL unless it is a shard transfer from a peer's host.",
+          "after": "",
+          "link": ""
+        },
+        {
+          "id": "p12",
+          "note": "Passes on the values that are now converted before the check.",
+          "after": "p11",
+          "link": ""
+        },
+        {
+          "id": "p2",
+          "note": "Compares the URL's host with the address of one peer, or of all known peers when no id is given.",
+          "after": "p11",
+          "link": "calls"
+        },
+        {
+          "id": "p4",
+          "note": "",
+          "after": "p2",
+          "link": "tested by"
+        },
+        {
+          "id": "p3",
+          "note": "",
+          "after": "p4",
+          "link": "is inside"
+        },
+        {
+          "id": "p9",
+          "note": "Holds the service settings that the check reads.",
+          "after": "p11",
+          "link": "reads setting from"
+        },
+        {
+          "id": "p10",
+          "note": "The constructor now takes the service settings as a third argument.",
+          "after": "p9",
+          "link": "built by"
+        },
+        {
+          "id": "p13",
+          "note": "Passes the settings in, and does so before QdrantInternalService takes ownership of them.",
+          "after": "p10",
+          "link": "called in"
+        },
+        {
+          "id": "p14",
+          "note": "Removes the old construction, which came after the settings were moved.",
+          "after": "p13",
+          "link": ""
+        },
+        {
+          "id": "p22",
+          "note": "Sends five requests that must be refused to a real two-peer cluster, then runs a real snapshot transfer.",
+          "after": "p11",
+          "link": "tested by"
+        },
+        {
+          "id": "p18",
+          "note": "Builds minimal protobuf messages by hand for the internal call.",
+          "after": "p22",
+          "link": "uses messages from"
+        },
+        {
+          "id": "p21",
+          "note": "",
+          "after": "p22",
+          "link": "calls"
+        },
+        {
+          "id": "p20",
+          "note": "",
+          "after": "p21",
+          "link": "calls"
+        },
+        {
+          "id": "p5",
+          "note": "Documents that shard transfers between peers are exempt.",
+          "after": "",
+          "link": ""
+        },
+        {
+          "id": "p1",
+          "note": "Says the same in the shipped configuration.",
+          "after": "",
+          "link": ""
+        },
+        {
+          "id": "p6",
+          "note": "",
+          "after": "",
+          "link": ""
+        },
+        {
+          "id": "p7",
+          "note": "",
+          "after": "",
+          "link": ""
+        },
+        {
+          "id": "p8",
+          "note": "",
+          "after": "",
+          "link": ""
+        },
+        {
+          "id": "p15",
+          "note": "",
+          "after": "",
+          "link": ""
+        },
+        {
+          "id": "p16",
+          "note": "",
+          "after": "",
+          "link": ""
+        },
+        {
+          "id": "p17",
+          "note": "",
+          "after": "",
+          "link": ""
+        },
+        {
+          "id": "p19",
+          "note": "",
+          "after": "",
+          "link": ""
+        }
+      ],
+      "problems": [],
+      "hard_parts": [
+        {
+          "path": "src/tonic/api/snapshots_api.rs",
+          "line": 313,
+          "code": "                    .is_peer_host(url, from_peer_id)",
+          "explanation": "Real transfers pass because the sender builds its download URL in ChannelService::current_rest_address, which takes its own registered peer address and replaces only the port and scheme. The receiver looks up that same address, which consensus shares between peers, so the hosts match."
+        },
+        {
+          "path": "lib/collection/src/shards/channel_service.rs",
+          "line": 257,
+          "code": "            Url::parse(&peer_uri.to_string()).is_ok_and(|peer_url| peer_url.host() == url.host())",
+          "explanation": "Peer addresses are stored as Uri, which keeps the host as written, while Url lowercases names and parses IP addresses. Parsing the address again as a Url puts both hosts in the same normal form, so Node-B.example equals node-b.example."
+        }
+      ]
+    }
+  ],
+  "unexplained": [],
+  "usage": {
+    "duration_ms": 93652,
+    "num_turns": 25,
+    "total_cost_usd": 0.8884685999999999,
+    "usage": {
+      "input_tokens": 10,
+      "cache_creation_input_tokens": 77221,
+      "cache_read_input_tokens": 175603,
+      "output_tokens": 11777,
+      "output_tokens_details": {
+        "thinking_tokens": 4280
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 77221,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 5011,
+          "cache_read_input_tokens": 67090,
+          "cache_creation_input_tokens": 10131,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 10131
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-opus-5-6": {
+        "inputTokens": 10,
+        "outputTokens": 11777,
+        "cacheReadInputTokens": 175603,
+        "cacheCreationInputTokens": 77221,
+        "webSearchRequests": 0,
+        "costUSD": 0.8884685999999999,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 4280,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 77221,
+        "canonicalModel": "claude-opus-5-6",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    }
+  }
+}

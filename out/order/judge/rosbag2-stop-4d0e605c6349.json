@@ -1,0 +1,138 @@
+{
+ "conditions": [
+  [
+   "c0",
+   "c3",
+   "c6",
+   "c19",
+   "c22",
+   "c30"
+  ],
+  [
+   "c2",
+   "c12",
+   "c15",
+   "c16",
+   "c29",
+   "c33"
+  ],
+  [
+   "c4",
+   "c8",
+   "c11",
+   "c13",
+   "c14",
+   "c27"
+  ],
+  [
+   "c1",
+   "c10",
+   "c20",
+   "c28",
+   "c31",
+   "c32"
+  ],
+  [
+   "c5",
+   "c9",
+   "c18",
+   "c21",
+   "c24",
+   "c34"
+  ],
+  [
+   "c7",
+   "c17",
+   "c23",
+   "c25",
+   "c26",
+   "c35"
+  ]
+ ],
+ "known_bugs": [
+  {
+   "id": "r0",
+   "known": [
+    "retry-after-failed-stop"
+   ]
+  },
+  {
+   "id": "r1",
+   "known": [
+    "retry-after-failed-stop"
+   ]
+  },
+  {
+   "id": "r4",
+   "known": [
+    "retry-after-failed-stop"
+   ]
+  },
+  {
+   "id": "r10",
+   "known": [
+    "retry-after-failed-stop"
+   ]
+  },
+  {
+   "id": "r11",
+   "known": [
+    "retry-after-failed-stop"
+   ]
+  },
+  {
+   "id": "r13",
+   "known": [
+    "retry-after-failed-stop"
+   ]
+  },
+  {
+   "id": "r2",
+   "known": [
+    "failed-read-crash"
+   ]
+  },
+  {
+   "id": "r5",
+   "known": [
+    "metadata-write-unchecked"
+   ]
+  },
+  {
+   "id": "r6",
+   "known": [
+    "metadata-write-unchecked"
+   ]
+  },
+  {
+   "id": "r7",
+   "known": [
+    "metadata-write-unchecked"
+   ]
+  },
+  {
+   "id": "r8",
+   "known": [
+    "metadata-write-unchecked"
+   ]
+  },
+  {
+   "id": "r9",
+   "known": [
+    "metadata-write-unchecked"
+   ]
+  },
+  {
+   "id": "r12",
+   "known": [
+    "metadata-write-unchecked"
+   ]
+  }
+ ],
+ "other_bugs": [
+  [
+   "r3"
+  ]
+ ],
+ "cost": 0.0557333
+}

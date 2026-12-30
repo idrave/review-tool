@@ -1,0 +1,556 @@
+{
+ "run": {
+  "tool": "55240c8",
+  "prompt": "1a7bc009e7",
+  "code": "7b73aabf7b",
+  "model": "default"
+ },
+ "version": 5,
+ "base": "f281fbf9b3d403586327ef559dba546b114bda2d",
+ "head": "ec33a65abac52f1e04a3946274b3ccbfcd819f0b",
+ "not_analysed": [],
+ "parts": [
+  {
+   "id": "p1",
+   "path": "src/cachetools/__init__.py",
+   "kind": "code",
+   "symbol": "TTLCache._Link.insert",
+   "old": [
+    546,
+    550
+   ],
+   "new": null,
+   "what": ""
+  },
+  {
+   "id": "p2",
+   "path": "src/cachetools/__init__.py",
+   "kind": "code",
+   "symbol": "TTLCache.__setitem__",
+   "old": null,
+   "new": [
+    591,
+    597
+   ],
+   "what": ""
+  },
+  {
+   "id": "p3",
+   "path": "src/cachetools/__init__.py",
+   "kind": "code",
+   "symbol": "TTLCache.__setitem__",
+   "old": [
+    597,
+    597
+   ],
+   "new": [
+    599,
+    602
+   ],
+   "what": ""
+  },
+  {
+   "id": "p4",
+   "path": "src/cachetools/__init__.py",
+   "kind": "code",
+   "symbol": "TTLCache.__copy__",
+   "old": [
+    620,
+    620
+   ],
+   "new": null,
+   "what": ""
+  },
+  {
+   "id": "p5",
+   "path": "src/cachetools/__init__.py",
+   "kind": "code",
+   "symbol": "TTLCache.__copy__",
+   "old": null,
+   "new": [
+    626,
+    626
+   ],
+   "what": ""
+  },
+  {
+   "id": "p6",
+   "path": "src/cachetools/__init__.py",
+   "kind": "code",
+   "symbol": "TTLCache.__copy__",
+   "old": [
+    625,
+    625
+   ],
+   "new": [
+    630,
+    632
+   ],
+   "what": ""
+  },
+  {
+   "id": "p7",
+   "path": "src/cachetools/__init__.py",
+   "kind": "code",
+   "symbol": "TTLCache.__copy__",
+   "old": null,
+   "new": [
+    634,
+    635
+   ],
+   "what": ""
+  },
+  {
+   "id": "p8",
+   "path": "src/cachetools/__init__.py",
+   "kind": "code",
+   "symbol": "TTLCache.__setstate__",
+   "old": [
+    635,
+    635
+   ],
+   "new": [
+    644,
+    644
+   ],
+   "what": ""
+  },
+  {
+   "id": "p9",
+   "path": "src/cachetools/__init__.py",
+   "kind": "code",
+   "symbol": "TTLCache.__setstate__",
+   "old": [
+    637,
+    637
+   ],
+   "new": [
+    646,
+    650
+   ],
+   "what": ""
+  },
+  {
+   "id": "p10",
+   "path": "tests/test_ttl.py",
+   "kind": "test",
+   "symbol": "TTLCacheTest",
+   "old": null,
+   "new": [
+    47,
+    47
+   ],
+   "what": ""
+  },
+  {
+   "id": "p11",
+   "path": "tests/test_ttl.py",
+   "kind": "test",
+   "symbol": "TTLCacheTest.test_ttl_timer_backwards",
+   "old": null,
+   "new": [
+    48,
+    67
+   ],
+   "what": ""
+  }
+ ],
+ "changes": [
+  {
+   "id": "c1",
+   "title": "TTLCache items never expire before items set earlier",
+   "summary": "If the timer went backwards, setting an item now gives it at least the expiration time of the item set most recently before it, so expired items can no longer hide behind unexpired ones. The constructor establishes this with an empty cache, and __setitem__ maintains it for new and updated items. As a side effect, an item set after the timer went backwards stays accessible for longer than its ttl.",
+   "conditions": [
+    {
+     "kind": "invariant",
+     "owner": "TTLCache",
+     "change": "added",
+     "text": "No item in the cache expires before an item that was set earlier, even if the timer went backwards in between, in which case the later item outlives timer() + ttl.",
+     "before": "Every item expired at exactly timer() + ttl as of when it was set, so after the timer went backwards a later item could expire before an earlier one.",
+     "on_violation": "",
+     "path": "src/cachetools/__init__.py",
+     "side": "new",
+     "level": "code",
+     "clients": "",
+     "parts": [
+      "p2",
+      "p11"
+     ],
+     "code": "            expires = prev.expires",
+     "line": 597,
+     "follows": false,
+     "cases": [
+      {
+       "text": "__setitem__ with a new key after the timer went backwards",
+       "weak": "",
+       "checked": "full",
+       "tests": [
+        {
+         "path": "tests/test_ttl.py",
+         "name": "test_ttl_timer_backwards",
+         "line": 48,
+         "lines": [
+          {
+           "text": "        self.assertEqual([], cache.expire())",
+           "line": 60
+          },
+          {
+           "text": "        self.assertEqual(2, len(cache))",
+           "line": 61
+          },
+          {
+           "text": "        cache[3] = 3  # evicts 2",
+           "line": 62
+          }
+         ],
+         "found": true,
+         "level": "unit",
+         "through": ""
+        }
+       ]
+      },
+      {
+       "text": "__setitem__ updating an existing key after the timer went backwards",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      }
+     ],
+     "tests": [
+      {
+       "path": "tests/test_ttl.py",
+       "name": "test_ttl_timer_backwards",
+       "line": 48,
+       "lines": [
+        {
+         "text": "        self.assertEqual([], cache.expire())",
+         "line": 60
+        },
+        {
+         "text": "        self.assertEqual(2, len(cache))",
+         "line": 61
+        },
+        {
+         "text": "        cache[3] = 3  # evicts 2",
+         "line": 62
+        }
+       ],
+       "found": true,
+       "level": "unit",
+       "through": ""
+      }
+     ],
+     "coverage": "partial",
+     "missing": "Not tested: __setitem__ updating an existing key after the timer went backwards."
+    },
+    {
+     "kind": "postcondition",
+     "owner": "TTLCache.expire",
+     "change": "changed",
+     "text": "expire(time) removes and returns every item that has expired by the given time, even if the timer went backwards earlier; len(), currsize and repr() leave out all expired items in the same way.",
+     "before": "After the timer went backwards, an expired item was kept, and still counted by len() and currsize, until all items set before it had expired too.",
+     "on_violation": "",
+     "path": "src/cachetools/__init__.py",
+     "side": "new",
+     "level": "code",
+     "clients": "",
+     "parts": [
+      "p2",
+      "p11"
+     ],
+     "code": "        while curr is not root and not (time < curr.expires):",
+     "line": 673,
+     "follows": true,
+     "cases": [
+      {
+       "text": "expire() returns an item set after the timer went backwards once it has expired",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      },
+      {
+       "text": "that item is gone from the cache and its len() afterwards",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      }
+     ],
+     "tests": [],
+     "coverage": "none",
+     "missing": "Not tested: expire() returns an item set after the timer went backwards once it has expired; that item is gone from the cache and its len() afterwards."
+    },
+    {
+     "kind": "postcondition",
+     "owner": "TTLCache.popitem",
+     "change": "changed",
+     "text": "On a cache with unexpired items, popitem() removes and returns the least recently used one even if the timer went backwards earlier, so setting a new item in a full cache with __setitem__ also succeeds.",
+     "before": "After the timer went backwards, the least recently used item could be one that had expired but was still stored; popitem() then removed it and raised KeyError, and setting a new item in a full cache failed with that KeyError.",
+     "on_violation": "",
+     "path": "src/cachetools/__init__.py",
+     "side": "new",
+     "level": "code",
+     "clients": "",
+     "parts": [
+      "p2",
+      "p11"
+     ],
+     "code": "                del self[key]",
+     "line": 695,
+     "follows": true,
+     "cases": [
+      {
+       "text": "popitem() called directly returns the least recently used pair",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      },
+      {
+       "text": "__setitem__ in a full cache evicts the least recently used item and stores the new one",
+       "weak": "",
+       "checked": "full",
+       "tests": [
+        {
+         "path": "tests/test_ttl.py",
+         "name": "test_ttl_timer_backwards",
+         "line": 48,
+         "lines": [
+          {
+           "text": "        cache[3] = 3  # evicts 2",
+           "line": 62
+          },
+          {
+           "text": "        self.assertEqual([1, 3], list(cache))",
+           "line": 63
+          }
+         ],
+         "found": true,
+         "level": "unit",
+         "through": ""
+        }
+       ]
+      }
+     ],
+     "tests": [
+      {
+       "path": "tests/test_ttl.py",
+       "name": "test_ttl_timer_backwards",
+       "line": 48,
+       "lines": [
+        {
+         "text": "        cache[3] = 3  # evicts 2",
+         "line": 62
+        },
+        {
+         "text": "        self.assertEqual([1, 3], list(cache))",
+         "line": 63
+        }
+       ],
+       "found": true,
+       "level": "unit",
+       "through": ""
+      }
+     ],
+     "coverage": "partial",
+     "missing": "Not tested: popitem() called directly returns the least recently used pair."
+    },
+    {
+     "kind": "precondition",
+     "owner": "TTLCache.__setitem__",
+     "change": "added",
+     "text": "If the cache holds another item, the results of timer() + ttl must be comparable with each other using <, and not only with results of timer().",
+     "before": "Setting an item only required that timer() results could be compared with timer() + ttl.",
+     "on_violation": "The comparison's error, such as TypeError, is raised after the value has been stored, and a new key is left without an expiration time, so that looking it up raises TypeError as well.",
+     "path": "src/cachetools/__init__.py",
+     "side": "new",
+     "level": "code",
+     "clients": "",
+     "parts": [
+      "p2"
+     ],
+     "code": "        if prev is not root and expires < prev.expires:",
+     "line": 593,
+     "follows": false,
+     "cases": [
+      {
+       "text": "setting a second item raises TypeError if expiration times cannot be compared",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      },
+      {
+       "text": "looking up the new key after that error raises TypeError",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      }
+     ],
+     "tests": [],
+     "coverage": "none",
+     "missing": "Not tested: setting a second item raises TypeError if expiration times cannot be compared; looking up the new key after that error raises TypeError."
+    }
+   ],
+   "untested": "",
+   "parts": [
+    {
+     "id": "p2",
+     "note": "Raises the new expiration time to that of the most recently set item if it would be earlier, which maintains the invariant.",
+     "after": "",
+     "link": ""
+    },
+    {
+     "id": "p11",
+     "note": "Sets the timer back between two insertions, then checks expiry and eviction.",
+     "after": "p2",
+     "link": "tested by"
+    },
+    {
+     "id": "p10",
+     "note": "",
+     "after": "",
+     "link": ""
+    }
+   ],
+   "problems": [
+    {
+     "condition": null,
+     "path": "src/cachetools/__init__.py",
+     "line": 597,
+     "code": "            expires = prev.expires",
+     "trigger": "A wall-clock timer such as datetime.now is set back by a day, or a cache using time.monotonic is unpickled after a reboot, when the clock restarts near zero. Each item set from then on takes over the far-off expiration time of the item before it, until the timer catches up.",
+     "effect": "New items are returned as valid long after their ttl, for as long as the clock jumped back, although the documentation says that timer() + ttl at insertion defines the expiration time; before, lookups treated them as expired on time."
+    }
+   ],
+   "hard_parts": [
+    {
+     "path": "src/cachetools/__init__.py",
+     "line": 593,
+     "code": "        if prev is not root and expires < prev.expires:",
+     "explanation": "The links form a circle around a sentinel, root, so root.prev is the most recently set item, or root itself if there is none. The sentinel's expires is None and must not be compared. When a key is updated, its own link has already been unlinked above, so prev is never the item being set."
+    }
+   ]
+  },
+  {
+   "id": "c2",
+   "title": "Inline linked-list appends in TTLCache",
+   "summary": "TTLCache no longer has a helper method for inserting a link: __setitem__ appends the link inline, and __copy__ and __setstate__ build the list in one forward pass and close the circle at the end. This saves a method call per item.",
+   "conditions": [],
+   "untested": "No test lets items expire in a copied or unpickled cache and then calls expire() or len(), so links chained in the wrong order there, which would leave expired items stored, would go unnoticed.",
+   "parts": [
+    {
+     "id": "p2",
+     "note": "Only the lookup of root and its predecessor matters here, as the inline append uses both.",
+     "after": "",
+     "link": ""
+    },
+    {
+     "id": "p3",
+     "note": "Appends the link before the sentinel with the same four assignments that the helper made.",
+     "after": "p2",
+     "link": ""
+    },
+    {
+     "id": "p1",
+     "note": "Removes the helper, which nothing in TTLCache calls any more; LFUCache has its own.",
+     "after": "p2",
+     "link": "no longer calls"
+    },
+    {
+     "id": "p4",
+     "note": "The new list is no longer closed up front, but after the loop.",
+     "after": "",
+     "link": ""
+    },
+    {
+     "id": "p5",
+     "note": "",
+     "after": "p4",
+     "link": ""
+    },
+    {
+     "id": "p6",
+     "note": "Chains each copied link to the one before it.",
+     "after": "p4",
+     "link": ""
+    },
+    {
+     "id": "p7",
+     "note": "Closes the circle, which also covers an empty cache.",
+     "after": "p4",
+     "link": ""
+    },
+    {
+     "id": "p8",
+     "note": "Rebuilds the list in the same way, from the links sorted by expiration time.",
+     "after": "",
+     "link": ""
+    },
+    {
+     "id": "p9",
+     "note": "",
+     "after": "p8",
+     "link": ""
+    }
+   ],
+   "problems": [],
+   "hard_parts": []
+  }
+ ],
+ "unexplained": [],
+ "usage": {
+  "duration_ms": 75719,
+  "num_turns": 10,
+  "total_cost_usd": 0.45271480000000003,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 33615,
+   "cache_read_input_tokens": 61054,
+   "output_tokens": 8578,
+   "output_tokens_details": {
+    "thinking_tokens": 5056
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 33615,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 6318,
+     "cache_read_input_tokens": 33264,
+     "cache_creation_input_tokens": 13830,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 13830
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-6": {
+    "inputTokens": 6,
+    "outputTokens": 8578,
+    "cacheReadInputTokens": 61054,
+    "cacheCreationInputTokens": 33615,
+    "webSearchRequests": 0,
+    "costUSD": 0.45271480000000003,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 5056,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 33615,
+    "canonicalModel": "claude-opus-5-6",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  }
+ }
+}

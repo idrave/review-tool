@@ -1,0 +1,194 @@
+{
+ "conditions": [
+  [
+   "c0",
+   "c4",
+   "c8",
+   "c9",
+   "c10",
+   "c13"
+  ],
+  [
+   "c1",
+   "c2",
+   "c5",
+   "c7",
+   "c11",
+   "c17"
+  ],
+  [
+   "c3",
+   "c6",
+   "c12",
+   "c14",
+   "c15",
+   "c16"
+  ]
+ ],
+ "known_bugs": [
+  {
+   "id": "r0",
+   "known": [
+    "fish-splits-lines"
+   ]
+  },
+  {
+   "id": "r4",
+   "known": [
+    "fish-splits-lines"
+   ]
+  },
+  {
+   "id": "r10",
+   "known": [
+    "fish-splits-lines"
+   ]
+  },
+  {
+   "id": "r12",
+   "known": [
+    "fish-splits-lines"
+   ]
+  },
+  {
+   "id": "r14",
+   "known": [
+    "fish-splits-lines"
+   ]
+  },
+  {
+   "id": "r15",
+   "known": [
+    "fish-splits-lines"
+   ]
+  },
+  {
+   "id": "r3",
+   "known": [
+    "fish-newline-in-template"
+   ]
+  },
+  {
+   "id": "r11",
+   "known": [
+    "fish-newline-in-template"
+   ]
+  },
+  {
+   "id": "r13",
+   "known": [
+    "fish-newline-in-template"
+   ]
+  },
+  {
+   "id": "r18",
+   "known": [
+    "fish-newline-in-template"
+   ]
+  },
+  {
+   "id": "r19",
+   "known": [
+    "fish-newline-in-template"
+   ]
+  },
+  {
+   "id": "r24",
+   "known": [
+    "fish-newline-in-template"
+   ]
+  },
+  {
+   "id": "r7",
+   "known": [
+    "fish-tab-in-template"
+   ]
+  },
+  {
+   "id": "r8",
+   "known": [
+    "fish-tab-in-template"
+   ]
+  },
+  {
+   "id": "r16",
+   "known": [
+    "fish-tab-in-template"
+   ]
+  },
+  {
+   "id": "r17",
+   "known": [
+    "fish-tab-in-template"
+   ]
+  },
+  {
+   "id": "r20",
+   "known": [
+    "fish-tab-in-template"
+   ]
+  },
+  {
+   "id": "r26",
+   "known": [
+    "fish-tab-in-template"
+   ]
+  },
+  {
+   "id": "r2",
+   "known": [
+    "saved-scripts-break"
+   ]
+  },
+  {
+   "id": "r9",
+   "known": [
+    "saved-scripts-break"
+   ]
+  },
+  {
+   "id": "r21",
+   "known": [
+    "saved-scripts-break"
+   ]
+  },
+  {
+   "id": "r25",
+   "known": [
+    "saved-scripts-break"
+   ]
+  },
+  {
+   "id": "r1",
+   "known": [
+    "value-not-a-string"
+   ]
+  },
+  {
+   "id": "r5",
+   "known": [
+    "value-not-a-string"
+   ]
+  },
+  {
+   "id": "r6",
+   "known": [
+    "value-not-a-string"
+   ]
+  },
+  {
+   "id": "r22",
+   "known": [
+    "value-not-a-string"
+   ]
+  },
+  {
+   "id": "r23",
+   "known": [
+    "value-not-a-string"
+   ]
+  }
+ ],
+ "other_bugs": [],
+ "cost": 0.0468733
+}

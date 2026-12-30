@@ -1,0 +1,359 @@
+[
+ {
+  "case": "cachetools-ttl-order",
+  "made": {
+   "new": [
+    "claude-opus-5-6, prompt 1a7bc009e7, code 7b73aabf7b"
+   ],
+   "base": [
+    "claude-opus-5-6, prompt 822cc73658, code 6e608160f3"
+   ]
+  },
+  "runs": {
+   "new": 3,
+   "base": 3
+  },
+  "agreement": {
+   "new": {
+    "code": 0.8632478632478632,
+    "sort": 0.9444444444444444,
+    "conditions": 0.8333333333333334,
+    "kind": 1.0,
+    "tests": 0.9,
+    "coverage": 1.0,
+    "condition code": 1.0,
+    "bugs": 1.0
+   },
+   "base": {
+    "code": 0.9411764705882353,
+    "sort": 0.9444444444444444,
+    "conditions": 0.8333333333333334,
+    "kind": 0.9,
+    "tests": 0.7,
+    "coverage": 0.8,
+    "condition code": 0.825,
+    "bugs": 1.0
+   },
+   "across": {
+    "code": 0.8502474994584033,
+    "sort": 0.9195156695156695,
+    "conditions": 0.8888888888888888,
+    "kind": 0.9516129032258065,
+    "tests": 0.8387096774193549,
+    "coverage": 0.9032258064516129,
+    "condition code": 0.9112903225806451,
+    "bugs": 1.0
+   }
+  },
+  "known": {},
+  "dismissed": {
+   "kept-past-ttl": {
+    "new": 1.0,
+    "base": 1.0
+   }
+  },
+  "counts": {
+   "new": {
+    "changes": 2,
+    "conditions": 3.6666666666666665,
+    "lines not in the code": 0,
+    "tests not in the code": 0,
+    "parts not explained": 0,
+    "cost in dollars": 0.4809791333333333,
+    "seconds": 79.10533333333333
+   },
+   "base": {
+    "changes": 2,
+    "conditions": 4,
+    "lines not in the code": 0,
+    "tests not in the code": 0,
+    "parts not explained": 0,
+    "cost in dollars": 0.45147679999999996,
+    "seconds": 75.48966666666666
+   }
+  },
+  "texts": {
+   "c:c2": "invariant of TTLCache: No item expires before an item that was set earlier: an item expires at timer() + ttl as of when it was set, or together with the item set last before it that is still in the cache, if that is later.",
+   "c:c1": "postcondition of TTLCache.expire: expire(time) removes and returns every item that has expired by time, even if the timer went backwards between setting items, and so len(), currsize and repr() count no expired item.",
+   "c:c9": "postcondition of TTLCache.popitem: popitem() removes and returns the least recently used item that has not expired, even if the timer went backwards between setting items, and so setting a new item in a full cache succeeds as well.",
+   "kept-past-ttl": "After the timer is set back, a new item takes over the later expiration time of the item before it, so it is still returned after timer() + ttl, although the documentation says that it expires then.",
+   "c:c0": "precondition of TTLCache.__setitem__: If the cache still holds another item, the results of timer() + ttl must be comparable with each other using <, and not only with the results of timer()."
+  },
+  "conditions": {
+   "c:c0": {
+    "new": 0.6666666666666666,
+    "base": 0.6666666666666666
+   },
+   "c:c1": {
+    "new": 1.0,
+    "base": 1.0
+   },
+   "c:c2": {
+    "new": 1.0,
+    "base": 1.0
+   },
+   "c:c9": {
+    "new": 1.0,
+    "base": 1.0
+   }
+  },
+  "unknown bugs": {}
+ },
+ {
+  "case": "rosbag2-stop",
+  "made": {
+   "new": [
+    "claude-opus-5-6, prompt 1a7bc009e7, code 7b73aabf7b"
+   ],
+   "base": [
+    "claude-opus-5-6, prompt 822cc73658, code 6e608160f3"
+   ]
+  },
+  "runs": {
+   "new": 3,
+   "base": 3
+  },
+  "agreement": {
+   "new": {
+    "code": 1.0,
+    "sort": 1.0,
+    "conditions": 1.0,
+    "kind": 0.7777777777777778,
+    "tests": 1.0,
+    "coverage": 1.0,
+    "condition code": 1.0,
+    "bugs": 0.7777777777777778
+   },
+   "base": {
+    "code": 1.0,
+    "sort": 1.0,
+    "conditions": 1.0,
+    "kind": 0.6666666666666666,
+    "tests": 1.0,
+    "coverage": 1.0,
+    "condition code": 1.0,
+    "bugs": 0.7777777777777778
+   },
+   "across": {
+    "code": 1.0,
+    "sort": 1.0,
+    "conditions": 1.0,
+    "kind": 0.7962962962962963,
+    "tests": 1.0,
+    "coverage": 1.0,
+    "condition code": 1.0,
+    "bugs": 0.7962962962962963
+   }
+  },
+  "known": {
+   "retry-after-failed-stop": {
+    "new": 1.0,
+    "base": 1.0
+   },
+   "metadata-write-unchecked": {
+    "new": 1.0,
+    "base": 1.0
+   },
+   "player-stop-race": {
+    "new": 0.0,
+    "base": 0.0
+   },
+   "recorder-stop-race": {
+    "new": 0.0,
+    "base": 0.0
+   },
+   "failed-read-crash": {
+    "new": 0.0,
+    "base": 0.3333333333333333
+   }
+  },
+  "dismissed": {},
+  "counts": {
+   "new": {
+    "changes": 2,
+    "conditions": 6,
+    "lines not in the code": 0,
+    "tests not in the code": 0,
+    "parts not explained": 0,
+    "cost in dollars": 0.9299283333333332,
+    "seconds": 100.23333333333333
+   },
+   "base": {
+    "changes": 2,
+    "conditions": 6,
+    "lines not in the code": 0.3333333333333333,
+    "tests not in the code": 0,
+    "parts not explained": 0,
+    "cost in dollars": 0.8864395333333334,
+    "seconds": 98.68466666666667
+   }
+  },
+  "texts": {
+   "c:c0": "postcondition of service ~/stop of the player node: When a Stop request ends an active playback, paused or running, the reply has return_code 0 and an empty error_string, and is sent after playback has finished.",
+   "c:c4": "precondition of service ~/stop of the player node: Stop requires that the player is in playback, which includes paused playback but not a player that has not started or has reached the end.",
+   "c:c2": "postcondition of service ~/stop of the player node: If stopping the playback fails, the player node keeps running and the reply has return_code 1 and the failure's message in error_string.",
+   "c:c7": "postcondition of service ~/stop of the recorder node: When a Stop request ends an active recording, the reply has return_code 0 and an empty error_string, and is sent after the bag has been finalized.",
+   "c:c1": "precondition of service ~/stop of the recorder node: Stop requires that the recorder is currently recording; a paused recording counts as recording.",
+   "c:c5": "postcondition of service ~/stop of the recorder node: If finalizing the bag fails, the reply has return_code 1 and the failure's message in error_string; no more messages are recorded, but the recorder still counts as recording, so Record is refused until another Stop succeeds.",
+   "retry-after-failed-stop": "Recorder: if closing the bag fails, the first ~/stop replies with an error, but a second ~/stop replies with return code 0 although the bag was never finalized.",
+   "metadata-write-unchecked": "A failed write of metadata.yaml goes unnoticed, so ~/stop on the recorder replies 0 although the bag is incomplete.",
+   "r:r3": "rosbag2_compression/src/rosbag2_compression/sequential_compression_writer.cpp:300: With file compression, updating the storage metadata throws during ~/stop, for example on a full disk. SequentialCompressionWriter::close() catches the error and only logs a warning. The client gets return_code 0 although the last bag file was not finalized or compressed.",
+   "failed-read-crash": "Player: if reading the bag fails, the exception crashes the player while ~/stop is being served.",
+   "player-stop-race": "Player: playback can end, or be stopped by someone else, between the check of is_in_playback_ and the call to stop(), so ~/stop replies 0 although the player was already stopped.",
+   "recorder-stop-race": "Recorder: ~/stop checks in_recording_ without the mutex, so if another thread is stopping the recorder at that time, stop() does nothing and the reply is 0 instead of 1."
+  },
+  "conditions": {
+   "c:c0": {
+    "new": 1.0,
+    "base": 1.0
+   },
+   "c:c1": {
+    "new": 1.0,
+    "base": 1.0
+   },
+   "c:c2": {
+    "new": 1.0,
+    "base": 1.0
+   },
+   "c:c4": {
+    "new": 1.0,
+    "base": 1.0
+   },
+   "c:c5": {
+    "new": 1.0,
+    "base": 1.0
+   },
+   "c:c7": {
+    "new": 1.0,
+    "base": 1.0
+   }
+  },
+  "unknown bugs": {
+   "r:r3": {
+    "new": 0.3333333333333333,
+    "base": 0.0
+   }
+  }
+ },
+ {
+  "case": "click-fish",
+  "made": {
+   "new": [
+    "claude-opus-5-6, prompt 1a7bc009e7, code 7b73aabf7b"
+   ],
+   "base": [
+    "claude-opus-5-6, prompt 822cc73658, code 6e608160f3"
+   ]
+  },
+  "runs": {
+   "new": 3,
+   "base": 3
+  },
+  "agreement": {
+   "new": {
+    "code": 1.0,
+    "sort": 1.0,
+    "conditions": 1.0,
+    "kind": 1.0,
+    "tests": 1.0,
+    "coverage": 1.0,
+    "condition code": 1.0,
+    "bugs": 1.0
+   },
+   "base": {
+    "code": 1.0,
+    "sort": 1.0,
+    "conditions": 1.0,
+    "kind": 1.0,
+    "tests": 1.0,
+    "coverage": 1.0,
+    "condition code": 1.0,
+    "bugs": 0.7166666666666667
+   },
+   "across": {
+    "code": 1.0,
+    "sort": 1.0,
+    "conditions": 1.0,
+    "kind": 1.0,
+    "tests": 1.0,
+    "coverage": 1.0,
+    "condition code": 1.0,
+    "bugs": 0.8
+   }
+  },
+  "known": {
+   "fish-splits-lines": {
+    "new": 1.0,
+    "base": 1.0
+   },
+   "fish-newline-in-template": {
+    "new": 1.0,
+    "base": 1.0
+   },
+   "fish-tab-in-template": {
+    "new": 1.0,
+    "base": 1.0
+   },
+   "saved-scripts-break": {
+    "new": 1.0,
+    "base": 0.3333333333333333
+   },
+   "value-not-a-string": {
+    "new": 1.0,
+    "base": 0.6666666666666666
+   }
+  },
+  "dismissed": {
+   "underscore-help": {
+    "new": 0.0,
+    "base": 0.0
+   }
+  },
+  "counts": {
+   "new": {
+    "changes": 2,
+    "conditions": 3,
+    "lines not in the code": 0,
+    "tests not in the code": 0,
+    "parts not explained": 0,
+    "cost in dollars": 0.35216053333333336,
+    "seconds": 57.87733333333333
+   },
+   "base": {
+    "changes": 2,
+    "conditions": 3,
+    "lines not in the code": 0,
+    "tests not in the code": 0,
+    "parts not explained": 0,
+    "cost in dollars": 0.38632706666666666,
+    "seconds": 52.97833333333333
+   }
+  },
+  "texts": {
+   "c:c1": "postcondition of `fish_complete` completion call (`_{PROG}_COMPLETE=fish_complete`) of any Click program: The program prints each suggestion as exactly three lines, which are type, value, and help or `_` if there is no help, with every newline inside value or help written as a backslash and `n`.",
+   "c:c3": "postcondition of `fish_source` completion call (`_{PROG}_COMPLETE=fish_source`) of any Click program: The program prints a Fish script that, once loaded, reads the three-line records and offers every plain suggestion with its help if it has any, and Fish's own path completion for `dir` and `file`.",
+   "c:c0": "precondition of FishComplete.format_completion: The `value` of the `CompletionItem` must be a string, although the class accepts and documents any type for it.",
+   "fish-newline-in-template": "The \\n in the script template is a real line break in the generated fish script, so string split does not get a newline to split at.",
+   "fish-splits-lines": "fish splits the output of the command into lines, so a completion that is now printed over three lines is broken up and none of it is shown.",
+   "fish-tab-in-template": "The \\t in the script template is a plain tab in the generated fish script, so it separates arguments and the help text becomes part of the completion or is lost.",
+   "saved-scripts-break": "A fish completion script that was saved with an older version stops working, since the output format changed.",
+   "value-not-a-string": "format_completion calls replace on the value, so a completion item with a value that is not a string now raises an error.",
+   "underscore-help": "An item whose help text is exactly _ is shown without help in fish, because the script uses _ to mean no help."
+  },
+  "conditions": {
+   "c:c0": {
+    "new": 1.0,
+    "base": 1.0
+   },
+   "c:c1": {
+    "new": 1.0,
+    "base": 1.0
+   },
+   "c:c3": {
+    "new": 1.0,
+    "base": 1.0
+   }
+  },
+  "unknown bugs": {}
+ }
+]
