@@ -1,0 +1,36 @@
+{
+ "conditions": [
+  [
+   "c0",
+   "c1",
+   "c3"
+  ],
+  [
+   "c2",
+   "c4",
+   "c5"
+  ]
+ ],
+ "known_bugs": [
+  {
+   "id": "r0",
+   "known": [
+    "empty-matcher-root"
+   ]
+  },
+  {
+   "id": "r1",
+   "known": [
+    "empty-matcher-root"
+   ]
+  },
+  {
+   "id": "r2",
+   "known": [
+    "empty-matcher-root"
+   ]
+  }
+ ],
+ "other_bugs": [],
+ "cost": 0.0155873
+}

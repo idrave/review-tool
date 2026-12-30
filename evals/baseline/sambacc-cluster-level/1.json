@@ -1,0 +1,2864 @@
+{
+ "run": {
+  "tool": "a740250",
+  "prompt": "822cc73658",
+  "code": "6e608160f3",
+  "model": "default"
+ },
+ "version": 5,
+ "base": "7e2e1b69ea51029588af10c8a94cf8c5e953bba2",
+ "head": "62128e1825189b5c911966d0fd0e781fe2b12f21",
+ "not_analysed": [
+  "sambacc/grpc/generated/control_pb2.py",
+  "sambacc/grpc/generated/control_pb2.pyi",
+  "sambacc/grpc/generated/control_pb2_grpc.py"
+ ],
+ "parts": [
+  {
+   "id": "p1",
+   "path": "sambacc/grpc/backend.py",
+   "kind": "code",
+   "symbol": "ClusterFunctionalLevel",
+   "old": null,
+   "new": [
+    261,
+    265
+   ],
+   "what": ""
+  },
+  {
+   "id": "p2",
+   "path": "sambacc/grpc/backend.py",
+   "kind": "code",
+   "symbol": "ClusterFunctionalLevel.parse_show",
+   "old": null,
+   "new": [
+    266,
+    277
+   ],
+   "what": ""
+  },
+  {
+   "id": "p3",
+   "path": "sambacc/grpc/backend.py",
+   "kind": "code",
+   "symbol": "ClusterLevelRange",
+   "old": null,
+   "new": [
+    278,
+    284
+   ],
+   "what": ""
+  },
+  {
+   "id": "p4",
+   "path": "sambacc/grpc/backend.py",
+   "kind": "code",
+   "symbol": "ClusterLevelNode",
+   "old": null,
+   "new": [
+    285,
+    290
+   ],
+   "what": ""
+  },
+  {
+   "id": "p5",
+   "path": "sambacc/grpc/backend.py",
+   "kind": "code",
+   "symbol": "ClusterLevelInfo",
+   "old": null,
+   "new": [
+    291,
+    297
+   ],
+   "what": ""
+  },
+  {
+   "id": "p6",
+   "path": "sambacc/grpc/backend.py",
+   "kind": "code",
+   "symbol": "ClusterLevelInfo.parse_showall",
+   "old": null,
+   "new": [
+    298,
+    342
+   ],
+   "what": ""
+  },
+  {
+   "id": "p7",
+   "path": "sambacc/grpc/backend.py",
+   "kind": "code",
+   "symbol": "ClusterLevelUpgradeResult",
+   "old": null,
+   "new": [
+    343,
+    351
+   ],
+   "what": ""
+  },
+  {
+   "id": "p8",
+   "path": "sambacc/grpc/backend.py",
+   "kind": "code",
+   "symbol": "ClusterLevelUpgradeResult.parse_upgrade",
+   "old": null,
+   "new": [
+    352,
+    375
+   ],
+   "what": ""
+  },
+  {
+   "id": "p9",
+   "path": "sambacc/grpc/backend.py",
+   "kind": "code",
+   "symbol": "ClusterLevelFeatures",
+   "old": null,
+   "new": [
+    376,
+    384
+   ],
+   "what": ""
+  },
+  {
+   "id": "p10",
+   "path": "sambacc/grpc/backend.py",
+   "kind": "code",
+   "symbol": "ClusterLevelFeatures.parse_features",
+   "old": null,
+   "new": [
+    385,
+    405
+   ],
+   "what": ""
+  },
+  {
+   "id": "p11",
+   "path": "sambacc/grpc/backend.py",
+   "kind": "code",
+   "symbol": "_clusterlevel_error",
+   "old": null,
+   "new": [
+    574,
+    592
+   ],
+   "what": ""
+  },
+  {
+   "id": "p12",
+   "path": "sambacc/grpc/backend.py",
+   "kind": "code",
+   "symbol": "ControlBackend",
+   "old": null,
+   "new": [
+    765,
+    765
+   ],
+   "what": ""
+  },
+  {
+   "id": "p13",
+   "path": "sambacc/grpc/backend.py",
+   "kind": "code",
+   "symbol": "ControlBackend.get_active_cluster_level",
+   "old": null,
+   "new": [
+    766,
+    783
+   ],
+   "what": ""
+  },
+  {
+   "id": "p14",
+   "path": "sambacc/grpc/backend.py",
+   "kind": "code",
+   "symbol": "ControlBackend.get_cluster_level_details",
+   "old": null,
+   "new": [
+    784,
+    799
+   ],
+   "what": ""
+  },
+  {
+   "id": "p15",
+   "path": "sambacc/grpc/backend.py",
+   "kind": "code",
+   "symbol": "ControlBackend.upgrade_cluster_level",
+   "old": null,
+   "new": [
+    800,
+    822
+   ],
+   "what": ""
+  },
+  {
+   "id": "p16",
+   "path": "sambacc/grpc/backend.py",
+   "kind": "code",
+   "symbol": "ControlBackend.cluster_level_features",
+   "old": null,
+   "new": [
+    823,
+    837
+   ],
+   "what": ""
+  },
+  {
+   "id": "p17",
+   "path": "sambacc/grpc/conversions.py",
+   "kind": "code",
+   "symbol": "",
+   "old": null,
+   "new": [
+    114,
+    115
+   ],
+   "what": ""
+  },
+  {
+   "id": "p18",
+   "path": "sambacc/grpc/conversions.py",
+   "kind": "code",
+   "symbol": "_cluster_level",
+   "old": null,
+   "new": [
+    116,
+    123
+   ],
+   "what": ""
+  },
+  {
+   "id": "p19",
+   "path": "sambacc/grpc/conversions.py",
+   "kind": "code",
+   "symbol": "_cluster_level_range",
+   "old": null,
+   "new": [
+    124,
+    129
+   ],
+   "what": ""
+  },
+  {
+   "id": "p20",
+   "path": "sambacc/grpc/conversions.py",
+   "kind": "code",
+   "symbol": "_cluster_level_node",
+   "old": null,
+   "new": [
+    130,
+    136
+   ],
+   "what": ""
+  },
+  {
+   "id": "p21",
+   "path": "sambacc/grpc/conversions.py",
+   "kind": "code",
+   "symbol": "active_cluster_level",
+   "old": null,
+   "new": [
+    137,
+    142
+   ],
+   "what": ""
+  },
+  {
+   "id": "p22",
+   "path": "sambacc/grpc/conversions.py",
+   "kind": "code",
+   "symbol": "cluster_level_info",
+   "old": null,
+   "new": [
+    143,
+    159
+   ],
+   "what": ""
+  },
+  {
+   "id": "p23",
+   "path": "sambacc/grpc/conversions.py",
+   "kind": "code",
+   "symbol": "cluster_level_upgrade_result",
+   "old": null,
+   "new": [
+    160,
+    177
+   ],
+   "what": ""
+  },
+  {
+   "id": "p24",
+   "path": "sambacc/grpc/conversions.py",
+   "kind": "code",
+   "symbol": "cluster_level_features",
+   "old": null,
+   "new": [
+    178,
+    188
+   ],
+   "what": ""
+  },
+  {
+   "id": "p25",
+   "path": "sambacc/grpc/generated/control_pb2.py",
+   "kind": "generated",
+   "symbol": "",
+   "old": [
+    18,
+    18
+   ],
+   "new": [
+    18,
+    18
+   ],
+   "what": ""
+  },
+  {
+   "id": "p26",
+   "path": "sambacc/grpc/generated/control_pb2.py",
+   "kind": "generated",
+   "symbol": "",
+   "old": null,
+   "new": [
+    26,
+    27
+   ],
+   "what": ""
+  },
+  {
+   "id": "p27",
+   "path": "sambacc/grpc/generated/control_pb2.py",
+   "kind": "generated",
+   "symbol": "",
+   "old": null,
+   "new": [
+    38,
+    42
+   ],
+   "what": ""
+  },
+  {
+   "id": "p28",
+   "path": "sambacc/grpc/generated/control_pb2.py",
+   "kind": "generated",
+   "symbol": "",
+   "old": null,
+   "new": [
+    79,
+    88
+   ],
+   "what": ""
+  },
+  {
+   "id": "p29",
+   "path": "sambacc/grpc/generated/control_pb2.py",
+   "kind": "generated",
+   "symbol": "",
+   "old": null,
+   "new": [
+    328,
+    397
+   ],
+   "what": ""
+  },
+  {
+   "id": "p30",
+   "path": "sambacc/grpc/generated/control_pb2.py",
+   "kind": "generated",
+   "symbol": "",
+   "old": [
+    317,
+    322
+   ],
+   "new": [
+    404,
+    411
+   ],
+   "what": ""
+  },
+  {
+   "id": "p31",
+   "path": "sambacc/grpc/generated/control_pb2.py",
+   "kind": "generated",
+   "symbol": "",
+   "old": [
+    391,
+    392
+   ],
+   "new": [
+    480,
+    501
+   ],
+   "what": ""
+  },
+  {
+   "id": "p32",
+   "path": "sambacc/grpc/generated/control_pb2.pyi",
+   "kind": "generated",
+   "symbol": "",
+   "old": null,
+   "new": [
+    85,
+    108
+   ],
+   "what": ""
+  },
+  {
+   "id": "p33",
+   "path": "sambacc/grpc/generated/control_pb2.pyi",
+   "kind": "generated",
+   "symbol": "",
+   "old": null,
+   "new": [
+    789,
+    1005
+   ],
+   "what": ""
+  },
+  {
+   "id": "p34",
+   "path": "sambacc/grpc/generated/control_pb2_grpc.py",
+   "kind": "generated",
+   "symbol": "",
+   "old": null,
+   "new": [
+    74,
+    93
+   ],
+   "what": ""
+  },
+  {
+   "id": "p35",
+   "path": "sambacc/grpc/generated/control_pb2_grpc.py",
+   "kind": "generated",
+   "symbol": "",
+   "old": null,
+   "new": [
+    182,
+    216
+   ],
+   "what": ""
+  },
+  {
+   "id": "p36",
+   "path": "sambacc/grpc/generated/control_pb2_grpc.py",
+   "kind": "generated",
+   "symbol": "",
+   "old": null,
+   "new": [
+    275,
+    294
+   ],
+   "what": ""
+  },
+  {
+   "id": "p37",
+   "path": "sambacc/grpc/generated/control_pb2_grpc.py",
+   "kind": "generated",
+   "symbol": "",
+   "old": null,
+   "new": [
+    493,
+    560
+   ],
+   "what": ""
+  },
+  {
+   "id": "p38",
+   "path": "sambacc/grpc/protobufs/control.proto",
+   "kind": "code",
+   "symbol": "",
+   "old": null,
+   "new": [
+    254,
+    255
+   ],
+   "what": ""
+  },
+  {
+   "id": "p39",
+   "path": "sambacc/grpc/protobufs/control.proto",
+   "kind": "code",
+   "symbol": "GetActiveClusterLevelRequest",
+   "old": null,
+   "new": [
+    256,
+    257
+   ],
+   "what": ""
+  },
+  {
+   "id": "p40",
+   "path": "sambacc/grpc/protobufs/control.proto",
+   "kind": "code",
+   "symbol": "GetClusterLevelDetailsRequest",
+   "old": null,
+   "new": [
+    258,
+    259
+   ],
+   "what": ""
+  },
+  {
+   "id": "p41",
+   "path": "sambacc/grpc/protobufs/control.proto",
+   "kind": "code",
+   "symbol": "ClusterFunctionalLevel",
+   "old": null,
+   "new": [
+    260,
+    265
+   ],
+   "what": ""
+  },
+  {
+   "id": "p42",
+   "path": "sambacc/grpc/protobufs/control.proto",
+   "kind": "code",
+   "symbol": "ClusterLevelRange",
+   "old": null,
+   "new": [
+    266,
+    273
+   ],
+   "what": ""
+  },
+  {
+   "id": "p43",
+   "path": "sambacc/grpc/protobufs/control.proto",
+   "kind": "code",
+   "symbol": "ClusterLevelNode",
+   "old": null,
+   "new": [
+    274,
+    279
+   ],
+   "what": ""
+  },
+  {
+   "id": "p44",
+   "path": "sambacc/grpc/protobufs/control.proto",
+   "kind": "code",
+   "symbol": "ClusterLevelInfo",
+   "old": null,
+   "new": [
+    280,
+    290
+   ],
+   "what": ""
+  },
+  {
+   "id": "p45",
+   "path": "sambacc/grpc/protobufs/control.proto",
+   "kind": "code",
+   "symbol": "UpgradeClusterLevelRequest",
+   "old": null,
+   "new": [
+    291,
+    296
+   ],
+   "what": ""
+  },
+  {
+   "id": "p46",
+   "path": "sambacc/grpc/protobufs/control.proto",
+   "kind": "code",
+   "symbol": "ClusterLevelUpgradeStatus",
+   "old": null,
+   "new": [
+    297,
+    306
+   ],
+   "what": ""
+  },
+  {
+   "id": "p47",
+   "path": "sambacc/grpc/protobufs/control.proto",
+   "kind": "code",
+   "symbol": "UpgradeClusterLevelInfo",
+   "old": null,
+   "new": [
+    307,
+    322
+   ],
+   "what": ""
+  },
+  {
+   "id": "p48",
+   "path": "sambacc/grpc/protobufs/control.proto",
+   "kind": "code",
+   "symbol": "ClusterLevelFeaturesRequest",
+   "old": null,
+   "new": [
+    323,
+    324
+   ],
+   "what": ""
+  },
+  {
+   "id": "p49",
+   "path": "sambacc/grpc/protobufs/control.proto",
+   "kind": "code",
+   "symbol": "ClusterLevelFeaturesInfo",
+   "old": null,
+   "new": [
+    325,
+    333
+   ],
+   "what": ""
+  },
+  {
+   "id": "p50",
+   "path": "sambacc/grpc/protobufs/control.proto",
+   "kind": "code",
+   "symbol": "SambaControl",
+   "old": null,
+   "new": [
+    366,
+    368
+   ],
+   "what": ""
+  },
+  {
+   "id": "p51",
+   "path": "sambacc/grpc/protobufs/control.proto",
+   "kind": "code",
+   "symbol": "SambaControl.GetActiveClusterLevel",
+   "old": null,
+   "new": [
+    369,
+    371
+   ],
+   "what": ""
+  },
+  {
+   "id": "p52",
+   "path": "sambacc/grpc/protobufs/control.proto",
+   "kind": "code",
+   "symbol": "SambaControl.GetClusterLevelDetails",
+   "old": null,
+   "new": [
+    372,
+    374
+   ],
+   "what": ""
+  },
+  {
+   "id": "p53",
+   "path": "sambacc/grpc/protobufs/control.proto",
+   "kind": "code",
+   "symbol": "SambaControl.UpgradeClusterLevel",
+   "old": null,
+   "new": [
+    375,
+    378
+   ],
+   "what": ""
+  },
+  {
+   "id": "p54",
+   "path": "sambacc/grpc/protobufs/control.proto",
+   "kind": "code",
+   "symbol": "SambaControl.GetClusterLevelFeatures",
+   "old": null,
+   "new": [
+    379,
+    381
+   ],
+   "what": ""
+  },
+  {
+   "id": "p55",
+   "path": "sambacc/grpc/server.py",
+   "kind": "code",
+   "symbol": "Backend.get_active_cluster_level",
+   "old": null,
+   "new": [
+    91,
+    92
+   ],
+   "what": ""
+  },
+  {
+   "id": "p56",
+   "path": "sambacc/grpc/server.py",
+   "kind": "code",
+   "symbol": "Backend.get_cluster_level_details",
+   "old": null,
+   "new": [
+    93,
+    94
+   ],
+   "what": ""
+  },
+  {
+   "id": "p57",
+   "path": "sambacc/grpc/server.py",
+   "kind": "code",
+   "symbol": "Backend.upgrade_cluster_level",
+   "old": null,
+   "new": [
+    95,
+    98
+   ],
+   "what": ""
+  },
+  {
+   "id": "p58",
+   "path": "sambacc/grpc/server.py",
+   "kind": "code",
+   "symbol": "Backend.cluster_level_features",
+   "old": null,
+   "new": [
+    99,
+    100
+   ],
+   "what": ""
+  },
+  {
+   "id": "p59",
+   "path": "sambacc/grpc/server.py",
+   "kind": "code",
+   "symbol": "ControlService.GetActiveClusterLevel",
+   "old": null,
+   "new": [
+    497,
+    512
+   ],
+   "what": ""
+  },
+  {
+   "id": "p60",
+   "path": "sambacc/grpc/server.py",
+   "kind": "code",
+   "symbol": "ControlService.GetClusterLevelDetails",
+   "old": null,
+   "new": [
+    513,
+    528
+   ],
+   "what": ""
+  },
+  {
+   "id": "p61",
+   "path": "sambacc/grpc/server.py",
+   "kind": "code",
+   "symbol": "ControlService.UpgradeClusterLevel",
+   "old": null,
+   "new": [
+    529,
+    543
+   ],
+   "what": ""
+  },
+  {
+   "id": "p62",
+   "path": "sambacc/grpc/server.py",
+   "kind": "code",
+   "symbol": "ControlService.GetClusterLevelFeatures",
+   "old": null,
+   "new": [
+    544,
+    559
+   ],
+   "what": ""
+  },
+  {
+   "id": "p63",
+   "path": "tests/test_grpc_server.py",
+   "kind": "test",
+   "symbol": "MockBackend.__init__",
+   "old": null,
+   "new": [
+    121,
+    129
+   ],
+   "what": ""
+  },
+  {
+   "id": "p64",
+   "path": "tests/test_grpc_server.py",
+   "kind": "test",
+   "symbol": "MockBackend.get_active_cluster_level",
+   "old": null,
+   "new": [
+    184,
+    189
+   ],
+   "what": ""
+  },
+  {
+   "id": "p65",
+   "path": "tests/test_grpc_server.py",
+   "kind": "test",
+   "symbol": "MockBackend.get_cluster_level_details",
+   "old": null,
+   "new": [
+    190,
+    195
+   ],
+   "what": ""
+  },
+  {
+   "id": "p66",
+   "path": "tests/test_grpc_server.py",
+   "kind": "test",
+   "symbol": "MockBackend.upgrade_cluster_level",
+   "old": null,
+   "new": [
+    196,
+    201
+   ],
+   "what": ""
+  },
+  {
+   "id": "p67",
+   "path": "tests/test_grpc_server.py",
+   "kind": "test",
+   "symbol": "MockBackend.cluster_level_features",
+   "old": null,
+   "new": [
+    202,
+    207
+   ],
+   "what": ""
+  },
+  {
+   "id": "p68",
+   "path": "tests/test_grpc_server.py",
+   "kind": "test",
+   "symbol": "test_get_active_cluster_level",
+   "old": null,
+   "new": [
+    281,
+    295
+   ],
+   "what": ""
+  },
+  {
+   "id": "p69",
+   "path": "tests/test_grpc_server.py",
+   "kind": "test",
+   "symbol": "test_get_cluster_level_details",
+   "old": null,
+   "new": [
+    296,
+    314
+   ],
+   "what": ""
+  },
+  {
+   "id": "p70",
+   "path": "tests/test_grpc_server.py",
+   "kind": "test",
+   "symbol": "test_upgrade_cluster_level",
+   "old": null,
+   "new": [
+    315,
+    332
+   ],
+   "what": ""
+  },
+  {
+   "id": "p71",
+   "path": "tests/test_grpc_server.py",
+   "kind": "test",
+   "symbol": "test_upgrade_cluster_level_unknown_status",
+   "old": null,
+   "new": [
+    333,
+    350
+   ],
+   "what": ""
+  },
+  {
+   "id": "p72",
+   "path": "tests/test_grpc_server.py",
+   "kind": "test",
+   "symbol": "test_get_cluster_level_features",
+   "old": null,
+   "new": [
+    351,
+    366
+   ],
+   "what": ""
+  },
+  {
+   "id": "p73",
+   "path": "tests/test_grpc_server.py",
+   "kind": "test",
+   "symbol": "",
+   "old": null,
+   "new": [
+    687,
+    788
+   ],
+   "what": ""
+  },
+  {
+   "id": "p74",
+   "path": "tests/test_grpc_server.py",
+   "kind": "test",
+   "symbol": "test_cluster_level_parse_show",
+   "old": null,
+   "new": [
+    789,
+    793
+   ],
+   "what": ""
+  },
+  {
+   "id": "p75",
+   "path": "tests/test_grpc_server.py",
+   "kind": "test",
+   "symbol": "test_cluster_level_parse_showall",
+   "old": null,
+   "new": [
+    794,
+    817
+   ],
+   "what": ""
+  },
+  {
+   "id": "p76",
+   "path": "tests/test_grpc_server.py",
+   "kind": "test",
+   "symbol": "test_cluster_level_parse_showall_upgrade_possible",
+   "old": null,
+   "new": [
+    818,
+    829
+   ],
+   "what": ""
+  },
+  {
+   "id": "p77",
+   "path": "tests/test_grpc_server.py",
+   "kind": "test",
+   "symbol": "test_cluster_level_parse_showall_nodes_disagree",
+   "old": null,
+   "new": [
+    830,
+    842
+   ],
+   "what": ""
+  },
+  {
+   "id": "p78",
+   "path": "tests/test_grpc_server.py",
+   "kind": "test",
+   "symbol": "test_cluster_level_parse_showall_invalid_json",
+   "old": null,
+   "new": [
+    843,
+    847
+   ],
+   "what": ""
+  },
+  {
+   "id": "p79",
+   "path": "tests/test_grpc_server.py",
+   "kind": "test",
+   "symbol": "test_cluster_level_parse_showall_no_active_level",
+   "old": null,
+   "new": [
+    848,
+    852
+   ],
+   "what": ""
+  },
+  {
+   "id": "p80",
+   "path": "tests/test_grpc_server.py",
+   "kind": "test",
+   "symbol": "test_cluster_level_upgrade_parse_already_current",
+   "old": null,
+   "new": [
+    853,
+    864
+   ],
+   "what": ""
+  },
+  {
+   "id": "p81",
+   "path": "tests/test_grpc_server.py",
+   "kind": "test",
+   "symbol": "test_cluster_level_upgrade_parse_dry_run_ok",
+   "old": null,
+   "new": [
+    865,
+    874
+   ],
+   "what": ""
+  },
+  {
+   "id": "p82",
+   "path": "tests/test_grpc_server.py",
+   "kind": "test",
+   "symbol": "test_cluster_level_upgrade_parse_upgraded",
+   "old": null,
+   "new": [
+    875,
+    884
+   ],
+   "what": ""
+  },
+  {
+   "id": "p83",
+   "path": "tests/test_grpc_server.py",
+   "kind": "test",
+   "symbol": "test_cluster_level_upgrade_parse_error",
+   "old": null,
+   "new": [
+    885,
+    896
+   ],
+   "what": ""
+  },
+  {
+   "id": "p84",
+   "path": "tests/test_grpc_server.py",
+   "kind": "test",
+   "symbol": "test_cluster_level_features_parse",
+   "old": null,
+   "new": [
+    897,
+    906
+   ],
+   "what": ""
+  },
+  {
+   "id": "p85",
+   "path": "tests/test_grpc_server.py",
+   "kind": "test",
+   "symbol": "test_clusterlevel_json_error_on_stdout",
+   "old": null,
+   "new": [
+    907,
+    914
+   ],
+   "what": ""
+  },
+  {
+   "id": "p86",
+   "path": "tests/test_grpc_server.py",
+   "kind": "test",
+   "symbol": "test_clusterlevel_error_stderr_fallback",
+   "old": null,
+   "new": [
+    915,
+    918
+   ],
+   "what": ""
+  },
+  {
+   "id": "p87",
+   "path": "tests/test_grpc_server.py",
+   "kind": "test",
+   "symbol": "test_clusterlevel_error_stdout_fallback",
+   "old": null,
+   "new": [
+    919,
+    922
+   ],
+   "what": ""
+  },
+  {
+   "id": "p88",
+   "path": "tests/test_grpc_server.py",
+   "kind": "test",
+   "symbol": "test_clusterlevel_error_no_output",
+   "old": null,
+   "new": [
+    923,
+    924
+   ],
+   "what": ""
+  }
+ ],
+ "changes": [
+  {
+   "id": "c1",
+   "title": "New UpgradeClusterLevel call raises or dry-runs the cluster functional level",
+   "summary": "Adds a gRPC call that asks Samba to raise the cluster functional level, or by default only to report what an upgrade would do. An upgrade that Samba reports as failed is still a successful gRPC reply, with the failure in its status field.",
+   "conditions": [
+    {
+     "kind": "postcondition",
+     "owner": "rpc SambaControl.UpgradeClusterLevel",
+     "change": "added",
+     "text": "With apply=true, the call asks Samba to commit the upgrade and, once it is done, replies with dry_run false, status UPGRADED, and the old and new level.",
+     "before": "",
+     "on_violation": "",
+     "path": "sambacc/grpc/backend.py",
+     "side": "new",
+     "level": "process",
+     "clients": "",
+     "code": "        args.append(\"--apply\" if apply else \"--test\")",
+     "line": 807,
+     "follows": false,
+     "cases": [
+      {
+       "text": "apply=true makes Samba commit the upgrade",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      },
+      {
+       "text": "Reply has dry_run false, status UPGRADED, and old and new level",
+       "weak": "The reply could carry another status code or lack new_level, as only the parsing is tested.",
+       "checked": "partial",
+       "tests": [
+        {
+         "path": "tests/test_grpc_server.py",
+         "name": "test_cluster_level_upgrade_parse_upgraded",
+         "line": 875,
+         "lines": [
+          {
+           "text": "    assert not obj.dry_run",
+           "line": 879
+          },
+          {
+           "text": "    assert obj.status == \"upgraded\"",
+           "line": 880
+          },
+          {
+           "text": "    assert obj.old_level == backend.ClusterFunctionalLevel(major=1, minor=0)",
+           "line": 881
+          },
+          {
+           "text": "    assert obj.new_level == backend.ClusterFunctionalLevel(major=2, minor=0)",
+           "line": 882
+          }
+         ],
+         "found": true,
+         "level": "unit",
+         "through": ""
+        }
+       ]
+      }
+     ],
+     "tests": [
+      {
+       "path": "tests/test_grpc_server.py",
+       "name": "test_cluster_level_upgrade_parse_upgraded",
+       "line": 875,
+       "lines": [
+        {
+         "text": "    assert not obj.dry_run",
+         "line": 879
+        },
+        {
+         "text": "    assert obj.status == \"upgraded\"",
+         "line": 880
+        },
+        {
+         "text": "    assert obj.old_level == backend.ClusterFunctionalLevel(major=1, minor=0)",
+         "line": 881
+        },
+        {
+         "text": "    assert obj.new_level == backend.ClusterFunctionalLevel(major=2, minor=0)",
+         "line": 882
+        }
+       ],
+       "found": true,
+       "level": "unit",
+       "through": ""
+      }
+     ],
+     "coverage": "partial",
+     "missing": "Not tested: apply=true makes Samba commit the upgrade. Weakly tested: Reply has dry_run false, status UPGRADED, and old and new level (The reply could carry another status code or lack new_level, as only the parsing is tested)."
+    },
+    {
+     "kind": "postcondition",
+     "owner": "rpc SambaControl.UpgradeClusterLevel",
+     "change": "added",
+     "text": "With apply=false, the default, the call commits nothing and replies with dry_run true and the current level as old_level, with status DRY_RUN_OK and the reachable new_level, or ALREADY_CURRENT and no new_level.",
+     "before": "",
+     "on_violation": "",
+     "path": "sambacc/grpc/server.py",
+     "side": "new",
+     "level": "process",
+     "clients": "",
+     "code": "            result = self._backend.upgrade_cluster_level(apply=request.apply)",
+     "line": 540,
+     "follows": false,
+     "cases": [
+      {
+       "text": "apply=false makes Samba do only a test run",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      },
+      {
+       "text": "Already at highest level: dry_run true, ALREADY_CURRENT, old_level, no new_level",
+       "weak": "",
+       "checked": "full",
+       "tests": [
+        {
+         "path": "tests/test_grpc_server.py",
+         "name": "test_upgrade_cluster_level",
+         "line": 315,
+         "lines": [
+          {
+           "text": "    assert rsp.dry_run",
+           "line": 327
+          },
+          {
+           "text": "    assert rsp.status == _pb.CLUSTER_LEVEL_UPGRADE_STATUS_ALREADY_CURRENT",
+           "line": 328
+          },
+          {
+           "text": "    assert rsp.old_level.major == 1",
+           "line": 330
+          }
+         ],
+         "found": true,
+         "level": "component",
+         "through": "rsp = client.UpgradeClusterLevel("
+        },
+        {
+         "path": "tests/test_grpc_server.py",
+         "name": "test_cluster_level_upgrade_parse_already_current",
+         "line": 853,
+         "lines": [
+          {
+           "text": "    assert obj.dry_run",
+           "line": 857
+          },
+          {
+           "text": "    assert obj.status == \"already_current\"",
+           "line": 858
+          },
+          {
+           "text": "    assert obj.old_level == backend.ClusterFunctionalLevel(major=1, minor=0)",
+           "line": 859
+          },
+          {
+           "text": "    assert obj.new_level is None",
+           "line": 860
+          }
+         ],
+         "found": true,
+         "level": "unit",
+         "through": ""
+        }
+       ]
+      },
+      {
+       "text": "Upgrade available: dry_run true, DRY_RUN_OK, old_level and new_level",
+       "weak": "The reply could carry another status code or lack new_level, as only the parsing is tested.",
+       "checked": "partial",
+       "tests": [
+        {
+         "path": "tests/test_grpc_server.py",
+         "name": "test_cluster_level_upgrade_parse_dry_run_ok",
+         "line": 865,
+         "lines": [
+          {
+           "text": "    assert obj.dry_run",
+           "line": 869
+          },
+          {
+           "text": "    assert obj.status == \"dry_run_ok\"",
+           "line": 870
+          },
+          {
+           "text": "    assert obj.old_level == backend.ClusterFunctionalLevel(major=1, minor=0)",
+           "line": 871
+          },
+          {
+           "text": "    assert obj.new_level == backend.ClusterFunctionalLevel(major=2, minor=0)",
+           "line": 872
+          }
+         ],
+         "found": true,
+         "level": "unit",
+         "through": ""
+        }
+       ]
+      }
+     ],
+     "tests": [
+      {
+       "path": "tests/test_grpc_server.py",
+       "name": "test_upgrade_cluster_level",
+       "line": 315,
+       "lines": [
+        {
+         "text": "    assert rsp.dry_run",
+         "line": 327
+        },
+        {
+         "text": "    assert rsp.status == _pb.CLUSTER_LEVEL_UPGRADE_STATUS_ALREADY_CURRENT",
+         "line": 328
+        },
+        {
+         "text": "    assert rsp.old_level.major == 1",
+         "line": 330
+        }
+       ],
+       "found": true,
+       "level": "component",
+       "through": "rsp = client.UpgradeClusterLevel("
+      },
+      {
+       "path": "tests/test_grpc_server.py",
+       "name": "test_cluster_level_upgrade_parse_already_current",
+       "line": 853,
+       "lines": [
+        {
+         "text": "    assert obj.dry_run",
+         "line": 857
+        },
+        {
+         "text": "    assert obj.status == \"already_current\"",
+         "line": 858
+        },
+        {
+         "text": "    assert obj.old_level == backend.ClusterFunctionalLevel(major=1, minor=0)",
+         "line": 859
+        },
+        {
+         "text": "    assert obj.new_level is None",
+         "line": 860
+        }
+       ],
+       "found": true,
+       "level": "unit",
+       "through": ""
+      },
+      {
+       "path": "tests/test_grpc_server.py",
+       "name": "test_cluster_level_upgrade_parse_dry_run_ok",
+       "line": 865,
+       "lines": [
+        {
+         "text": "    assert obj.dry_run",
+         "line": 869
+        },
+        {
+         "text": "    assert obj.status == \"dry_run_ok\"",
+         "line": 870
+        },
+        {
+         "text": "    assert obj.old_level == backend.ClusterFunctionalLevel(major=1, minor=0)",
+         "line": 871
+        },
+        {
+         "text": "    assert obj.new_level == backend.ClusterFunctionalLevel(major=2, minor=0)",
+         "line": 872
+        }
+       ],
+       "found": true,
+       "level": "unit",
+       "through": ""
+      }
+     ],
+     "coverage": "partial",
+     "missing": "Not tested: apply=false makes Samba do only a test run. Weakly tested: Upgrade available: dry_run true, DRY_RUN_OK, old_level and new_level (The reply could carry another status code or lack new_level, as only the parsing is tested)."
+    },
+    {
+     "kind": "precondition",
+     "owner": "rpc SambaControl.UpgradeClusterLevel",
+     "change": "added",
+     "text": "The server must not be read-only and the client must pass a check that grants the MODIFY level, even for a dry run.",
+     "before": "",
+     "on_violation": "The call fails with UNAUTHENTICATED and \"Client not permitted\", and no upgrade is attempted.",
+     "path": "sambacc/grpc/server.py",
+     "side": "new",
+     "level": "process",
+     "clients": "",
+     "code": "            name=\"UpgradeClusterLevel\",",
+     "line": 536,
+     "follows": false,
+     "cases": [
+      {
+       "text": "Refusal has status UNAUTHENTICATED",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      },
+      {
+       "text": "Refusal has the text \"Client not permitted\"",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      },
+      {
+       "text": "No upgrade is attempted after a refusal",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      },
+      {
+       "text": "A read-only server refuses the call",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      },
+      {
+       "text": "A client that no checker grants MODIFY is refused",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      }
+     ],
+     "tests": [],
+     "coverage": "none",
+     "missing": "Not tested: Refusal has status UNAUTHENTICATED; Refusal has the text \"Client not permitted\"; No upgrade is attempted after a refusal; A read-only server refuses the call; A client that no checker grants MODIFY is refused."
+    },
+    {
+     "kind": "postcondition",
+     "owner": "rpc SambaControl.UpgradeClusterLevel",
+     "change": "added",
+     "text": "If Samba reports that the upgrade failed, the call still succeeds, with status ERROR and the failing node and its error in error_vnn and error_status, which are 0 and empty if Samba named none.",
+     "before": "",
+     "on_violation": "",
+     "path": "sambacc/grpc/conversions.py",
+     "side": "new",
+     "level": "process",
+     "clients": "",
+     "code": "        error_vnn=result.error_vnn or 0,",
+     "line": 173,
+     "follows": false,
+     "cases": [
+      {
+       "text": "Reply has status ERROR",
+       "weak": "The reply could carry another status code, as only the parsing is tested.",
+       "checked": "partial",
+       "tests": [
+        {
+         "path": "tests/test_grpc_server.py",
+         "name": "test_cluster_level_upgrade_parse_error",
+         "line": 885,
+         "lines": [
+          {
+           "text": "    assert obj.status == \"error\"",
+           "line": 890
+          }
+         ],
+         "found": true,
+         "level": "unit",
+         "through": ""
+        }
+       ]
+      },
+      {
+       "text": "Reply names the failing node and its error",
+       "weak": "The two fields could be missing from the reply, as only the parsing is tested.",
+       "checked": "partial",
+       "tests": [
+        {
+         "path": "tests/test_grpc_server.py",
+         "name": "test_cluster_level_upgrade_parse_error",
+         "line": 885,
+         "lines": [
+          {
+           "text": "    assert obj.error_vnn == 2",
+           "line": 893
+          },
+          {
+           "text": "    assert obj.error_status == \"NT_STATUS_UNSUCCESSFUL\"",
+           "line": 894
+          }
+         ],
+         "found": true,
+         "level": "unit",
+         "through": ""
+        }
+       ]
+      }
+     ],
+     "tests": [
+      {
+       "path": "tests/test_grpc_server.py",
+       "name": "test_cluster_level_upgrade_parse_error",
+       "line": 885,
+       "lines": [
+        {
+         "text": "    assert obj.status == \"error\"",
+         "line": 890
+        },
+        {
+         "text": "    assert obj.error_vnn == 2",
+         "line": 893
+        },
+        {
+         "text": "    assert obj.error_status == \"NT_STATUS_UNSUCCESSFUL\"",
+         "line": 894
+        }
+       ],
+       "found": true,
+       "level": "unit",
+       "through": ""
+      }
+     ],
+     "coverage": "partial",
+     "missing": "Weakly tested: Reply has status ERROR (The reply could carry another status code, as only the parsing is tested). Weakly tested: Reply names the failing node and its error (The two fields could be missing from the reply, as only the parsing is tested)."
+    },
+    {
+     "kind": "postcondition",
+     "owner": "rpc SambaControl.UpgradeClusterLevel",
+     "change": "added",
+     "text": "If Samba reports an outcome that the server does not know, the call succeeds with status UNKNOWN and Samba's own word for it in unknown_status, which is empty for every known outcome.",
+     "before": "",
+     "on_violation": "",
+     "path": "sambacc/grpc/conversions.py",
+     "side": "new",
+     "level": "process",
+     "clients": "",
+     "code": "        unknown_status=result.status if unknown else \"\",",
+     "line": 170,
+     "follows": false,
+     "cases": [
+      {
+       "text": "Unknown outcome gives status UNKNOWN",
+       "weak": "",
+       "checked": "full",
+       "tests": [
+        {
+         "path": "tests/test_grpc_server.py",
+         "name": "test_upgrade_cluster_level_unknown_status",
+         "line": 333,
+         "lines": [
+          {
+           "text": "    assert rsp.status == _pb.CLUSTER_LEVEL_UPGRADE_STATUS_UNKNOWN",
+           "line": 347
+          }
+         ],
+         "found": true,
+         "level": "component",
+         "through": "rsp = client.UpgradeClusterLevel("
+        }
+       ]
+      },
+      {
+       "text": "Unknown outcome puts Samba's word in unknown_status",
+       "weak": "",
+       "checked": "full",
+       "tests": [
+        {
+         "path": "tests/test_grpc_server.py",
+         "name": "test_upgrade_cluster_level_unknown_status",
+         "line": 333,
+         "lines": [
+          {
+           "text": "    assert rsp.unknown_status == \"bogus\"",
+           "line": 348
+          }
+         ],
+         "found": true,
+         "level": "component",
+         "through": "rsp = client.UpgradeClusterLevel("
+        }
+       ]
+      },
+      {
+       "text": "Known outcome leaves unknown_status empty",
+       "weak": "",
+       "checked": "full",
+       "tests": [
+        {
+         "path": "tests/test_grpc_server.py",
+         "name": "test_upgrade_cluster_level",
+         "line": 315,
+         "lines": [
+          {
+           "text": "    assert rsp.unknown_status == \"\"",
+           "line": 329
+          }
+         ],
+         "found": true,
+         "level": "component",
+         "through": "rsp = client.UpgradeClusterLevel("
+        }
+       ]
+      }
+     ],
+     "tests": [
+      {
+       "path": "tests/test_grpc_server.py",
+       "name": "test_upgrade_cluster_level_unknown_status",
+       "line": 333,
+       "lines": [
+        {
+         "text": "    assert rsp.status == _pb.CLUSTER_LEVEL_UPGRADE_STATUS_UNKNOWN",
+         "line": 347
+        },
+        {
+         "text": "    assert rsp.unknown_status == \"bogus\"",
+         "line": 348
+        }
+       ],
+       "found": true,
+       "level": "component",
+       "through": "rsp = client.UpgradeClusterLevel("
+      },
+      {
+       "path": "tests/test_grpc_server.py",
+       "name": "test_upgrade_cluster_level",
+       "line": 315,
+       "lines": [
+        {
+         "text": "    assert rsp.unknown_status == \"\"",
+         "line": 329
+        }
+       ],
+       "found": true,
+       "level": "component",
+       "through": "rsp = client.UpgradeClusterLevel("
+      }
+     ],
+     "coverage": "full",
+     "missing": ""
+    },
+    {
+     "kind": "postcondition",
+     "owner": "rpc SambaControl.UpgradeClusterLevel",
+     "change": "added",
+     "text": "If Samba gives no usable upgrade report, the call fails with UNKNOWN and \"Unexpected server error\" without the reason, or with NOT_FOUND if the `net` command is not installed.",
+     "before": "",
+     "on_violation": "",
+     "path": "sambacc/grpc/backend.py",
+     "side": "new",
+     "level": "process",
+     "clients": "",
+     "code": "        except (ValueError, KeyError) as err:",
+     "line": 817,
+     "follows": false,
+     "cases": [
+      {
+       "text": "Output without a usable report gives status UNKNOWN",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      },
+      {
+       "text": "That failure has the text \"Unexpected server error\"",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      },
+      {
+       "text": "Missing `net` command gives NOT_FOUND",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      }
+     ],
+     "tests": [],
+     "coverage": "none",
+     "missing": "Not tested: Output without a usable report gives status UNKNOWN; That failure has the text \"Unexpected server error\"; Missing `net` command gives NOT_FOUND."
+    },
+    {
+     "kind": "precondition",
+     "owner": "ControlService",
+     "change": "added",
+     "text": "The backend that is passed in must offer upgrade_cluster_level(apply), which returns a ClusterLevelUpgradeResult.",
+     "before": "",
+     "on_violation": "The service can be created, but each UpgradeClusterLevel call fails with UNKNOWN and \"Unexpected server error\".",
+     "path": "sambacc/grpc/server.py",
+     "side": "new",
+     "level": "code",
+     "clients": "",
+     "code": "    def upgrade_cluster_level(",
+     "line": 95,
+     "follows": false,
+     "cases": [
+      {
+       "text": "Call on a backend without the method fails with UNKNOWN",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      }
+     ],
+     "tests": [],
+     "coverage": "none",
+     "missing": "Not tested: Call on a backend without the method fails with UNKNOWN."
+    }
+   ],
+   "untested": "",
+   "parts": [
+    {
+     "id": "p1",
+     "note": "Type of the old and new level in the result."
+    },
+    {
+     "id": "p7",
+     "note": "Backend form of the upgrade report; status stays the raw Samba string."
+    },
+    {
+     "id": "p8",
+     "note": "Requires only dry_run and status, and treats every other key as optional."
+    },
+    {
+     "id": "p11",
+     "note": "Builds the error text, which reaches only the server log and not the client."
+    },
+    {
+     "id": "p15",
+     "note": "Runs `net clusterlevel upgrade` with --apply or --test and parses its report."
+    },
+    {
+     "id": "p18",
+     "note": "Leaves a level unset in the reply when Samba did not report it."
+    },
+    {
+     "id": "p23",
+     "note": "Maps the Samba status string to the enum and keeps the raw string if it is not known."
+    },
+    {
+     "id": "p41",
+     "note": ""
+    },
+    {
+     "id": "p45",
+     "note": "apply is false unless the client sets it, so the default is a dry run."
+    },
+    {
+     "id": "p46",
+     "note": ""
+    },
+    {
+     "id": "p47",
+     "note": ""
+    },
+    {
+     "id": "p53",
+     "note": ""
+    },
+    {
+     "id": "p57",
+     "note": "Adds the method to what a backend must offer."
+    },
+    {
+     "id": "p61",
+     "note": "Handler, which requires the MODIFY level."
+    },
+    {
+     "id": "p63",
+     "note": ""
+    },
+    {
+     "id": "p66",
+     "note": "Ignores the apply argument, so no test sees whether it is passed on."
+    },
+    {
+     "id": "p70",
+     "note": ""
+    },
+    {
+     "id": "p71",
+     "note": ""
+    },
+    {
+     "id": "p73",
+     "note": ""
+    },
+    {
+     "id": "p80",
+     "note": ""
+    },
+    {
+     "id": "p81",
+     "note": ""
+    },
+    {
+     "id": "p82",
+     "note": ""
+    },
+    {
+     "id": "p83",
+     "note": ""
+    },
+    {
+     "id": "p85",
+     "note": ""
+    },
+    {
+     "id": "p86",
+     "note": ""
+    },
+    {
+     "id": "p87",
+     "note": ""
+    },
+    {
+     "id": "p88",
+     "note": ""
+    }
+   ],
+   "problems": [],
+   "hard_parts": [
+    {
+     "path": "sambacc/grpc/backend.py",
+     "line": 816,
+     "code": "            return ClusterLevelUpgradeResult.parse_upgrade(stdout)",
+     "explanation": "Unlike the three sibling methods, this one does not test the exit code before parsing. Any output with dry_run and status counts as a result whatever the exit code, so that a report with status \"error\" reaches the client; the exit code is used only in the message when parsing fails."
+    }
+   ]
+  },
+  {
+   "id": "c2",
+   "title": "New calls report active, per-node and supported cluster functional levels",
+   "summary": "Adds three read-only gRPC calls: GetActiveClusterLevel, GetClusterLevelDetails and GetClusterLevelFeatures. Each runs a `net clusterlevel` command and returns its JSON report as a message. They need only the READ level, so they also work on a read-only server.",
+   "conditions": [
+    {
+     "kind": "postcondition",
+     "owner": "rpc SambaControl.GetClusterLevelDetails",
+     "change": "added",
+     "text": "The call returns the active level, each node's number and supported ranges, whether an upgrade is possible now, and highest_level, which is set only if Samba reports a higher level, even when not all nodes support it yet.",
+     "before": "",
+     "on_violation": "",
+     "path": "sambacc/grpc/conversions.py",
+     "side": "new",
+     "level": "process",
+     "clients": "",
+     "code": "def cluster_level_info(info: rbe.ClusterLevelInfo) -> pb.ClusterLevelInfo:",
+     "line": 143,
+     "follows": false,
+     "cases": [
+      {
+       "text": "Reply has the active level",
+       "weak": "",
+       "checked": "full",
+       "tests": [
+        {
+         "path": "tests/test_grpc_server.py",
+         "name": "test_get_cluster_level_details",
+         "line": 296,
+         "lines": [
+          {
+           "text": "    assert rsp.active_level.major == 1",
+           "line": 309
+          },
+          {
+           "text": "    assert rsp.active_level.minor == 0",
+           "line": 310
+          }
+         ],
+         "found": true,
+         "level": "component",
+         "through": "rsp = client.GetClusterLevelDetails("
+        },
+        {
+         "path": "tests/test_grpc_server.py",
+         "name": "test_cluster_level_parse_showall",
+         "line": 794,
+         "lines": [
+          {
+           "text": "    assert obj.active_level == backend.ClusterFunctionalLevel(major=1, minor=0)",
+           "line": 801
+          },
+          {
+           "text": "    assert pbobj.active_level.major == 1",
+           "line": 812
+          },
+          {
+           "text": "    assert pbobj.active_level.minor == 0",
+           "line": 813
+          }
+         ],
+         "found": true,
+         "level": "unit",
+         "through": ""
+        }
+       ]
+      },
+      {
+       "text": "Reply has every node with its number and supported ranges",
+       "weak": "Node numbers or ranges could be wrong in the reply, where only the number of nodes is checked.",
+       "checked": "partial",
+       "tests": [
+        {
+         "path": "tests/test_grpc_server.py",
+         "name": "test_get_cluster_level_details",
+         "line": 296,
+         "lines": [
+          {
+           "text": "    assert len(rsp.nodes) == 3",
+           "line": 311
+          }
+         ],
+         "found": true,
+         "level": "component",
+         "through": "rsp = client.GetClusterLevelDetails("
+        },
+        {
+         "path": "tests/test_grpc_server.py",
+         "name": "test_cluster_level_parse_showall",
+         "line": 794,
+         "lines": [
+          {
+           "text": "    assert len(obj.nodes) == 3",
+           "line": 802
+          },
+          {
+           "text": "    assert obj.nodes[0].pnn == 0",
+           "line": 803
+          },
+          {
+           "text": "    assert obj.nodes[0].supported_ranges == [",
+           "line": 804
+          },
+          {
+           "text": "    assert len(pbobj.nodes) == 3",
+           "line": 814
+          }
+         ],
+         "found": true,
+         "level": "unit",
+         "through": ""
+        }
+       ]
+      },
+      {
+       "text": "upgrade_possible is true when Samba says so, and false otherwise",
+       "weak": "The reply could always say false, as true is only checked after parsing.",
+       "checked": "partial",
+       "tests": [
+        {
+         "path": "tests/test_grpc_server.py",
+         "name": "test_get_cluster_level_details",
+         "line": 296,
+         "lines": [
+          {
+           "text": "    assert not rsp.upgrade_possible",
+           "line": 312
+          }
+         ],
+         "found": true,
+         "level": "component",
+         "through": "rsp = client.GetClusterLevelDetails("
+        },
+        {
+         "path": "tests/test_grpc_server.py",
+         "name": "test_cluster_level_parse_showall_upgrade_possible",
+         "line": 818,
+         "lines": [
+          {
+           "text": "    assert obj.upgrade_possible",
+           "line": 824
+          }
+         ],
+         "found": true,
+         "level": "unit",
+         "through": ""
+        },
+        {
+         "path": "tests/test_grpc_server.py",
+         "name": "test_cluster_level_parse_showall_nodes_disagree",
+         "line": 830,
+         "lines": [
+          {
+           "text": "    assert not obj.upgrade_possible",
+           "line": 837
+          }
+         ],
+         "found": true,
+         "level": "unit",
+         "through": ""
+        }
+       ]
+      },
+      {
+       "text": "highest_level is set when a higher level exists, even if not yet possible",
+       "weak": "The reply could lack highest_level, as only the parsing is tested.",
+       "checked": "partial",
+       "tests": [
+        {
+         "path": "tests/test_grpc_server.py",
+         "name": "test_cluster_level_parse_showall_upgrade_possible",
+         "line": 818,
+         "lines": [
+          {
+           "text": "    assert obj.highest_level == backend.ClusterFunctionalLevel(",
+           "line": 825
+          }
+         ],
+         "found": true,
+         "level": "unit",
+         "through": ""
+        },
+        {
+         "path": "tests/test_grpc_server.py",
+         "name": "test_cluster_level_parse_showall_nodes_disagree",
+         "line": 830,
+         "lines": [
+          {
+           "text": "    assert obj.highest_level == backend.ClusterFunctionalLevel(",
+           "line": 838
+          }
+         ],
+         "found": true,
+         "level": "unit",
+         "through": ""
+        }
+       ]
+      },
+      {
+       "text": "highest_level is unset when Samba reports none",
+       "weak": "The reply could have highest_level set to 0.0, as only the parsing is tested.",
+       "checked": "partial",
+       "tests": [
+        {
+         "path": "tests/test_grpc_server.py",
+         "name": "test_cluster_level_parse_showall",
+         "line": 794,
+         "lines": [
+          {
+           "text": "    assert obj.highest_level is None",
+           "line": 808
+          }
+         ],
+         "found": true,
+         "level": "unit",
+         "through": ""
+        }
+       ]
+      }
+     ],
+     "tests": [
+      {
+       "path": "tests/test_grpc_server.py",
+       "name": "test_get_cluster_level_details",
+       "line": 296,
+       "lines": [
+        {
+         "text": "    assert rsp.active_level.major == 1",
+         "line": 309
+        },
+        {
+         "text": "    assert rsp.active_level.minor == 0",
+         "line": 310
+        },
+        {
+         "text": "    assert len(rsp.nodes) == 3",
+         "line": 311
+        },
+        {
+         "text": "    assert not rsp.upgrade_possible",
+         "line": 312
+        }
+       ],
+       "found": true,
+       "level": "component",
+       "through": "rsp = client.GetClusterLevelDetails("
+      },
+      {
+       "path": "tests/test_grpc_server.py",
+       "name": "test_cluster_level_parse_showall",
+       "line": 794,
+       "lines": [
+        {
+         "text": "    assert obj.active_level == backend.ClusterFunctionalLevel(major=1, minor=0)",
+         "line": 801
+        },
+        {
+         "text": "    assert pbobj.active_level.major == 1",
+         "line": 812
+        },
+        {
+         "text": "    assert pbobj.active_level.minor == 0",
+         "line": 813
+        },
+        {
+         "text": "    assert len(obj.nodes) == 3",
+         "line": 802
+        },
+        {
+         "text": "    assert obj.nodes[0].pnn == 0",
+         "line": 803
+        },
+        {
+         "text": "    assert obj.nodes[0].supported_ranges == [",
+         "line": 804
+        },
+        {
+         "text": "    assert len(pbobj.nodes) == 3",
+         "line": 814
+        },
+        {
+         "text": "    assert obj.highest_level is None",
+         "line": 808
+        }
+       ],
+       "found": true,
+       "level": "unit",
+       "through": ""
+      },
+      {
+       "path": "tests/test_grpc_server.py",
+       "name": "test_cluster_level_parse_showall_upgrade_possible",
+       "line": 818,
+       "lines": [
+        {
+         "text": "    assert obj.upgrade_possible",
+         "line": 824
+        },
+        {
+         "text": "    assert obj.highest_level == backend.ClusterFunctionalLevel(",
+         "line": 825
+        }
+       ],
+       "found": true,
+       "level": "unit",
+       "through": ""
+      },
+      {
+       "path": "tests/test_grpc_server.py",
+       "name": "test_cluster_level_parse_showall_nodes_disagree",
+       "line": 830,
+       "lines": [
+        {
+         "text": "    assert not obj.upgrade_possible",
+         "line": 837
+        },
+        {
+         "text": "    assert obj.highest_level == backend.ClusterFunctionalLevel(",
+         "line": 838
+        }
+       ],
+       "found": true,
+       "level": "unit",
+       "through": ""
+      }
+     ],
+     "coverage": "partial",
+     "missing": "Weakly tested: Reply has every node with its number and supported ranges (Node numbers or ranges could be wrong in the reply, where only the number of nodes is checked). Weakly tested: upgrade_possible is true when Samba says so, and false otherwise (The reply could always say false, as true is only checked after parsing). Weakly tested: highest_level is set when a higher level exists, even if not yet possible (The reply could lack highest_level, as only the parsing is tested). Weakly tested: highest_level is unset when Samba reports none (The reply could have highest_level set to 0.0, as only the parsing is tested)."
+    },
+    {
+     "kind": "postcondition",
+     "owner": "rpc SambaControl.GetActiveClusterLevel",
+     "change": "added",
+     "text": "The call returns the major and minor number of the cluster's active functional level, without detail about nodes.",
+     "before": "",
+     "on_violation": "",
+     "path": "sambacc/grpc/backend.py",
+     "side": "new",
+     "level": "process",
+     "clients": "",
+     "code": "        cmd = sambacc.samba_cmds.net[\"clusterlevel\", \"show\", \"--json\"]",
+     "line": 770,
+     "follows": false,
+     "cases": [
+      {
+       "text": "Reply has the major and minor number of the active level",
+       "weak": "",
+       "checked": "full",
+       "tests": [
+        {
+         "path": "tests/test_grpc_server.py",
+         "name": "test_get_active_cluster_level",
+         "line": 281,
+         "lines": [
+          {
+           "text": "    assert rsp.major == 1",
+           "line": 292
+          },
+          {
+           "text": "    assert rsp.minor == 0",
+           "line": 293
+          }
+         ],
+         "found": true,
+         "level": "component",
+         "through": "rsp = client.GetActiveClusterLevel(_pb.GetActiveClusterLevelRequest())"
+        },
+        {
+         "path": "tests/test_grpc_server.py",
+         "name": "test_cluster_level_parse_show",
+         "line": 789,
+         "lines": [
+          {
+           "text": "    assert obj == backend.ClusterFunctionalLevel(major=1, minor=0)",
+           "line": 791
+          }
+         ],
+         "found": true,
+         "level": "unit",
+         "through": ""
+        }
+       ]
+      }
+     ],
+     "tests": [
+      {
+       "path": "tests/test_grpc_server.py",
+       "name": "test_get_active_cluster_level",
+       "line": 281,
+       "lines": [
+        {
+         "text": "    assert rsp.major == 1",
+         "line": 292
+        },
+        {
+         "text": "    assert rsp.minor == 0",
+         "line": 293
+        }
+       ],
+       "found": true,
+       "level": "component",
+       "through": "rsp = client.GetActiveClusterLevel(_pb.GetActiveClusterLevelRequest())"
+      },
+      {
+       "path": "tests/test_grpc_server.py",
+       "name": "test_cluster_level_parse_show",
+       "line": 789,
+       "lines": [
+        {
+         "text": "    assert obj == backend.ClusterFunctionalLevel(major=1, minor=0)",
+         "line": 791
+        }
+       ],
+       "found": true,
+       "level": "unit",
+       "through": ""
+      }
+     ],
+     "coverage": "full",
+     "missing": ""
+    },
+    {
+     "kind": "postcondition",
+     "owner": "rpc SambaControl.GetClusterLevelFeatures",
+     "change": "added",
+     "text": "The call returns what this node alone supports: whether it has cluster support, its supported ranges, and its ctdb socket and protocol, which are unset if Samba does not report them.",
+     "before": "",
+     "on_violation": "",
+     "path": "sambacc/grpc/conversions.py",
+     "side": "new",
+     "level": "process",
+     "clients": "",
+     "code": "        ctdb_socket=features.ctdb_socket,",
+     "line": 183,
+     "follows": false,
+     "cases": [
+      {
+       "text": "Reply has cluster_support",
+       "weak": "",
+       "checked": "full",
+       "tests": [
+        {
+         "path": "tests/test_grpc_server.py",
+         "name": "test_get_cluster_level_features",
+         "line": 351,
+         "lines": [
+          {
+           "text": "    assert rsp.cluster_support",
+           "line": 361
+          }
+         ],
+         "found": true,
+         "level": "component",
+         "through": "rsp = client.GetClusterLevelFeatures(_pb.ClusterLevelFeaturesRequest())"
+        },
+        {
+         "path": "tests/test_grpc_server.py",
+         "name": "test_cluster_level_features_parse",
+         "line": 897,
+         "lines": [
+          {
+           "text": "    assert obj.cluster_support",
+           "line": 899
+          }
+         ],
+         "found": true,
+         "level": "unit",
+         "through": ""
+        }
+       ]
+      },
+      {
+       "text": "Reply has the ctdb socket and protocol",
+       "weak": "",
+       "checked": "full",
+       "tests": [
+        {
+         "path": "tests/test_grpc_server.py",
+         "name": "test_get_cluster_level_features",
+         "line": 351,
+         "lines": [
+          {
+           "text": "    assert rsp.ctdb_socket == \"/run/samba/ctdb/ctdbd.socket\"",
+           "line": 362
+          },
+          {
+           "text": "    assert rsp.ctdb_protocol == 1",
+           "line": 363
+          }
+         ],
+         "found": true,
+         "level": "component",
+         "through": "rsp = client.GetClusterLevelFeatures(_pb.ClusterLevelFeaturesRequest())"
+        },
+        {
+         "path": "tests/test_grpc_server.py",
+         "name": "test_cluster_level_features_parse",
+         "line": 897,
+         "lines": [
+          {
+           "text": "    assert obj.ctdb_socket == \"/run/samba/ctdb/ctdbd.socket\"",
+           "line": 900
+          },
+          {
+           "text": "    assert obj.ctdb_protocol == 1",
+           "line": 901
+          }
+         ],
+         "found": true,
+         "level": "unit",
+         "through": ""
+        }
+       ]
+      },
+      {
+       "text": "Reply has the supported ranges",
+       "weak": "The numbers of a range could be wrong in the reply, where only the number of ranges is checked.",
+       "checked": "partial",
+       "tests": [
+        {
+         "path": "tests/test_grpc_server.py",
+         "name": "test_get_cluster_level_features",
+         "line": 351,
+         "lines": [
+          {
+           "text": "    assert len(rsp.supported_ranges) == 1",
+           "line": 364
+          }
+         ],
+         "found": true,
+         "level": "component",
+         "through": "rsp = client.GetClusterLevelFeatures(_pb.ClusterLevelFeaturesRequest())"
+        },
+        {
+         "path": "tests/test_grpc_server.py",
+         "name": "test_cluster_level_features_parse",
+         "line": 897,
+         "lines": [
+          {
+           "text": "    assert obj.supported_ranges == [",
+           "line": 902
+          }
+         ],
+         "found": true,
+         "level": "unit",
+         "through": ""
+        }
+       ]
+      },
+      {
+       "text": "ctdb socket and protocol are unset when Samba does not report them",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      }
+     ],
+     "tests": [
+      {
+       "path": "tests/test_grpc_server.py",
+       "name": "test_get_cluster_level_features",
+       "line": 351,
+       "lines": [
+        {
+         "text": "    assert rsp.cluster_support",
+         "line": 361
+        },
+        {
+         "text": "    assert rsp.ctdb_socket == \"/run/samba/ctdb/ctdbd.socket\"",
+         "line": 362
+        },
+        {
+         "text": "    assert rsp.ctdb_protocol == 1",
+         "line": 363
+        },
+        {
+         "text": "    assert len(rsp.supported_ranges) == 1",
+         "line": 364
+        }
+       ],
+       "found": true,
+       "level": "component",
+       "through": "rsp = client.GetClusterLevelFeatures(_pb.ClusterLevelFeaturesRequest())"
+      },
+      {
+       "path": "tests/test_grpc_server.py",
+       "name": "test_cluster_level_features_parse",
+       "line": 897,
+       "lines": [
+        {
+         "text": "    assert obj.cluster_support",
+         "line": 899
+        },
+        {
+         "text": "    assert obj.ctdb_socket == \"/run/samba/ctdb/ctdbd.socket\"",
+         "line": 900
+        },
+        {
+         "text": "    assert obj.ctdb_protocol == 1",
+         "line": 901
+        },
+        {
+         "text": "    assert obj.supported_ranges == [",
+         "line": 902
+        }
+       ],
+       "found": true,
+       "level": "unit",
+       "through": ""
+      }
+     ],
+     "coverage": "partial",
+     "missing": "Not tested: ctdb socket and protocol are unset when Samba does not report them. Weakly tested: Reply has the supported ranges (The numbers of a range could be wrong in the reply, where only the number of ranges is checked)."
+    },
+    {
+     "kind": "postcondition",
+     "owner": "rpcs GetActiveClusterLevel, GetClusterLevelDetails and GetClusterLevelFeatures of SambaControl",
+     "change": "added",
+     "text": "If Samba fails or gives no usable report, each of the three calls fails with UNKNOWN and \"Unexpected server error\" without the reason, or with NOT_FOUND if the `net` command is not installed.",
+     "before": "",
+     "on_violation": "",
+     "path": "sambacc/grpc/backend.py",
+     "side": "new",
+     "level": "process",
+     "clients": "",
+     "code": "                f\"net clusterlevel showall error: {proc.returncode}: \"",
+     "line": 795,
+     "follows": false,
+     "cases": [
+      {
+       "text": "GetActiveClusterLevel fails with UNKNOWN when the Samba command fails",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      },
+      {
+       "text": "GetClusterLevelDetails fails with UNKNOWN when the Samba command fails",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      },
+      {
+       "text": "GetClusterLevelFeatures fails with UNKNOWN when the Samba command fails",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      },
+      {
+       "text": "Unusable Samba output makes the call fail instead of returning defaults",
+       "weak": "GetActiveClusterLevel or GetClusterLevelFeatures could return defaults, as only the parsing for GetClusterLevelDetails is tested.",
+       "checked": "partial",
+       "tests": [
+        {
+         "path": "tests/test_grpc_server.py",
+         "name": "test_cluster_level_parse_showall_invalid_json",
+         "line": 843,
+         "lines": [
+          {
+           "text": "    with pytest.raises(ValueError):",
+           "line": 844
+          }
+         ],
+         "found": true,
+         "level": "unit",
+         "through": ""
+        },
+        {
+         "path": "tests/test_grpc_server.py",
+         "name": "test_cluster_level_parse_showall_no_active_level",
+         "line": 848,
+         "lines": [
+          {
+           "text": "    with pytest.raises(KeyError):",
+           "line": 849
+          }
+         ],
+         "found": true,
+         "level": "unit",
+         "through": ""
+        }
+       ]
+      },
+      {
+       "text": "Missing `net` command gives NOT_FOUND",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      }
+     ],
+     "tests": [
+      {
+       "path": "tests/test_grpc_server.py",
+       "name": "test_cluster_level_parse_showall_invalid_json",
+       "line": 843,
+       "lines": [
+        {
+         "text": "    with pytest.raises(ValueError):",
+         "line": 844
+        }
+       ],
+       "found": true,
+       "level": "unit",
+       "through": ""
+      },
+      {
+       "path": "tests/test_grpc_server.py",
+       "name": "test_cluster_level_parse_showall_no_active_level",
+       "line": 848,
+       "lines": [
+        {
+         "text": "    with pytest.raises(KeyError):",
+         "line": 849
+        }
+       ],
+       "found": true,
+       "level": "unit",
+       "through": ""
+      }
+     ],
+     "coverage": "partial",
+     "missing": "Not tested: GetActiveClusterLevel fails with UNKNOWN when the Samba command fails; GetClusterLevelDetails fails with UNKNOWN when the Samba command fails; GetClusterLevelFeatures fails with UNKNOWN when the Samba command fails; Missing `net` command gives NOT_FOUND. Weakly tested: Unusable Samba output makes the call fail instead of returning defaults (GetActiveClusterLevel or GetClusterLevelFeatures could return defaults, as only the parsing for GetClusterLevelDetails is tested)."
+    },
+    {
+     "kind": "precondition",
+     "owner": "ControlService",
+     "change": "added",
+     "text": "The backend that is passed in must offer get_active_cluster_level(), get_cluster_level_details() and cluster_level_features().",
+     "before": "",
+     "on_violation": "The service can be created, but each call that needs a missing method fails with UNKNOWN and \"Unexpected server error\".",
+     "path": "sambacc/grpc/server.py",
+     "side": "new",
+     "level": "code",
+     "clients": "",
+     "code": "    def get_cluster_level_details(self) -> rbe.ClusterLevelInfo: ...",
+     "line": 93,
+     "follows": false,
+     "cases": [
+      {
+       "text": "Call on a backend without the method fails with UNKNOWN",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      }
+     ],
+     "tests": [],
+     "coverage": "none",
+     "missing": "Not tested: Call on a backend without the method fails with UNKNOWN."
+    }
+   ],
+   "untested": "",
+   "parts": [
+    {
+     "id": "p1",
+     "note": "A major.minor level, used in all level results."
+    },
+    {
+     "id": "p2",
+     "note": ""
+    },
+    {
+     "id": "p3",
+     "note": ""
+    },
+    {
+     "id": "p4",
+     "note": ""
+    },
+    {
+     "id": "p5",
+     "note": ""
+    },
+    {
+     "id": "p6",
+     "note": "Requires active_level; missing nodes become an empty list and a missing upgrade_possible becomes false."
+    },
+    {
+     "id": "p9",
+     "note": ""
+    },
+    {
+     "id": "p10",
+     "note": "Requires cluster_support and treats the ctdb values as optional."
+    },
+    {
+     "id": "p11",
+     "note": "Builds the error text, which reaches only the server log and not the client."
+    },
+    {
+     "id": "p12",
+     "note": ""
+    },
+    {
+     "id": "p13",
+     "note": "Runs `net clusterlevel show`."
+    },
+    {
+     "id": "p14",
+     "note": "Runs `net clusterlevel showall`."
+    },
+    {
+     "id": "p16",
+     "note": "Runs `net clusterlevel features`."
+    },
+    {
+     "id": "p17",
+     "note": ""
+    },
+    {
+     "id": "p18",
+     "note": "Leaves highest_level unset in the reply when Samba did not report it."
+    },
+    {
+     "id": "p19",
+     "note": ""
+    },
+    {
+     "id": "p20",
+     "note": ""
+    },
+    {
+     "id": "p21",
+     "note": ""
+    },
+    {
+     "id": "p22",
+     "note": ""
+    },
+    {
+     "id": "p24",
+     "note": "Passes None for a missing ctdb value, which leaves the optional field unset."
+    },
+    {
+     "id": "p38",
+     "note": ""
+    },
+    {
+     "id": "p39",
+     "note": ""
+    },
+    {
+     "id": "p40",
+     "note": ""
+    },
+    {
+     "id": "p41",
+     "note": ""
+    },
+    {
+     "id": "p42",
+     "note": ""
+    },
+    {
+     "id": "p43",
+     "note": ""
+    },
+    {
+     "id": "p44",
+     "note": ""
+    },
+    {
+     "id": "p48",
+     "note": ""
+    },
+    {
+     "id": "p49",
+     "note": "The two ctdb fields are optional, so a client can tell a missing value from an empty one."
+    },
+    {
+     "id": "p50",
+     "note": ""
+    },
+    {
+     "id": "p51",
+     "note": ""
+    },
+    {
+     "id": "p52",
+     "note": ""
+    },
+    {
+     "id": "p54",
+     "note": ""
+    },
+    {
+     "id": "p55",
+     "note": "This and the next two add methods to what a backend must offer."
+    },
+    {
+     "id": "p56",
+     "note": ""
+    },
+    {
+     "id": "p58",
+     "note": ""
+    },
+    {
+     "id": "p59",
+     "note": ""
+    },
+    {
+     "id": "p60",
+     "note": ""
+    },
+    {
+     "id": "p62",
+     "note": ""
+    },
+    {
+     "id": "p63",
+     "note": ""
+    },
+    {
+     "id": "p64",
+     "note": ""
+    },
+    {
+     "id": "p65",
+     "note": ""
+    },
+    {
+     "id": "p67",
+     "note": ""
+    },
+    {
+     "id": "p68",
+     "note": ""
+    },
+    {
+     "id": "p69",
+     "note": ""
+    },
+    {
+     "id": "p72",
+     "note": ""
+    },
+    {
+     "id": "p73",
+     "note": ""
+    },
+    {
+     "id": "p74",
+     "note": ""
+    },
+    {
+     "id": "p75",
+     "note": ""
+    },
+    {
+     "id": "p76",
+     "note": ""
+    },
+    {
+     "id": "p77",
+     "note": ""
+    },
+    {
+     "id": "p78",
+     "note": ""
+    },
+    {
+     "id": "p79",
+     "note": ""
+    },
+    {
+     "id": "p84",
+     "note": ""
+    },
+    {
+     "id": "p85",
+     "note": ""
+    },
+    {
+     "id": "p86",
+     "note": ""
+    },
+    {
+     "id": "p87",
+     "note": ""
+    },
+    {
+     "id": "p88",
+     "note": ""
+    }
+   ],
+   "problems": [],
+   "hard_parts": []
+  }
+ ],
+ "unexplained": [
+  "p25",
+  "p26",
+  "p27",
+  "p28",
+  "p29",
+  "p30",
+  "p31",
+  "p32",
+  "p33",
+  "p34",
+  "p35",
+  "p36",
+  "p37"
+ ],
+ "usage": {
+  "duration_ms": 107120,
+  "num_turns": 7,
+  "total_cost_usd": 0.7498174000000001,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 57000,
+   "cache_read_input_tokens": 40207,
+   "output_tokens": 14288,
+   "output_tokens_details": {
+    "thinking_tokens": 4579
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 57000,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 13634,
+     "cache_read_input_tokens": 34516,
+     "cache_creation_input_tokens": 28175,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 28175
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-6": {
+    "inputTokens": 4,
+    "outputTokens": 14288,
+    "cacheReadInputTokens": 40207,
+    "cacheCreationInputTokens": 57000,
+    "webSearchRequests": 0,
+    "costUSD": 0.7498174000000001,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 4579,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 57000,
+    "canonicalModel": "claude-opus-5-6",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  }
+ }
+}

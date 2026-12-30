@@ -1,0 +1,466 @@
+{
+ "run": {
+  "tool": "a740250",
+  "prompt": "822cc73658",
+  "code": "6e608160f3",
+  "model": "default"
+ },
+ "version": 5,
+ "base": "13cfaa2ab03d681dc27ee23ae7e675842f32e337",
+ "head": "11f2f30f0b9e07363dd6dfc8d62891c68ec7cc4b",
+ "not_analysed": [],
+ "parts": [
+  {
+   "id": "p1",
+   "path": "include/fmt/ranges.h",
+   "kind": "code",
+   "symbol": "range_formatter< T, Char, enable_if_t<conjunction<std::is_same<T, remove_cvref_t<T>>, is_formattable<T, Char>>::value>>",
+   "old": [
+    391,
+    391
+   ],
+   "new": null,
+   "what": ""
+  },
+  {
+   "id": "p2",
+   "path": "include/fmt/ranges.h",
+   "kind": "code",
+   "symbol": "range_formatter< T, Char, enable_if_t<conjunction<std::is_same<T, remove_cvref_t<T>>, is_formattable<T, Char>>::value>>::parse",
+   "old": [
+    416,
+    418
+   ],
+   "new": [
+    415,
+    415
+   ],
+   "what": ""
+  },
+  {
+   "id": "p3",
+   "path": "include/fmt/ranges.h",
+   "kind": "code",
+   "symbol": "range_formatter< T, Char, enable_if_t<conjunction<std::is_same<T, remove_cvref_t<T>>, is_formattable<T, Char>>::value>>::parse",
+   "old": [
+    429,
+    431
+   ],
+   "new": [
+    426,
+    426
+   ],
+   "what": ""
+  },
+  {
+   "id": "p4",
+   "path": "include/fmt/ranges.h",
+   "kind": "code",
+   "symbol": "range_formatter< T, Char, enable_if_t<conjunction<std::is_same<T, remove_cvref_t<T>>, is_formattable<T, Char>>::value>>::parse",
+   "old": [
+    434,
+    434
+   ],
+   "new": [
+    429,
+    429
+   ],
+   "what": ""
+  },
+  {
+   "id": "p5",
+   "path": "include/fmt/ranges.h",
+   "kind": "code",
+   "symbol": "range_formatter< T, Char, enable_if_t<conjunction<std::is_same<T, remove_cvref_t<T>>, is_formattable<T, Char>>::value>>::parse",
+   "old": [
+    436,
+    436
+   ],
+   "new": null,
+   "what": ""
+  },
+  {
+   "id": "p6",
+   "path": "include/fmt/ranges.h",
+   "kind": "code",
+   "symbol": "range_formatter< T, Char, enable_if_t<conjunction<std::is_same<T, remove_cvref_t<T>>, is_formattable<T, Char>>::value>>::parse",
+   "old": [
+    443,
+    443
+   ],
+   "new": null,
+   "what": ""
+  },
+  {
+   "id": "p7",
+   "path": "include/fmt/ranges.h",
+   "kind": "code",
+   "symbol": "range_formatter< T, Char, enable_if_t<conjunction<std::is_same<T, remove_cvref_t<T>>, is_formattable<T, Char>>::value>>::write_debug_string",
+   "old": [
+    458,
+    458
+   ],
+   "new": [
+    451,
+    451
+   ],
+   "what": ""
+  },
+  {
+   "id": "p8",
+   "path": "include/fmt/ranges.h",
+   "kind": "code",
+   "symbol": "range_formatter< T, Char, enable_if_t<conjunction<std::is_same<T, remove_cvref_t<T>>, is_formattable<T, Char>>::value>>::write_debug_string",
+   "old": [
+    460,
+    460
+   ],
+   "new": [
+    453,
+    453
+   ],
+   "what": ""
+  },
+  {
+   "id": "p9",
+   "path": "include/fmt/ranges.h",
+   "kind": "code",
+   "symbol": "range_formatter< T, Char, enable_if_t<conjunction<std::is_same<T, remove_cvref_t<T>>, is_formattable<T, Char>>::value>>::write_debug_string",
+   "old": [
+    462,
+    466
+   ],
+   "new": [
+    455,
+    457
+   ],
+   "what": ""
+  },
+  {
+   "id": "p10",
+   "path": "include/fmt/ranges.h",
+   "kind": "code",
+   "symbol": "range_formatter< T, Char, enable_if_t<conjunction<std::is_same<T, remove_cvref_t<T>>, is_formattable<T, Char>>::value>>::write_debug_string",
+   "old": [
+    468,
+    468
+   ],
+   "new": [
+    459,
+    459
+   ],
+   "what": ""
+  },
+  {
+   "id": "p11",
+   "path": "include/fmt/ranges.h",
+   "kind": "code",
+   "symbol": "range_formatter< T, Char, enable_if_t<conjunction<std::is_same<T, remove_cvref_t<T>>, is_formattable<T, Char>>::value>>::write_debug_string",
+   "old": [
+    470,
+    470
+   ],
+   "new": [
+    461,
+    461
+   ],
+   "what": ""
+  },
+  {
+   "id": "p12",
+   "path": "include/fmt/ranges.h",
+   "kind": "code",
+   "symbol": "range_formatter< T, Char, enable_if_t<conjunction<std::is_same<T, remove_cvref_t<T>>, is_formattable<T, Char>>::value>>::write_debug_string",
+   "old": [
+    472,
+    472
+   ],
+   "new": [
+    463,
+    463
+   ],
+   "what": ""
+  },
+  {
+   "id": "p13",
+   "path": "include/fmt/ranges.h",
+   "kind": "code",
+   "symbol": "range_formatter< T, Char, enable_if_t<conjunction<std::is_same<T, remove_cvref_t<T>>, is_formattable<T, Char>>::value>>::format",
+   "old": [
+    482,
+    484
+   ],
+   "new": [
+    473,
+    473
+   ],
+   "what": ""
+  },
+  {
+   "id": "p14",
+   "path": "include/fmt/ranges.h",
+   "kind": "code",
+   "symbol": "range_formatter< T, Char, enable_if_t<conjunction<std::is_same<T, remove_cvref_t<T>>, is_formattable<T, Char>>::value>>::format",
+   "old": [
+    491,
+    492
+   ],
+   "new": [
+    480,
+    480
+   ],
+   "what": ""
+  }
+ ],
+ "changes": [
+  {
+   "id": "c1",
+   "title": "Range elements reach their formatter as rvalues, not lvalues",
+   "summary": "range_formatter::format now passes the result of dereferencing the iterator straight to the element formatter, instead of first binding it to a named variable. For a range that yields temporaries or rvalue references, the element formatter now gets an rvalue where it used to get an lvalue. A formatter that takes its element by value therefore moves from it instead of copying.",
+   "conditions": [
+    {
+     "kind": "precondition",
+     "owner": "range_formatter::format",
+     "change": "added",
+     "text": "If dereferencing the range's iterator yields a temporary or an rvalue reference, the format method of the element's formatter must accept an rvalue, so it cannot take the element by non-const lvalue reference; this also applies to formatting such a range with fmt::format(\"{}\", range).",
+     "before": "The element formatter always got an lvalue, so a format method that takes a non-const lvalue reference worked for every range of non-const elements.",
+     "on_violation": "The code does not compile, although fmt::is_formattable is true for the range.",
+     "path": "include/fmt/ranges.h",
+     "side": "new",
+     "level": "code",
+     "clients": "",
+     "code": "      out = underlying_.format(mapper.map(*it), ctx);",
+     "line": 480,
+     "follows": false,
+     "cases": [
+      {
+       "text": "Formatting temporaries whose formatter takes a non-const lvalue reference is rejected at compile time",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      }
+     ],
+     "tests": [],
+     "coverage": "none",
+     "missing": "Not tested: Formatting temporaries whose formatter takes a non-const lvalue reference is rejected at compile time."
+    }
+   ],
+   "untested": "",
+   "parts": [
+    {
+     "id": "p14",
+     "note": "Drops the named reference that made every element an lvalue."
+    }
+   ],
+   "problems": [
+    {
+     "condition": null,
+     "path": "include/fmt/ranges.h",
+     "line": 480,
+     "code": "      out = underlying_.format(mapper.map(*it), ctx);",
+     "trigger": "Format a range that yields by value inner ranges with only non-const begin()/end(), such as a transform view that returns reverse views of a list prefix. The library's own formatter for such an inner range takes it by non-const lvalue reference, which cannot bind to the temporary; the existing test nested_ranges does exactly this when built with C++23 ranges.",
+     "effect": "Nested views that could be formatted before no longer compile, and in C++23 builds this includes ranges-test.cc itself."
+    }
+   ],
+   "hard_parts": []
+  },
+  {
+   "id": "c2",
+   "title": "Formatting a range now requires a copyable iterator",
+   "summary": "The public helper write_debug_string of range_formatter now takes its iterator and sentinel by value instead of by reference. range_formatter::format passes them as named variables, so they are copied. The call is compiled for every range, so the requirement does not depend on the element type or on the ?s specifier being used.",
+   "conditions": [
+    {
+     "kind": "precondition",
+     "owner": "range_formatter::format",
+     "change": "added",
+     "text": "The iterator and sentinel of the range must be copyable, whatever the element type and format specifiers; this also applies to formatting a range with fmt::format(\"{}\", range).",
+     "before": "A range with a move-only iterator could be formatted.",
+     "on_violation": "The code does not compile.",
+     "path": "include/fmt/ranges.h",
+     "side": "new",
+     "level": "code",
+     "clients": "",
+     "code": "    if (is_debug) return write_debug_string(out, it, end);",
+     "line": 473,
+     "follows": false,
+     "cases": [
+      {
+       "text": "Formatting a range with a move-only iterator is rejected at compile time",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      }
+     ],
+     "tests": [],
+     "coverage": "none",
+     "missing": "Not tested: Formatting a range with a move-only iterator is rejected at compile time."
+    },
+    {
+     "kind": "postcondition",
+     "owner": "range_formatter::write_debug_string",
+     "change": "changed",
+     "text": "For a range of characters, write_debug_string leaves the iterator that the caller passes unchanged.",
+     "before": "It took the iterator by reference and left it equal to the end.",
+     "on_violation": "",
+     "path": "include/fmt/ranges.h",
+     "side": "new",
+     "level": "code",
+     "clients": "",
+     "code": "  auto write_debug_string(Output& out, It it, Sentinel end) const -> Output {",
+     "line": 453,
+     "follows": false,
+     "cases": [
+      {
+       "text": "The caller's iterator still points to the first character after the call",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      }
+     ],
+     "tests": [],
+     "coverage": "none",
+     "missing": "Not tested: The caller's iterator still points to the first character after the call."
+    }
+   ],
+   "untested": "",
+   "parts": [
+    {
+     "id": "p8",
+     "note": "Takes the iterator and sentinel by value in the overload for ranges of characters."
+    },
+    {
+     "id": "p12",
+     "note": "Does the same in the overload for all other element types, which only returns the output iterator."
+    },
+    {
+     "id": "p13",
+     "note": "This unchanged call now copies the iterator and sentinel."
+    }
+   ],
+   "problems": [
+    {
+     "condition": null,
+     "path": "include/fmt/ranges.h",
+     "line": 473,
+     "code": "    if (is_debug) return write_debug_string(out, it, end);",
+     "trigger": "Format a C++20 input range whose iterator can only be moved, such as std::ranges::istream_view<int>. The debug check is an ordinary if, so the copying call is compiled even for elements that are not characters.",
+     "effect": "Single-pass ranges that could be formatted before this change no longer compile, although the iterator is not used again after this call and could be moved."
+    }
+   ],
+   "hard_parts": []
+  },
+  {
+   "id": "c3",
+   "title": "Remove an unused flag and tidy range_formatter",
+   "summary": "Removes the private flag is_string_format, which was set but never read. It also drops braces around single statements and renames template parameters and a local variable.",
+   "conditions": [],
+   "untested": "No test checks that parse still reports \"invalid format specifier\" for s on a range of non-characters, or for ? without a following s.",
+   "parts": [
+    {
+     "id": "p1",
+     "note": "Removes the flag, which nothing read."
+    },
+    {
+     "id": "p2",
+     "note": "Drops braces."
+    },
+    {
+     "id": "p3",
+     "note": "Drops braces."
+    },
+    {
+     "id": "p4",
+     "note": "Drops the opening brace."
+    },
+    {
+     "id": "p5",
+     "note": ""
+    },
+    {
+     "id": "p6",
+     "note": "Removes the only assignment to the flag."
+    },
+    {
+     "id": "p7",
+     "note": "Renames the template parameters Iter and IterEnd to It and Sentinel."
+    },
+    {
+     "id": "p9",
+     "note": "Drops braces and renames spec_str to specs, which is still value-initialised to the defaults."
+    },
+    {
+     "id": "p10",
+     "note": ""
+    },
+    {
+     "id": "p11",
+     "note": "Same renaming in the second overload."
+    },
+    {
+     "id": "p13",
+     "note": "Drops braces around the debug return."
+    }
+   ],
+   "problems": [],
+   "hard_parts": []
+  }
+ ],
+ "unexplained": [],
+ "usage": {
+  "duration_ms": 57931,
+  "num_turns": 5,
+  "total_cost_usd": 0.3663996,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 30602,
+   "cache_read_input_tokens": 30038,
+   "output_tokens": 5778,
+   "output_tokens_details": {
+    "thinking_tokens": 3393
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 30602,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 5131,
+     "cache_read_input_tokens": 15311,
+     "cache_creation_input_tokens": 30018,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 30018
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-6": {
+    "inputTokens": 4,
+    "outputTokens": 5778,
+    "cacheReadInputTokens": 30038,
+    "cacheCreationInputTokens": 30602,
+    "webSearchRequests": 0,
+    "costUSD": 0.3663996,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 3393,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 30602,
+    "canonicalModel": "claude-opus-5-6",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  }
+ }
+}

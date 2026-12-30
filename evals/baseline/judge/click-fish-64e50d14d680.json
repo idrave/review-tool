@@ -1,0 +1,95 @@
+{
+ "conditions": [
+  [
+   "c0",
+   "c2",
+   "c4"
+  ],
+  [
+   "c1",
+   "c5",
+   "c7"
+  ],
+  [
+   "c3",
+   "c6",
+   "c8"
+  ]
+ ],
+ "known_bugs": [
+  {
+   "id": "r0",
+   "known": [
+    "fish-splits-lines"
+   ]
+  },
+  {
+   "id": "r1",
+   "known": [
+    "fish-newline-in-template"
+   ]
+  },
+  {
+   "id": "r2",
+   "known": [
+    "value-not-a-string"
+   ]
+  },
+  {
+   "id": "r3",
+   "known": [
+    "fish-tab-in-template"
+   ]
+  },
+  {
+   "id": "r4",
+   "known": [
+    "fish-newline-in-template"
+   ]
+  },
+  {
+   "id": "r5",
+   "known": [
+    "fish-splits-lines"
+   ]
+  },
+  {
+   "id": "r6",
+   "known": [
+    "fish-tab-in-template"
+   ]
+  },
+  {
+   "id": "r7",
+   "known": [
+    "fish-tab-in-template"
+   ]
+  },
+  {
+   "id": "r8",
+   "known": [
+    "value-not-a-string"
+   ]
+  },
+  {
+   "id": "r9",
+   "known": [
+    "fish-newline-in-template"
+   ]
+  },
+  {
+   "id": "r10",
+   "known": [
+    "fish-splits-lines"
+   ]
+  },
+  {
+   "id": "r11",
+   "known": [
+    "saved-scripts-break"
+   ]
+  }
+ ],
+ "other_bugs": [],
+ "cost": 0.026721300000000003
+}

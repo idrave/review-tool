@@ -1,0 +1,493 @@
+{
+ "run": {
+  "tool": "a54968f",
+  "prompt": "822cc73658",
+  "model": "default",
+  "code": "6e608160f3"
+ },
+ "version": 5,
+ "base": "c69643b60cf971cd5d8e5d3902632807ceab9b8f",
+ "head": "19fd4d6e18bc9fce451f92f422696b11169faa57",
+ "not_analysed": [],
+ "parts": [
+  {
+   "id": "p1",
+   "path": ".gitignore",
+   "kind": "other",
+   "symbol": "",
+   "old": null,
+   "new": [
+    9,
+    9
+   ],
+   "what": ""
+  },
+  {
+   "id": "p2",
+   "path": "CHANGES.rst",
+   "kind": "other",
+   "symbol": "",
+   "old": null,
+   "new": [
+    48,
+    49
+   ],
+   "what": ""
+  },
+  {
+   "id": "p3",
+   "path": "src/click/shell_completion.py",
+   "kind": "code",
+   "symbol": "",
+   "old": [
+    183,
+    183
+   ],
+   "new": [
+    183,
+    183
+   ],
+   "what": ""
+  },
+  {
+   "id": "p4",
+   "path": "src/click/shell_completion.py",
+   "kind": "code",
+   "symbol": "",
+   "old": [
+    190,
+    190
+   ],
+   "new": [
+    190,
+    194
+   ],
+   "what": ""
+  },
+  {
+   "id": "p5",
+   "path": "src/click/shell_completion.py",
+   "kind": "code",
+   "symbol": "FishComplete.format_completion",
+   "old": [
+    420,
+    421
+   ],
+   "new": [
+    424,
+    424
+   ],
+   "what": ""
+  },
+  {
+   "id": "p6",
+   "path": "src/click/shell_completion.py",
+   "kind": "code",
+   "symbol": "FishComplete.format_completion",
+   "old": [
+    423,
+    423
+   ],
+   "new": [
+    426,
+    436
+   ],
+   "what": ""
+  },
+  {
+   "id": "p7",
+   "path": "tests/test_shell_completion.py",
+   "kind": "test",
+   "symbol": "test_full_complete",
+   "old": [
+    360,
+    362
+   ],
+   "new": [
+    360,
+    362
+   ],
+   "what": ""
+  },
+  {
+   "id": "p8",
+   "path": "tests/test_shell_completion.py",
+   "kind": "test",
+   "symbol": "",
+   "old": null,
+   "new": [
+    562,
+    563
+   ],
+   "what": ""
+  },
+  {
+   "id": "p9",
+   "path": "tests/test_shell_completion.py",
+   "kind": "test",
+   "symbol": "test_fish_multiline_help_complete",
+   "old": null,
+   "new": [
+    564,
+    608
+   ],
+   "what": ""
+  }
+ ],
+ "changes": [
+  {
+   "id": "c1",
+   "title": "Fish completion emits three escaped lines per item",
+   "summary": "Fish completion output changes from one `type,value<TAB>help` line per item to three lines (type, value, help), with newlines in the value and help written as a literal `\\n`. The generated Fish script is changed to read the new format. The aim is to stop multi-line option help from breaking completion, but the new script does not parse the new output.",
+   "conditions": [
+    {
+     "kind": "postcondition",
+     "owner": "`_{PROG}_COMPLETE=fish_complete` command-line call",
+     "change": "changed",
+     "text": "The call prints exactly three lines for each completion, namely type, value and help, with `_` for missing help and each newline inside the value or help written as a literal `\\n`.",
+     "before": "It printed `type,value` for each completion, followed by a tab and the help if there was any, with newlines in either left as they were.",
+     "on_violation": "",
+     "path": "src/click/shell_completion.py",
+     "side": "new",
+     "level": "process",
+     "clients": "A Fish completion script saved from an earlier version splits on commas, so it no longer offers any suggestion until it is regenerated.",
+     "code": "        return f\"{item.type}\\n{value}\\n{help_escaped}\"",
+     "line": 436,
+     "follows": false,
+     "cases": [
+      {
+       "text": "An item with help prints type, value and help on three lines.",
+       "weak": "",
+       "checked": "full",
+       "tests": [
+        {
+         "path": "tests/test_shell_completion.py",
+         "name": "test_full_complete",
+         "line": 366,
+         "lines": [
+          {
+           "text": "    assert result.output == expect",
+           "line": 370
+          }
+         ],
+         "found": true,
+         "level": "component",
+         "through": "result = runner.invoke(cli, env=env)"
+        }
+       ]
+      },
+      {
+       "text": "An item without help prints `_` as its third line.",
+       "weak": "",
+       "checked": "full",
+       "tests": [
+        {
+         "path": "tests/test_shell_completion.py",
+         "name": "test_full_complete",
+         "line": 366,
+         "lines": [
+          {
+           "text": "    assert result.output == expect",
+           "line": 370
+          }
+         ],
+         "found": true,
+         "level": "component",
+         "through": "result = runner.invoke(cli, env=env)"
+        }
+       ]
+      },
+      {
+       "text": "Newlines in the help are printed as a literal `\\n`.",
+       "weak": "",
+       "checked": "full",
+       "tests": [
+        {
+         "path": "tests/test_shell_completion.py",
+         "name": "test_fish_multiline_help_complete",
+         "line": 565,
+         "lines": [
+          {
+           "text": "            assert \"\\\\n\" in help_line",
+           "line": 603
+          },
+          {
+           "text": "            assert \"image.jpg\" in help_line.replace(\"\\\\n\", \" \")",
+           "line": 605
+          }
+         ],
+         "found": true,
+         "level": "component",
+         "through": "result = runner.invoke("
+        }
+       ]
+      },
+      {
+       "text": "Newlines in the value are printed as a literal `\\n`.",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      }
+     ],
+     "tests": [
+      {
+       "path": "tests/test_shell_completion.py",
+       "name": "test_full_complete",
+       "line": 366,
+       "lines": [
+        {
+         "text": "    assert result.output == expect",
+         "line": 370
+        }
+       ],
+       "found": true,
+       "level": "component",
+       "through": "result = runner.invoke(cli, env=env)"
+      },
+      {
+       "path": "tests/test_shell_completion.py",
+       "name": "test_fish_multiline_help_complete",
+       "line": 565,
+       "lines": [
+        {
+         "text": "            assert \"\\\\n\" in help_line",
+         "line": 603
+        },
+        {
+         "text": "            assert \"image.jpg\" in help_line.replace(\"\\\\n\", \" \")",
+         "line": 605
+        }
+       ],
+       "found": true,
+       "level": "component",
+       "through": "result = runner.invoke("
+      }
+     ],
+     "coverage": "partial",
+     "missing": "Not tested: Newlines in the value are printed as a literal `\\n`."
+    },
+    {
+     "kind": "postcondition",
+     "owner": "Script printed by `_{PROG}_COMPLETE=fish_source`",
+     "change": "changed",
+     "text": "Once loaded in Fish, the script turns each three-line completion into a suggestion with its help as description, no description if the help is `_`, and Fish's own path completion for `dir` and `file`.",
+     "before": "The script did the same from one comma-separated line per completion, and failed when the help contained newlines.",
+     "on_violation": "",
+     "path": "src/click/shell_completion.py",
+     "side": "new",
+     "level": "process",
+     "clients": "Fish users who load the newly generated script get no usable suggestions, because it does not parse the output correctly.",
+     "code": "        set -l metadata (string split \\n $completion);",
+     "line": 183,
+     "follows": false,
+     "cases": [
+      {
+       "text": "A plain item with help is suggested with the help as its description.",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      },
+      {
+       "text": "A plain item whose help is `_` is suggested without a description.",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      },
+      {
+       "text": "A `dir` item gives Fish's directory completion.",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      },
+      {
+       "text": "A `file` item gives Fish's path completion.",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      }
+     ],
+     "tests": [],
+     "coverage": "none",
+     "missing": "Not tested: A plain item with help is suggested with the help as its description; A plain item whose help is `_` is suggested without a description; A `dir` item gives Fish's directory completion; A `file` item gives Fish's path completion."
+    },
+    {
+     "kind": "precondition",
+     "owner": "FishComplete.format_completion",
+     "change": "added",
+     "text": "The `value` of the completion item must be a string.",
+     "before": "A value of any type was accepted and converted to text.",
+     "on_violation": "An exception such as `AttributeError` for an `int` or `TypeError` for a `Path`, which also makes `complete()` fail for all items.",
+     "path": "src/click/shell_completion.py",
+     "side": "new",
+     "level": "code",
+     "clients": "",
+     "code": "        value = item.value.replace(\"\\n\", r\"\\n\")",
+     "line": 434,
+     "follows": false,
+     "cases": [
+      {
+       "text": "An item whose value is not a string raises an exception.",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      }
+     ],
+     "tests": [],
+     "coverage": "none",
+     "missing": "Not tested: An item whose value is not a string raises an exception."
+    }
+   ],
+   "untested": "",
+   "parts": [
+    {
+     "id": "p3",
+     "note": "Splits each piece of the response on a newline instead of a comma; the template is not a raw string, so Python expands the `\\n` here."
+    },
+    {
+     "id": "p4",
+     "note": "Prints value and help for a plain item, or only the value when the help is the `_` placeholder."
+    },
+    {
+     "id": "p5",
+     "note": "Drops the comma-separated format for items with help."
+    },
+    {
+     "id": "p6",
+     "note": "Builds the three-line format with escaped newlines; the docstring says 8.3, while the changelog puts the change in unreleased 8.4.0."
+    },
+    {
+     "id": "p2",
+     "note": ""
+    },
+    {
+     "id": "p7",
+     "note": "Updates the expected Fish output to the new format."
+    },
+    {
+     "id": "p8",
+     "note": ""
+    },
+    {
+     "id": "p9",
+     "note": "Checks the output of the command only, and never runs the Fish script."
+    }
+   ],
+   "problems": [
+    {
+     "condition": 1,
+     "path": "src/click/shell_completion.py",
+     "line": 183,
+     "code": "        set -l metadata (string split \\n $completion);",
+     "trigger": "The template is an ordinary Python string, so `\\n` becomes a real line break in the generated script. On every Tab press, Fish then runs `string split` without a string to split, and `$completion` on the next line as a command of its own.",
+     "effect": "The user gets no usable suggestions, and in Fish versions that allow a variable as a command (3.0 and later), a completion line that is also a command name, such as a subcommand called `reboot`, is executed."
+    },
+    {
+     "condition": 1,
+     "path": "src/click/shell_completion.py",
+     "line": 182,
+     "code": "    for completion in $response;",
+     "trigger": "Fish splits the output of a command substitution on newlines, so on every completion the loop sees type, value and help as three separate elements and never a whole item. This stays wrong even if the `\\n` in the split is escaped correctly.",
+     "effect": "The value and help are never available together with the type, so no completion is suggested, with or without multi-line help, and path completion stops working too."
+    },
+    {
+     "condition": 1,
+     "path": "src/click/shell_completion.py",
+     "line": 191,
+     "code": "                echo $metadata[2]\\t$metadata[3];",
+     "trigger": "Python expands `\\t` in the template to a real tab, which Fish reads as a space between two arguments of `echo`. The two parsing faults above hide this now, and it appears once they are fixed.",
+     "effect": "Value and help are printed with a space between them, so Fish offers and inserts `value help` as the completion instead of showing the help as a description."
+    },
+    {
+     "condition": 0,
+     "path": "src/click/shell_completion.py",
+     "line": 436,
+     "code": "        return f\"{item.type}\\n{value}\\n{help_escaped}\"",
+     "trigger": "A user saved the generated script to `~/.config/fish/completions/`, as the documentation recommends, or a package ships it, and then the program gets the new Click version.",
+     "effect": "The saved script still splits on commas and prints an empty line for each plain item, so completion silently stops working until the script is regenerated."
+    },
+    {
+     "condition": 2,
+     "path": "src/click/shell_completion.py",
+     "line": 434,
+     "code": "        value = item.value.replace(\"\\n\", r\"\\n\")",
+     "trigger": "A custom `shell_complete` returns `CompletionItem(1)` or an item with a `Path` as value, which the `t.Any` annotation of `value` allows and which worked in Fish before.",
+     "effect": "Completion ends with an exception and the user gets no suggestions at all for that parameter."
+    }
+   ],
+   "hard_parts": []
+  },
+  {
+   "id": "c2",
+   "title": "Ignore the `.venv` directory in Git",
+   "summary": "Adds `.venv` to `.gitignore`, so that a local virtual environment does not show up as untracked. It has nothing to do with the Fish change.",
+   "conditions": [],
+   "untested": "",
+   "parts": [
+    {
+     "id": "p1",
+     "note": ""
+    }
+   ],
+   "problems": [],
+   "hard_parts": []
+  }
+ ],
+ "unexplained": [],
+ "usage": {
+  "duration_ms": 53127,
+  "num_turns": 9,
+  "total_cost_usd": 0.3569046,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 27913,
+   "cache_read_input_tokens": 57383,
+   "output_tokens": 6105,
+   "output_tokens_details": {
+    "thinking_tokens": 2542
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 27913,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 3761,
+     "cache_read_input_tokens": 29904,
+     "cache_creation_input_tokens": 11456,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 11456
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-6": {
+    "inputTokens": 6,
+    "outputTokens": 6105,
+    "cacheReadInputTokens": 57383,
+    "cacheCreationInputTokens": 27913,
+    "webSearchRequests": 0,
+    "costUSD": 0.3569046,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 2542,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 27913,
+    "canonicalModel": "claude-opus-5-6",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  }
+ }
+}

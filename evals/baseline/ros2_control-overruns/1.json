@@ -1,0 +1,473 @@
+{
+ "run": {
+  "tool": "a740250",
+  "prompt": "822cc73658",
+  "code": "6e608160f3",
+  "model": "default"
+ },
+ "version": 5,
+ "base": "6077af4a9f392290fa0963594ef5d0bef238e7bb",
+ "head": "1fcf10f16b75e5c4973156839118a614899a81b6",
+ "not_analysed": [],
+ "parts": [
+  {
+   "id": "p1",
+   "path": "controller_manager/doc/userdoc.rst",
+   "kind": "other",
+   "symbol": "",
+   "old": null,
+   "new": [
+    386,
+    391
+   ],
+   "what": ""
+  },
+  {
+   "id": "p2",
+   "path": "controller_manager/src/controller_manager.cpp",
+   "kind": "code",
+   "symbol": "controller_manager::ControllerManager::initialize_parameters",
+   "old": null,
+   "new": [
+    586,
+    598
+   ],
+   "what": ""
+  },
+  {
+   "id": "p3",
+   "path": "controller_manager/src/controller_manager.cpp",
+   "kind": "code",
+   "symbol": "controller_manager::ControllerManager::initialize_parameters",
+   "old": [
+    590,
+    590
+   ],
+   "new": null,
+   "what": ""
+  },
+  {
+   "id": "p4",
+   "path": "controller_manager/src/controller_manager.cpp",
+   "kind": "code",
+   "symbol": "controller_manager::ControllerManager::write",
+   "old": [
+    3190,
+    3190
+   ],
+   "new": [
+    3202,
+    3202
+   ],
+   "what": ""
+  },
+  {
+   "id": "p5",
+   "path": "controller_manager/src/controller_manager_parameters.yaml",
+   "kind": "other",
+   "symbol": "",
+   "old": null,
+   "new": [
+    254,
+    258
+   ],
+   "what": ""
+  },
+  {
+   "id": "p6",
+   "path": "controller_manager/src/ros2_control_node.cpp",
+   "kind": "code",
+   "symbol": "main",
+   "old": null,
+   "new": [
+    78,
+    80
+   ],
+   "what": ""
+  },
+  {
+   "id": "p7",
+   "path": "controller_manager/src/ros2_control_node.cpp",
+   "kind": "code",
+   "symbol": "main",
+   "old": [
+    84,
+    84
+   ],
+   "new": [
+    87,
+    87
+   ],
+   "what": ""
+  },
+  {
+   "id": "p8",
+   "path": "controller_manager/src/ros2_control_node.cpp",
+   "kind": "code",
+   "symbol": "main",
+   "old": [
+    156,
+    156
+   ],
+   "new": [
+    159,
+    159
+   ],
+   "what": ""
+  },
+  {
+   "id": "p9",
+   "path": "doc/release_notes.rst",
+   "kind": "other",
+   "symbol": "",
+   "old": null,
+   "new": [
+    13,
+    13
+   ],
+   "what": ""
+  }
+ ],
+ "changes": [
+  {
+   "id": "c1",
+   "title": "ros2_control_node: `overruns.manage` can turn off overrun handling",
+   "summary": "Adds a start-up parameter that decides what ros2_control_node does when a control cycle runs past its period. By default it still warns and skips the missed cycles; with false it keeps the original schedule and runs late cycles back to back. The node also logs the chosen setting once at start.",
+   "conditions": [
+    {
+     "kind": "postcondition",
+     "owner": "parameter overruns.manage of ros2_control_node",
+     "change": "added",
+     "text": "If `overruns.manage` is false at start and `use_sim_time` is false, the node does not skip missed cycles or print \"Overrun detected!\", but runs the next cycles without a pause until it is back on its original schedule; if it is true or unset, missed cycles are skipped with that warning.",
+     "before": "Without simulation time, the node always skipped missed cycles and printed the \"Overrun detected!\" warning.",
+     "on_violation": "",
+     "path": "controller_manager/src/ros2_control_node.cpp",
+     "side": "new",
+     "level": "process",
+     "clients": "",
+     "code": "          if (manage_overruns && next_iteration_time < time_now)",
+     "line": 159,
+     "follows": false,
+     "cases": [
+      {
+       "text": "With false, cycles after an overrun run back to back until caught up",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      },
+      {
+       "text": "With false, an overrun prints no \"Overrun detected!\" warning",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      },
+      {
+       "text": "With the parameter unset, missed cycles are skipped and the warning is printed",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      }
+     ],
+     "tests": [],
+     "coverage": "none",
+     "missing": "Not tested: With false, cycles after an overrun run back to back until caught up; With false, an overrun prints no \"Overrun detected!\" warning; With the parameter unset, missed cycles are skipped and the warning is printed."
+    },
+    {
+     "kind": "precondition",
+     "owner": "parameter overruns.manage of ros2_control_node",
+     "change": "added",
+     "text": "If `overruns.manage` is set at start, its value must be a bool.",
+     "before": "",
+     "on_violation": "The program terminates at start with an uncaught parameter type exception.",
+     "path": "controller_manager/src/ros2_control_node.cpp",
+     "side": "new",
+     "level": "process",
+     "clients": "",
+     "code": "  const bool manage_overruns = cm->get_parameter_or<bool>(\"overruns.manage\", true);",
+     "line": 78,
+     "follows": false,
+     "cases": [
+      {
+       "text": "A value that is not a bool terminates the program at start",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      }
+     ],
+     "tests": [],
+     "coverage": "none",
+     "missing": "Not tested: A value that is not a bool terminates the program at start."
+    }
+   ],
+   "untested": "",
+   "parts": [
+    {
+     "id": "p6",
+     "note": "Reads the parameter once at start, with true as the default, and logs it."
+    },
+    {
+     "id": "p7",
+     "note": "Passes the setting to the control loop thread."
+    },
+    {
+     "id": "p8",
+     "note": "Skips both the warning and the schedule correction when handling is off."
+    },
+    {
+     "id": "p1",
+     "note": ""
+    },
+    {
+     "id": "p9",
+     "note": "Release note that covers both new parameters."
+    }
+   ],
+   "problems": [
+    {
+     "condition": null,
+     "path": "controller_manager/src/ros2_control_node.cpp",
+     "line": 80,
+     "code": "    cm->get_logger(), \"Overruns handling is : %s\", manage_overruns ? \"enabled\" : \"disabled\");",
+     "trigger": "ros2_control_node is started with `use_sim_time` true and `overruns.manage` unset or true. The log looks only at `overruns.manage`, while the loop takes the simulation branch, which has no overrun handling.",
+     "effect": "The log says that overrun handling is enabled, although the documentation says, and the loop confirms, that it is disabled with simulation time."
+    }
+   ],
+   "hard_parts": [
+    {
+     "path": "controller_manager/src/ros2_control_node.cpp",
+     "line": 159,
+     "code": "          if (manage_overruns && next_iteration_time < time_now)",
+     "explanation": "`next_iteration_time` is an absolute deadline that advances by one period per cycle, and only this block moves it further to make up for lost time. If the block is skipped, the deadline stays in the past and `sleep_until` returns at once, so the loop runs unpaced until the deadline is ahead again, or forever if every cycle is too long."
+    }
+   ]
+  },
+  {
+   "id": "c2",
+   "title": "ControllerManager: `overruns.print_warnings` controls cycle overrun warnings",
+   "summary": "Adds a parameter that turns the warnings about too long read, update and write cycles on or off. Until now, simulation time alone decided this; it now only sets the default, so the warnings can be silenced on real hardware or enabled in simulation. The parameter is visible on every controller manager node.",
+   "conditions": [
+    {
+     "kind": "postcondition",
+     "owner": "parameter overruns.print_warnings of the controller_manager node",
+     "change": "added",
+     "text": "When a read, update and write cycle takes longer than the period, the controller manager prints an overrun warning, at most once a second, if `overruns.print_warnings` is true, whatever `use_sim_time` is, and prints none if it is false.",
+     "before": "The \"Overrun might occur\" warning was always printed without simulation time and never with it.",
+     "on_violation": "",
+     "path": "controller_manager/src/controller_manager.cpp",
+     "side": "new",
+     "level": "process",
+     "clients": "",
+     "code": "  if (params_->overruns.print_warnings && execution_time_.total_time > expected_cycle_time)",
+     "line": 3202,
+     "follows": false,
+     "cases": [
+      {
+       "text": "With false, a cycle that is too long prints no overrun warning",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      },
+      {
+       "text": "With true, a cycle that is too long prints the warning, also with `use_sim_time`",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      }
+     ],
+     "tests": [],
+     "coverage": "none",
+     "missing": "Not tested: With false, a cycle that is too long prints no overrun warning; With true, a cycle that is too long prints the warning, also with `use_sim_time`."
+    },
+    {
+     "kind": "postcondition",
+     "owner": "parameter overruns.print_warnings of the controller_manager node",
+     "change": "added",
+     "text": "If the user does not set `overruns.print_warnings`, the node declares it at start as true without `use_sim_time` and as false with it.",
+     "before": "",
+     "on_violation": "",
+     "path": "controller_manager/src/controller_manager.cpp",
+     "side": "new",
+     "level": "process",
+     "clients": "",
+     "code": "      auto parameter = rclcpp::ParameterValue(!use_sim_time_);",
+     "line": 596,
+     "follows": false,
+     "cases": [
+      {
+       "text": "Unset with `use_sim_time` false: the parameter reads true",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      },
+      {
+       "text": "Unset with `use_sim_time` true: the parameter reads false",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      }
+     ],
+     "tests": [],
+     "coverage": "none",
+     "missing": "Not tested: Unset with `use_sim_time` false: the parameter reads true; Unset with `use_sim_time` true: the parameter reads false."
+    },
+    {
+     "kind": "postcondition",
+     "owner": "parameter overruns.print_warnings of the controller_manager node",
+     "change": "added",
+     "text": "Setting `overruns.print_warnings` while the node runs takes effect without a restart, from the next periodic diagnostics update on.",
+     "before": "",
+     "on_violation": "",
+     "path": "controller_manager/src/controller_manager.cpp",
+     "side": "new",
+     "level": "process",
+     "clients": "",
+     "code": "    *params_ = cm_param_listener_->get_params();",
+     "line": null,
+     "follows": false,
+     "cases": [
+      {
+       "text": "Changing the parameter at run time switches the warnings after a diagnostics update",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      }
+     ],
+     "tests": [],
+     "coverage": "none",
+     "missing": "Not tested: Changing the parameter at run time switches the warnings after a diagnostics update."
+    },
+    {
+     "kind": "precondition",
+     "owner": "parameter overruns.print_warnings of the controller_manager node",
+     "change": "added",
+     "text": "If `overruns.print_warnings` is set at start, its value must be a bool.",
+     "before": "",
+     "on_violation": "The node logs \"Exception thrown while initializing controller manager parameters\" and its construction fails with an exception, so ros2_control_node does not start.",
+     "path": "controller_manager/src/controller_manager.cpp",
+     "side": "new",
+     "level": "process",
+     "clients": "",
+     "code": "    params_ = std::make_shared<controller_manager::Params>(cm_param_listener_->get_params());",
+     "line": 601,
+     "follows": false,
+     "cases": [
+      {
+       "text": "A value that is not a bool logs the initialization error",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      },
+      {
+       "text": "A value that is not a bool makes the construction of the node fail",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      }
+     ],
+     "tests": [],
+     "coverage": "none",
+     "missing": "Not tested: A value that is not a bool logs the initialization error; A value that is not a bool makes the construction of the node fail."
+    }
+   ],
+   "untested": "",
+   "parts": [
+    {
+     "id": "p2",
+     "note": "Reads `use_sim_time` first, then declares the parameter with a default that depends on it, unless the user already set it."
+    },
+    {
+     "id": "p3",
+     "note": "The read of `use_sim_time` moves up, because the new default needs it."
+    },
+    {
+     "id": "p4",
+     "note": "Uses the parameter instead of `use_sim_time` to decide on the warning."
+    },
+    {
+     "id": "p5",
+     "note": "Defines the parameter without a default, as the default is computed in the code."
+    },
+    {
+     "id": "p9",
+     "note": "Release note that covers both new parameters."
+    }
+   ],
+   "problems": [
+    {
+     "condition": 0,
+     "path": "controller_manager/src/ros2_control_node.cpp",
+     "line": 168,
+     "code": "            RCLCPP_WARN_THROTTLE(",
+     "trigger": "A user of ros2_control_node without simulation time sets `overruns.print_warnings` to false, leaves `overruns.manage` at its default, and a cycle runs past its period. The loop in ros2_control_node.cpp prints its own warning without looking at `overruns.print_warnings`.",
+     "effect": "\"Overrun detected!\" still appears up to once a second, although the parameter that is described as controlling overrun warnings is off; the only way to silence it is `overruns.manage` false, which also changes the loop timing."
+    }
+   ],
+   "hard_parts": [
+    {
+     "path": "controller_manager/src/controller_manager.cpp",
+     "line": 588,
+     "code": "    if (!this->has_parameter(\"overruns.print_warnings\"))",
+     "explanation": "The generated `ParamListener` declares only parameters that do not exist yet, and one without a default in the YAML file must have a value from the user. Declaring it here first, before the listener is created, supplies the computed default. The check is needed because the default node options already declare every parameter that the user set, and declaring it twice throws."
+    }
+   ]
+  }
+ ],
+ "unexplained": [],
+ "usage": {
+  "duration_ms": 63601,
+  "num_turns": 14,
+  "total_cost_usd": 0.46430760000000004,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 36586,
+   "cache_read_input_tokens": 55078,
+   "output_tokens": 8029,
+   "output_tokens_details": {
+    "thinking_tokens": 3413
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 36586,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 6466,
+     "cache_read_input_tokens": 34870,
+     "cache_creation_input_tokens": 7407,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 7407
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-6": {
+    "inputTokens": 6,
+    "outputTokens": 8029,
+    "cacheReadInputTokens": 55078,
+    "cacheCreationInputTokens": 36586,
+    "webSearchRequests": 0,
+    "costUSD": 0.46430760000000004,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 3413,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 36586,
+    "canonicalModel": "claude-opus-5-6",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  }
+ }
+}

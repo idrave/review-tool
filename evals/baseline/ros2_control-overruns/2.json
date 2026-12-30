@@ -1,0 +1,446 @@
+{
+ "run": {
+  "tool": "a740250",
+  "prompt": "822cc73658",
+  "code": "6e608160f3",
+  "model": "default"
+ },
+ "version": 5,
+ "base": "6077af4a9f392290fa0963594ef5d0bef238e7bb",
+ "head": "1fcf10f16b75e5c4973156839118a614899a81b6",
+ "not_analysed": [],
+ "parts": [
+  {
+   "id": "p1",
+   "path": "controller_manager/doc/userdoc.rst",
+   "kind": "other",
+   "symbol": "",
+   "old": null,
+   "new": [
+    386,
+    391
+   ],
+   "what": ""
+  },
+  {
+   "id": "p2",
+   "path": "controller_manager/src/controller_manager.cpp",
+   "kind": "code",
+   "symbol": "controller_manager::ControllerManager::initialize_parameters",
+   "old": null,
+   "new": [
+    586,
+    598
+   ],
+   "what": ""
+  },
+  {
+   "id": "p3",
+   "path": "controller_manager/src/controller_manager.cpp",
+   "kind": "code",
+   "symbol": "controller_manager::ControllerManager::initialize_parameters",
+   "old": [
+    590,
+    590
+   ],
+   "new": null,
+   "what": ""
+  },
+  {
+   "id": "p4",
+   "path": "controller_manager/src/controller_manager.cpp",
+   "kind": "code",
+   "symbol": "controller_manager::ControllerManager::write",
+   "old": [
+    3190,
+    3190
+   ],
+   "new": [
+    3202,
+    3202
+   ],
+   "what": ""
+  },
+  {
+   "id": "p5",
+   "path": "controller_manager/src/controller_manager_parameters.yaml",
+   "kind": "other",
+   "symbol": "",
+   "old": null,
+   "new": [
+    254,
+    258
+   ],
+   "what": ""
+  },
+  {
+   "id": "p6",
+   "path": "controller_manager/src/ros2_control_node.cpp",
+   "kind": "code",
+   "symbol": "main",
+   "old": null,
+   "new": [
+    78,
+    80
+   ],
+   "what": ""
+  },
+  {
+   "id": "p7",
+   "path": "controller_manager/src/ros2_control_node.cpp",
+   "kind": "code",
+   "symbol": "main",
+   "old": [
+    84,
+    84
+   ],
+   "new": [
+    87,
+    87
+   ],
+   "what": ""
+  },
+  {
+   "id": "p8",
+   "path": "controller_manager/src/ros2_control_node.cpp",
+   "kind": "code",
+   "symbol": "main",
+   "old": [
+    156,
+    156
+   ],
+   "new": [
+    159,
+    159
+   ],
+   "what": ""
+  },
+  {
+   "id": "p9",
+   "path": "doc/release_notes.rst",
+   "kind": "other",
+   "symbol": "",
+   "old": null,
+   "new": [
+    13,
+    13
+   ],
+   "what": ""
+  }
+ ],
+ "changes": [
+  {
+   "id": "c1",
+   "title": "ros2_control_node: overruns.manage can turn off overrun handling",
+   "summary": "Adds a startup parameter to ros2_control_node that decides whether the real-time loop reacts when it misses its schedule. The default, true, keeps the existing behaviour: warn and skip the missed cycles. With false the node neither warns nor skips, so it runs late cycles without a pause until it catches up. The node also logs at startup whether handling is enabled.",
+   "conditions": [
+    {
+     "kind": "postcondition",
+     "owner": "parameter overruns.manage of ros2_control_node",
+     "change": "added",
+     "text": "If overruns.manage is false at startup and use_sim_time is false, the node prints no \"Overrun detected!\" warning after a late cycle and skips no missed cycles, but runs them back to back without sleeping until it is on schedule again.",
+     "before": "The node always printed a throttled \"Overrun detected!\" warning and skipped the missed cycles, with no way to turn this off.",
+     "on_violation": "",
+     "path": "controller_manager/src/ros2_control_node.cpp",
+     "side": "new",
+     "level": "process",
+     "clients": "",
+     "code": "          if (manage_overruns && next_iteration_time < time_now)",
+     "line": 159,
+     "follows": false,
+     "cases": [
+      {
+       "text": "With false, a late cycle prints no \"Overrun detected!\" warning",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      },
+      {
+       "text": "With false, missed cycles run back to back until the schedule is met",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      }
+     ],
+     "tests": [],
+     "coverage": "none",
+     "missing": "Not tested: With false, a late cycle prints no \"Overrun detected!\" warning; With false, missed cycles run back to back until the schedule is met."
+    },
+    {
+     "kind": "precondition",
+     "owner": "parameter overruns.manage of ros2_control_node",
+     "change": "added",
+     "text": "If overruns.manage is given at startup, its value must be a boolean.",
+     "before": "",
+     "on_violation": "An uncaught parameter type exception terminates the process before the control loop starts.",
+     "path": "controller_manager/src/ros2_control_node.cpp",
+     "side": "new",
+     "level": "process",
+     "clients": "",
+     "code": "  const bool manage_overruns = cm->get_parameter_or<bool>(\"overruns.manage\", true);",
+     "line": 78,
+     "follows": false,
+     "cases": [
+      {
+       "text": "Starting with a non-boolean overruns.manage terminates the process",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      }
+     ],
+     "tests": [],
+     "coverage": "none",
+     "missing": "Not tested: Starting with a non-boolean overruns.manage terminates the process."
+    }
+   ],
+   "untested": "",
+   "parts": [
+    {
+     "id": "p6",
+     "note": "Reads the parameter once at startup, with default true, and logs the result."
+    },
+    {
+     "id": "p7",
+     "note": "Passes the startup value into the real-time thread, so later parameter changes have no effect."
+    },
+    {
+     "id": "p8",
+     "note": "Skips both the warning and the schedule correction when handling is off."
+    },
+    {
+     "id": "p1",
+     "note": "Documents the parameter, but not that false leads to catch-up cycles or that it is only read at startup."
+    },
+    {
+     "id": "p9",
+     "note": ""
+    }
+   ],
+   "problems": [
+    {
+     "condition": null,
+     "path": "controller_manager/src/ros2_control_node.cpp",
+     "line": 80,
+     "code": "    cm->get_logger(), \"Overruns handling is : %s\", manage_overruns ? \"enabled\" : \"disabled\");",
+     "trigger": "The node is started with use_sim_time true and overruns.manage left at its default. The loop then takes the simulation-time branch, which never handles overruns, but the log only looks at overruns.manage. This happens on every such start.",
+     "effect": "The startup log says \"Overruns handling is : enabled\", although it is disabled, as the user documentation says for simulation time."
+    }
+   ],
+   "hard_parts": []
+  },
+  {
+   "id": "c2",
+   "title": "Controller manager: overruns.print_warnings controls execution-time overrun warnings",
+   "summary": "Adds a parameter that decides whether the controller manager warns when read, update and write together take longer than one period. Its default depends on use_sim_time, so the output without any setting stays as it was. Users can now silence the warning on real hardware or turn it on in simulation.",
+   "conditions": [
+    {
+     "kind": "postcondition",
+     "owner": "parameter overruns.print_warnings of controller_manager",
+     "change": "added",
+     "text": "When a control cycle takes longer than its period, the controller manager prints a throttled overrun warning if overruns.print_warnings is true, whatever use_sim_time is, and none if it is false; a change at run time takes effect with the next diagnostics update.",
+     "before": "The execution-time warning was always printed with use_sim_time false and never with use_sim_time true.",
+     "on_violation": "",
+     "path": "controller_manager/src/controller_manager.cpp",
+     "side": "new",
+     "level": "process",
+     "clients": "",
+     "code": "  if (params_->overruns.print_warnings && execution_time_.total_time > expected_cycle_time)",
+     "line": 3202,
+     "follows": false,
+     "cases": [
+      {
+       "text": "With false, a cycle longer than the period prints no overrun warning",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      },
+      {
+       "text": "With true, a cycle longer than the period prints the warning, also under use_sim_time",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      },
+      {
+       "text": "Changing the parameter at run time turns the warning on or off",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      }
+     ],
+     "tests": [],
+     "coverage": "none",
+     "missing": "Not tested: With false, a cycle longer than the period prints no overrun warning; With true, a cycle longer than the period prints the warning, also under use_sim_time; Changing the parameter at run time turns the warning on or off."
+    },
+    {
+     "kind": "postcondition",
+     "owner": "parameter overruns.print_warnings of controller_manager",
+     "change": "added",
+     "text": "If overruns.print_warnings is not set at startup, the node declares it with the value true when use_sim_time is false and false when use_sim_time is true at startup.",
+     "before": "",
+     "on_violation": "",
+     "path": "controller_manager/src/controller_manager.cpp",
+     "side": "new",
+     "level": "process",
+     "clients": "",
+     "code": "      auto parameter = rclcpp::ParameterValue(!use_sim_time_);",
+     "line": 596,
+     "follows": false,
+     "cases": [
+      {
+       "text": "Not set, use_sim_time false: the parameter reads true",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      },
+      {
+       "text": "Not set, use_sim_time true: the parameter reads false",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      }
+     ],
+     "tests": [],
+     "coverage": "none",
+     "missing": "Not tested: Not set, use_sim_time false: the parameter reads true; Not set, use_sim_time true: the parameter reads false."
+    },
+    {
+     "kind": "precondition",
+     "owner": "parameter overruns.print_warnings of controller_manager",
+     "change": "added",
+     "text": "If overruns.print_warnings is given at startup, its value must be a boolean.",
+     "before": "",
+     "on_violation": "The node logs \"Exception thrown while initializing controller manager parameters\" and its construction throws, which terminates ros2_control_node.",
+     "path": "controller_manager/src/controller_manager.cpp",
+     "side": "new",
+     "level": "process",
+     "clients": "",
+     "code": "    params_ = std::make_shared<controller_manager::Params>(cm_param_listener_->get_params());",
+     "line": 601,
+     "follows": false,
+     "cases": [
+      {
+       "text": "A non-boolean value at startup logs the initialization error",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      },
+      {
+       "text": "A non-boolean value at startup makes construction throw",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      }
+     ],
+     "tests": [],
+     "coverage": "none",
+     "missing": "Not tested: A non-boolean value at startup logs the initialization error; A non-boolean value at startup makes construction throw."
+    }
+   ],
+   "untested": "",
+   "parts": [
+    {
+     "id": "p2",
+     "note": "Reads use_sim_time first, then declares the parameter with a default that depends on it, unless an override already declared it."
+    },
+    {
+     "id": "p3",
+     "note": "The read of use_sim_time moves up, because the default needs it."
+    },
+    {
+     "id": "p4",
+     "note": "Replaces the fixed suppression under simulation time with the parameter."
+    },
+    {
+     "id": "p5",
+     "note": "Adds the parameter to the generated parameter struct and to the generated documentation, without a default value."
+    },
+    {
+     "id": "p9",
+     "note": ""
+    }
+   ],
+   "problems": [
+    {
+     "condition": 0,
+     "path": "controller_manager/src/ros2_control_node.cpp",
+     "line": 168,
+     "code": "            RCLCPP_WARN_THROTTLE(",
+     "trigger": "A user of ros2_control_node sets overruns.print_warnings to false, leaves overruns.manage at true, and a cycle on the real clock runs past its period. The node's own loop warns through the same logger without checking print_warnings.",
+     "effect": "\"Overrun detected!\" warnings still appear on the console although the user turned overrun warnings off, and the only way to stop them also turns off the skipping of missed cycles."
+    }
+   ],
+   "hard_parts": [
+    {
+     "path": "controller_manager/src/controller_manager.cpp",
+     "line": 588,
+     "code": "    if (!this->has_parameter(\"overruns.print_warnings\"))",
+     "explanation": "This block has to run before the generated ParamListener is created. The YAML entry has no default_value, because the default depends on use_sim_time, and the listener keeps a parameter that is already declared. Values from launch files are declared automatically by the options from get_cm_node_options(), so has_parameter is true for them and the computed default is skipped."
+    },
+    {
+     "path": "controller_manager/src/controller_manager.cpp",
+     "line": 3202,
+     "code": "  if (params_->overruns.print_warnings && execution_time_.total_time > expected_cycle_time)",
+     "explanation": "params_ is a cached copy that write() never refreshes. The diagnostics callbacks for controllers and hardware components, elsewhere in this file, replace it when the listener reports a change, and they run outside the real-time thread."
+    }
+   ]
+  }
+ ],
+ "unexplained": [],
+ "usage": {
+  "duration_ms": 73843,
+  "num_turns": 20,
+  "total_cost_usd": 0.4605266,
+  "usage": {
+   "input_tokens": 8,
+   "cache_creation_input_tokens": 33550,
+   "cache_read_input_tokens": 101973,
+   "output_tokens": 8585,
+   "output_tokens_details": {
+    "thinking_tokens": 3345
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 33550,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 4708,
+     "cache_read_input_tokens": 41334,
+     "cache_creation_input_tokens": 6149,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 6149
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-6": {
+    "inputTokens": 8,
+    "outputTokens": 8585,
+    "cacheReadInputTokens": 101973,
+    "cacheCreationInputTokens": 33550,
+    "webSearchRequests": 0,
+    "costUSD": 0.4605266,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 3345,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 33550,
+    "canonicalModel": "claude-opus-5-6",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  }
+ }
+}

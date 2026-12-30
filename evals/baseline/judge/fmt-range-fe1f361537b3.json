@@ -1,0 +1,62 @@
+{
+ "conditions": [
+  [
+   "c0",
+   "c4",
+   "c7"
+  ],
+  [
+   "c1",
+   "c2",
+   "c3"
+  ],
+  [
+   "c5"
+  ],
+  [
+   "c6",
+   "c8",
+   "c9"
+  ]
+ ],
+ "known_bugs": [
+  {
+   "id": "r0",
+   "known": [
+    "move-only-iterator"
+   ]
+  },
+  {
+   "id": "r1",
+   "known": [
+    "temporary-item"
+   ]
+  },
+  {
+   "id": "r2",
+   "known": [
+    "move-only-iterator"
+   ]
+  },
+  {
+   "id": "r3",
+   "known": [
+    "move-only-iterator"
+   ]
+  },
+  {
+   "id": "r4",
+   "known": [
+    "temporary-item"
+   ]
+  },
+  {
+   "id": "r5",
+   "known": [
+    "temporary-item"
+   ]
+  }
+ ],
+ "other_bugs": [],
+ "cost": 0.0214653
+}

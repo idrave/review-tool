@@ -1,0 +1,68 @@
+{
+ "conditions": [
+  [
+   "c0",
+   "c2",
+   "c11"
+  ],
+  [
+   "c1",
+   "c5",
+   "c7"
+  ],
+  [
+   "c3",
+   "c14",
+   "c4",
+   "c10",
+   "c13"
+  ],
+  [
+   "c6",
+   "c8",
+   "c9"
+  ],
+  [
+   "c12",
+   "c15",
+   "c17"
+  ],
+  [
+   "c16"
+  ]
+ ],
+ "known_bugs": [
+  {
+   "id": "r0",
+   "known": [
+    "log-wrong-in-simulation"
+   ]
+  },
+  {
+   "id": "r1",
+   "known": [
+    "log-wrong-in-simulation"
+   ]
+  },
+  {
+   "id": "r4",
+   "known": [
+    "log-wrong-in-simulation"
+   ]
+  },
+  {
+   "id": "r2",
+   "known": [
+    "overrun-still-printed"
+   ]
+  },
+  {
+   "id": "r3",
+   "known": [
+    "overrun-still-printed"
+   ]
+  }
+ ],
+ "other_bugs": [],
+ "cost": 0.0267813
+}

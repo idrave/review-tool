@@ -25,7 +25,7 @@ def answer(*conditions, bugs=(), parts=(("p1", "p2"),)):
     changes = [{"conditions": list(conditions) if n == 0 else [], "problems": [bug(b) for b in bugs] if n == 0 else [],
                 "parts": [{"id": p} for p in ids]} for n, ids in enumerate(parts)]
     return {"parts": [{"id": f"p{n}", "path": "half.py", "old": None, "new": [n, n]} for n in (1, 2, 3)],
-            "changes": changes, "unexplained": [], "usage": {"total_cost_usd": 0.5, "duration_ms": 2000}}
+            "changes": changes, "unexplained": [], "usage": {"modelUsage": {"opus-9": {}}, "total_cost_usd": 0.5, "duration_ms": 2000}}
 
 
 def same_meaning(prompt, *_):
@@ -133,7 +133,8 @@ def test_one_run_of_three_is_no_regression(tmp_path):
 def test_a_single_run_can_be_reported(tmp_path):
     result = measure(CASE, graphs(tmp_path, answer(condition("Halves n."))), [])
     assert result["agreement"]["new"]["conditions"] is None
-    assert "| half | 1 | zero | 0% |" in report([result], {})
+    text = report([result], {})
+    assert "| half | 1 | zero | 0% |" in text and "- Now: opus-9, prompt" in text
 
 
 @pytest.fixture

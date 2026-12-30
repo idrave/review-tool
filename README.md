@@ -163,7 +163,8 @@ The report has:
 Claude is asked once per case which conditions and bugs of the runs mean the same. It gets them
 shuffled, and is not told which run each is from. That judge is always the same model, whichever one is
 tested, and its answer is kept in the folder, so a second report costs nothing. Everything else is
-counted. Three runs show large differences only: finding a bug in two runs of three and not in all
+counted. In a trial the judge's own answers differed in one group of conditions, which moved the average
+by 3 points and that case by 11, so do not read much into differences of that size. Three runs show large differences only: finding a bug in two runs of three and not in all
 three is no sign of anything.
 
 ### Add a case

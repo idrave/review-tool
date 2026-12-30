@@ -3,3 +3,8 @@ source = "commit"
 repo = "https://github.com/tkem/cachetools"
 base = "f281fbf9b3d403586327ef559dba546b114bda2d"
 head = "ec33a65abac52f1e04a3946274b3ccbfcd819f0b"
+
+[[bugs]]
+id = "kept-past-ttl"
+verdict = "doubtful"  # it happens, but follows from the order that the change is meant to keep
+text = "After the timer is set back, a new item takes over the later expiration time of the item before it, so it is still returned after timer() + ttl, although the documentation says that it expires then."

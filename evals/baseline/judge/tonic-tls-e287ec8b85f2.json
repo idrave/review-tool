@@ -1,0 +1,72 @@
+{
+ "conditions": [
+  [
+   "c0",
+   "c4",
+   "c7",
+   "c9"
+  ],
+  [
+   "c1",
+   "c2",
+   "c5"
+  ],
+  [
+   "c3",
+   "c6",
+   "c8"
+  ]
+ ],
+ "known_bugs": [
+  {
+   "id": "r0",
+   "known": [
+    "ipv6-refused"
+   ]
+  },
+  {
+   "id": "r1",
+   "known": [
+    "enabled-roots-drops-settings"
+   ]
+  },
+  {
+   "id": "r2",
+   "known": [
+    "tls-overwritten"
+   ]
+  },
+  {
+   "id": "r3",
+   "known": [
+    "ipv6-refused"
+   ]
+  },
+  {
+   "id": "r4",
+   "known": [
+    "tls-overwritten"
+   ]
+  },
+  {
+   "id": "r5",
+   "known": [
+    "tls-overwritten"
+   ]
+  },
+  {
+   "id": "r6",
+   "known": [
+    "enabled-roots-drops-settings"
+   ]
+  },
+  {
+   "id": "r7",
+   "known": [
+    "enabled-roots-drops-settings"
+   ]
+  }
+ ],
+ "other_bugs": [],
+ "cost": 0.0268773
+}
