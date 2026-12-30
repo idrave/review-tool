@@ -10,6 +10,9 @@
     node.append(...children.filter(Boolean));
     return node;
   };
+  // Claude marks code and bold text in its answers. The rest stays as it is.
+  const rich = (text) => text.split(/(`[^`\n]+`|\*\*[^*\n]+\*\*)/).filter(Boolean).map((t) =>
+    /^`.+`$/.test(t) ? el('code', {}, t.slice(1, -1)) : /^\*\*.+\*\*$/.test(t) ? el('strong', {}, t.slice(2, -2)) : t);
   const send = (message) => () => vscode.postMessage(message);
   const coverage = { full: 'Tested', partial: 'Partly tested', none: 'No test', unconfirmed: 'Test not found' };
   const title = (s) => s[0].toUpperCase() + s.slice(1);
@@ -97,12 +100,12 @@
       const a = last.get(Number(box.dataset.index));
       box.querySelector('.doubt')?.toggleAttribute('disabled', a?.state === 'waiting');
       box.querySelector('.answers').replaceChildren(...(a ? [el('p', { className: a.state === 'failed' ? 'gap' : a.state === 'waiting' ? 'dim' : '' },
-        a.state === 'waiting' ? 'Claude is looking for cases...' : a.text)] : []));
+        ...(a.state === 'waiting' ? ['Claude is looking for cases...'] : rich(a.text)))] : []));
     });
     const list = document.getElementById('answers');
     if (list) list.replaceChildren(...all.filter((a) => a.condition === undefined).map((a) => el('div', { className: 'answer' },
       el('p', { className: 'question' }, a.question),
-      el('p', { className: a.state === 'failed' ? 'gap' : a.state === 'waiting' ? 'dim' : '' }, a.state === 'waiting' ? 'Claude is reading the code...' : a.text))));
+      el('p', { className: a.state === 'failed' ? 'gap' : a.state === 'waiting' ? 'dim' : '' }, ...(a.state === 'waiting' ? ['Claude is reading the code...'] : rich(a.text))))));
   };
 
   const draw = ({ change: c, places, interfaces, unitOnly: only }) => {

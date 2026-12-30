@@ -4,7 +4,7 @@ import * as vscode from 'vscode';
 import { BASE, Diffs } from './diffs';
 import { git } from './git';
 import { ChangeList, FileList } from './lists';
-import { doubt, Change, interfacesOf, isRest, needsTest, Note, notesPrompt, onlyUnitTested, Place, placesOf, startOf } from './model';
+import { Change, doubt, interfacesOf, isRest, needsTest, Note, notesPrompt, onlyUnitTested, Place, placesOf, startOf } from './model';
 import { NoteComment, Notes } from './notes';
 import { FromPanel, Panel } from './panel';
 import { Saved, sharedRoot, Store, WORKSPACE } from './store';
