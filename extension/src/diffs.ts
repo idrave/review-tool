@@ -83,6 +83,15 @@ export class Diffs implements vscode.TextDocumentContentProvider {
   }
 
   async show(p: string, side: 'new' | 'old' = 'new', line = 1, mark = false): Promise<void> {
+    // One at a time, and only the last one asked for, or a slow one could end up on top.
+    const turn = ++this.asked;
+    this.showing = this.showing.catch(() => undefined).then(() => turn === this.asked ? this.open(p, side, line, mark) : undefined);
+    await this.showing;
+  }
+
+  private asked = 0;
+  private showing: Promise<void> = Promise.resolve();
+  private async open(p: string, side: 'new' | 'old', line: number, mark: boolean): Promise<void> {
     const file = this.file(p);
     if (this.review.parts.some((part) => part.path === p && part.what?.startsWith('binary'))) {
       // Its old version cannot be shown as text, so show the new one alone, such as an image.

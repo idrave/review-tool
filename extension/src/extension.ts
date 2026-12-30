@@ -155,7 +155,6 @@ async function activateReview(context: vscode.ExtensionContext, store: Store, sa
   const notes = new Notes(await store.notes(saved.dir), diffs, (all) => store.save(saved.dir, 'notes.json', all));
   let current: Change | undefined;
   let at = ''; // the diff that is open
-  let opening: Promise<void> = Promise.resolve();
   const places = new Map(review.changes.map((c) => [c.id, placesOf(review, c)]));
   const all = [...places.values()].flat();
   for (const c of review.changes) if (done.has(c.id)) tick(done, all, c.id, true); // from before each diff had a box
@@ -253,11 +252,7 @@ async function activateReview(context: vscode.ExtensionContext, store: Store, sa
     const place = places.get(id)!.find((p) => p.key === key) ?? places.get(id)![0];
     at = place?.key ?? '';
     mark();
-    // One at a time, and only the last one asked for, or a slow one could end up on top.
-    opening = opening.catch(() => undefined).then(async () => {
-      if (place && at === place.key) await diffs.show(place.path, startOf(place.parts[0]).side, startOf(place.parts[0]).line);
-    });
-    await opening;
+    if (place) await diffs.show(place.path, startOf(place.parts[0]).side, startOf(place.parts[0]).line);
   };
   const openMap = async () => {
     await map.open();
