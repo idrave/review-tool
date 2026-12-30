@@ -18,6 +18,7 @@ from concurrent.futures import ThreadPoolExecutor
 from itertools import combinations, product
 from pathlib import Path
 from statistics import mean
+from threading import Lock
 
 from .analysis import Analysis
 from .claude import PROMPT, SCHEMA, ClaudeError, _list, _object, _run, ask
@@ -109,13 +110,15 @@ def run(cases: list[dict], out: Path, runs: int, model: str | None, jobs: int, c
         if saved.parent.name != "judge" and (other := json.loads(saved.read_text())["run"]) != made:
             raise ValueError(f"{out} has runs of another version, {other}. Give another folder")
     repos = {c["name"]: fetch(c, clones) for c in cases}
+    parsing = Lock()  # tree-sitter's parsers are shared, and cannot parse two files at once
 
     def one(case: dict, number: int) -> bool:
         target = out / case["name"] / f"{number}.json"
         failed = target.with_suffix(".error")
         repo = repos[case["name"]]
         try:
-            analysis = Analysis(repo, case["base"], case["head"], merge_base=False)
+            with parsing:
+                analysis = Analysis(repo, case["base"], case["head"], merge_base=False)
             with repo.checkout(analysis.head) as tree:
                 review = analysis.run(lambda prompt: ask(prompt, tree, model))
         except (ClaudeError, GitError, ValueError) as error:

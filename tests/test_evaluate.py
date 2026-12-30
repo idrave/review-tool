@@ -180,6 +180,11 @@ def test_runs_are_kept_and_continued(tmp_path, case):
     assert results[0]["agreement"]["new"]["code"] == 1
 
 
+def test_runs_at_the_same_time_do_not_disturb_each_other(tmp_path, case):
+    assert evaluate.run([case], tmp_path / "out", 12, None, 6, tmp_path / "clones", lambda *_: CHANGE, lambda _: None) == 0
+    assert len(evaluate.load_runs(tmp_path / "out", "half")[0]) == 12
+
+
 def test_the_cases_that_come_with_the_tool_are_complete():
     cases = load_cases([])
     assert len({c["name"] for c in cases}) == len(cases) >= 11
