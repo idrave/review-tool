@@ -42,6 +42,7 @@ CONDITION = dict(
     before=TEXT,
     on_violation=TEXT,
     clients=TEXT,
+    parts={"type": "array", "items": TEXT},
     path=TEXT,
     side={"enum": ["new", "old"]},
     line=LINE,
@@ -49,7 +50,7 @@ CONDITION = dict(
 SCHEMA = _object(changes=_list(
     title=TEXT,
     summary=TEXT,
-    parts=_list(id=TEXT, note=TEXT),
+    parts=_list(id=TEXT, note=TEXT, after=TEXT, link=TEXT),
     conditions=_list(**CONDITION, cases=CASES),
     untested=TEXT,
     problems=_list(condition={"type": "integer"}, path=TEXT, line=LINE, trigger=TEXT, effect=TEXT),

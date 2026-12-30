@@ -128,6 +128,23 @@ def test_changes_in_behaviour_come_first(repo):
     assert review["changes"][1]["parts"] == []  # there is no p9
 
 
+def test_parts_keep_the_reading_order_and_what_leads_to_each(repo):
+    part = lambda id, after="", link="": {"id": id, "note": "", "after": after, "link": link}
+    def order(*parts, **condition):
+        reply = answer(**condition)
+        reply["changes"][0]["parts"] = list(parts)
+        review = Analysis(repo, "HEAD^", "HEAD").run(lambda prompt: reply)
+        return review, [(p["id"], p["after"], p["link"]) for p in review["changes"][0]["parts"]]
+    review, found = order(part("p4"), part("p1", "p4", "tests"), part("p3", "p1", "tested by"), parts=["p1", "p2"])
+    assert found == [("p4", "", ""), ("p1", "p4", "tests"), ("p3", "p1", "tested by")]
+    assert review["changes"][0]["conditions"][0]["parts"] == ["p1"]  # p2 is not in this change
+    assert "\n      tests: half.py:2-3  half\n        tested by: test_half.py" in render(review)
+    # Unknown parts, circles and repeats are left out.
+    assert order(part("p1", "p9", "calls"), part("p1", "p4"), part("p9"))[1] == [("p1", "", "")]
+    circle = order(part("p1", "p3", "calls"), part("p3", "p1", "calls"), part("p4", "p4", "calls"))[1]
+    assert circle == [("p1", "", ""), ("p3", "p1", "calls"), ("p4", "", "")]
+
+
 def test_new_code_is_split_at_its_functions(repo):
     (repo.path / "new.py").write_text("import os\n\ndef a():\n    pass\n\ndef b():\n    pass\n")
     (repo.path / "half.py").unlink()

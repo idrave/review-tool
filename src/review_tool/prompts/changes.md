@@ -40,10 +40,23 @@ For each change, give:
 - summary: what it does and why, in one to three plain sentences. If it alters an invariant,
   include whether the constructors establish it and which methods maintain it. Include any
   side effect that a caller could notice.
-- parts: the ids of the parts of the diff, from the list below, that belong to it, each with
-  a note of at most one sentence on what that part does for this change. When parts of one
-  function do one thing together, note it on the first and give the others "". Every part
-  should be in some change. A part that serves two changes goes in both. Parts of kind "test"
+- parts: the ids of the parts of the diff, from the list below, that belong to it, in the order
+  in which a reviewer would read them by hand to follow the change. Start where a caller or client
+  meets it: the public function, call or definition. Go from each part to the changed code that it
+  leads to, such as what it calls, where a value that it uses comes from, or what handles it, and
+  follow that to its end before the next. Tests come after the code that they test, and test
+  helpers after the tests. Keep the parts of one function together. Imports and other parts that
+  nobody would follow come last. For each:
+  - note: at most one sentence on what that part does for this change. When parts of one
+    function do one thing together, note it on the first and give the others "".
+  - after: the id of the earlier part in this list that leads the reader here. Often that is not
+    the one just before: if a function calls two others, both come after it. For a further part of
+    the same function, the id of that function's first part. "" for a part to start from, or that
+    nothing leads to.
+  - link: how the two are connected, in at most four words that read well between the name of the
+    code in after and the name of this code: "calls", "created in", "tested by". It says nothing
+    else. "" if after is "", or if both are in the same function.
+  Every part should be in some change. A part that serves two changes goes in both. Parts of kind "test"
   are in tests, and those of kind "other" in documentation, configuration and other files. Put
   them with the change that they test, document or support, and give them the note "" unless
   there is something to say. If they serve none, they are an internal change of their own.
@@ -103,5 +116,7 @@ For each change, give:
   - clients: for level process, what a client that is not updated will notice, in one sentence.
     If clients in this repository are affected and the change does not update them, name them.
     "" if they notice nothing, or for level code.
+  - parts: the ids of the parts of this change that a reviewer has to read to check this condition,
+    its tests included. Leave out those that matter only to other conditions.
   - path, side and line: the one line of code that best shows the condition, and its file.
     This may be internal code. Use side "old" only for code that the change removed.
