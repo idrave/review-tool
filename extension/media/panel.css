@@ -40,6 +40,9 @@ details { display: flex; flex-direction: column; }
 details .card, details .test { margin-top: 10px; }
 details > .test { width: 100%; box-sizing: border-box; }
 summary { cursor: pointer; padding: 4px 0; }
+.answers:empty { display: none; }
+.answers p { white-space: pre-wrap; }
+.secondary:disabled { opacity: 0.5; cursor: default; }
 #answers { display: flex; flex-direction: column; gap: 14px; }
 .answer { gap: 4px; }
 .answer p { white-space: pre-wrap; }

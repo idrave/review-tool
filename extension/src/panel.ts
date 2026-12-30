@@ -9,6 +9,7 @@ export type FromPanel =
   | { type: 'line'; path: string; side: 'new' | 'old'; line: number }
   | { type: 'note'; index: number }
   | { type: 'problem'; index: number }
+  | { type: 'doubt'; index: number }
   | { type: 'ask'; question: string };
 
 /** The conditions, code and tests of the selected change. */
@@ -33,8 +34,8 @@ export class Panel implements vscode.WebviewViewProvider {
 
   show(change: Change, places: Place[], interfaces: Interface[]) { this.shown = { change, places, interfaces }; this.draw(); }
 
-  answer(id: string, question: string, text: string, state: 'waiting' | 'done' | 'failed') {
-    void this.view?.webview.postMessage({ type: 'answer', id, question, text, state });
+  answer(id: string, question: string, text: string, state: 'waiting' | 'done' | 'failed', condition?: number) {
+    void this.view?.webview.postMessage({ type: 'answer', id, question, text, state, condition });
   }
 
   private draw() {

@@ -92,6 +92,11 @@ export const onlyUnitTested = (c: Condition) => c.level === 'process' && c.chang
   && (c.coverage === 'full' || c.coverage === 'partial')
   && !c.tests.some((t) => t.found && (t.level === 'component' || t.level === 'integration'));
 
+/** Asks Claude to look for cases that break one condition, which a whole review does not do for each. */
+export const doubt = (c: Condition) => `Is there any case in which this condition does not hold? It is the ${c.kind} of ${c.owner}: ${c.text}${c.on_violation ? ` Otherwise: ${c.on_violation}` : ''}
+
+Follow the calls that it rests on, also into code that did not change. Consider unusual input, a step that fails, a repeated call, and what another thread or process can do in between. For each case, say what has to happen, what the caller then sees, and how likely it is, with the most serious first. Leave out what the condition already excludes and what is already listed as a possible bug. If you find no case, say so and do not stretch one.`;
+
 /** What changed in the interface definitions that are part of a change. */
 export function interfacesOf(review: Review, change: Change): Interface[] {
   const parts = change.parts.flatMap(({ id }) => review.parts.find((p) => p.id === id) ?? []);

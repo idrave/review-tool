@@ -4,7 +4,7 @@ import * as vscode from 'vscode';
 import { BASE, Diffs } from './diffs';
 import { git } from './git';
 import { ChangeList, FileList } from './lists';
-import { Change, interfacesOf, isRest, needsTest, Note, notesPrompt, onlyUnitTested, Place, placesOf, startOf } from './model';
+import { doubt, Change, interfacesOf, isRest, needsTest, Note, notesPrompt, onlyUnitTested, Place, placesOf, startOf } from './model';
 import { NoteComment, Notes } from './notes';
 import { FromPanel, Panel } from './panel';
 import { Saved, sharedRoot, Store, WORKSPACE } from './store';
@@ -160,15 +160,15 @@ async function activateReview(context: vscode.ExtensionContext, store: Store, sa
     if (t?.line) await diffs.showTest(t.path, t.line, t.lines.flatMap((l) => l.line ?? []));
   };
 
-  const ask = async (change: Change, question: string) => {
+  const ask = async (change: Change, question: string, condition?: number) => {
     const id = `${change.id}/${++asked}`;
-    panel.answer(id, question, '', 'waiting');
+    panel.answer(id, question, '', 'waiting', condition);
     try {
       const model = setting('model');
       const text = await reviewTool(['ask', '-C', saved.tree, ...(model ? [`--model=${model}`] : []), path.join(saved.dir, 'review.json'), change.id], { input: question });
-      panel.answer(id, question, text.trim(), 'done');
+      panel.answer(id, question, text.trim(), 'done', condition);
     } catch (error) {
-      panel.answer(id, question, (error as Error).message, 'failed');
+      panel.answer(id, question, (error as Error).message, 'failed', condition);
     }
   };
 
@@ -195,7 +195,8 @@ async function activateReview(context: vscode.ExtensionContext, store: Store, sa
       if (!p || !at) return;
       await notes.add(at.side, at.path, at.line, at.line, `This looks like a bug. ${p.effect}\nHow it happens: ${p.trigger}`);
       await diffs.show(at.path, at.side, at.line);
-    } else if (m.type === 'ask') {
+    } else if (m.type === 'doubt' && c) await ask(current, doubt(c), m.index);
+    else if (m.type === 'ask') {
       if (isRest(current.id)) panel.answer(`${current.id}/${++asked}`, m.question, 'Claude has no summary of this code to start from. Select one of the other changes to ask about it.', 'failed');
       else await ask(current, m.question);
     }

@@ -39,6 +39,7 @@
   const card = (c, index) => {
     const gap = c.coverage !== 'full' && c.change !== 'removed';
     const box = el('section', { className: 'card' });
+    box.dataset.index = index;
     box.append(
       el('button', { className: 'head', onclick: () => {
         document.querySelectorAll('.card').forEach((n) => n.classList.toggle('on', n === box));
@@ -61,6 +62,8 @@
       ...(c.cases?.length ? [] : c.tests).map((t) => testOf(c, index, t)),
       unitOnly[index] ? el('p', { className: 'gap' }, 'Only unit tests check this. No test found goes through the interface as a client does.') : '',
       gap && c.missing && !c.cases?.length ? el('p', { className: 'gap' }, c.missing) : '',
+      c.change === 'removed' ? '' : el('button', { className: 'secondary doubt', onclick: send({ type: 'doubt', index }) }, 'When does this not hold?'),
+      el('div', { className: 'answers', id: `answers-${index}` }),
       gap || unitOnly[index] ? el('button', { className: 'secondary', onclick: send({ type: 'note', index }) }, 'Draft a note asking for a test') : '');
     return box;
   };
@@ -87,8 +90,17 @@
   };
 
   const drawAnswers = () => {
+    const all = [...(answers.get(current) ?? new Map()).values()];
+    // The answer about a condition is under it. Asking again replaces it.
+    const last = new Map(all.filter((a) => a.condition !== undefined).map((a) => [a.condition, a]));
+    document.querySelectorAll('.card').forEach((box) => {
+      const a = last.get(Number(box.dataset.index));
+      box.querySelector('.doubt')?.toggleAttribute('disabled', a?.state === 'waiting');
+      box.querySelector('.answers').replaceChildren(...(a ? [el('p', { className: a.state === 'failed' ? 'gap' : a.state === 'waiting' ? 'dim' : '' },
+        a.state === 'waiting' ? 'Claude is looking for cases...' : a.text)] : []));
+    });
     const list = document.getElementById('answers');
-    if (list) list.replaceChildren(...[...(answers.get(current) ?? new Map()).values()].map((a) => el('div', { className: 'answer' },
+    if (list) list.replaceChildren(...all.filter((a) => a.condition === undefined).map((a) => el('div', { className: 'answer' },
       el('p', { className: 'question' }, a.question),
       el('p', { className: a.state === 'failed' ? 'gap' : a.state === 'waiting' ? 'dim' : '' }, a.state === 'waiting' ? 'Claude is reading the code...' : a.text))));
   };
@@ -137,7 +149,7 @@
       if (!answers.has(change)) answers.set(change, new Map());
       answers.get(change).set(data.id, data);
       drawAnswers();
-      if (change === current) document.querySelector('#answers > :last-child')?.scrollIntoView({ block: 'nearest' });
+      if (change === current && data.condition === undefined) document.querySelector('#answers > :last-child')?.scrollIntoView({ block: 'nearest' });
     }
   });
   vscode.postMessage({ type: 'ready' });

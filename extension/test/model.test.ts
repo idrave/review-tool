@@ -4,7 +4,7 @@ import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { test } from 'node:test';
-import { Condition, describe, interfacesOf, mapLine, Note, notesPrompt, onlyUnitTested, parseReview, placesOf, shortName } from '../src/model';
+import { Condition, describe, doubt, interfacesOf, mapLine, Note, notesPrompt, onlyUnitTested, parseReview, placesOf, shortName } from '../src/model';
 import { Store } from '../src/store';
 
 test('parts are grouped by function, and code in no change gets an entry of its own', () => {
@@ -56,6 +56,11 @@ test('a promise of a process needs a test that goes through its interface', () =
   assert.equal(describe(change), '1 only unit tested');
   const problem = { condition: 0, path: 'a.cpp', line: 1, code: '', trigger: '', effect: '' };
   assert.equal(describe({ ...change, problems: [problem] }), '1 possible bug, 1 only unit tested');
+});
+
+test('the question about a condition names it and what happens otherwise', () => {
+  const c = { kind: 'precondition', owner: 'half', text: 'n is even.', on_violation: 'Raises ValueError.' } as unknown as Condition;
+  assert.match(doubt(c), /the precondition of half: n is even\. Otherwise: Raises ValueError\.\n/);
 });
 
 test('long C++ scopes are shortened', () => {
