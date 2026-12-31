@@ -9,7 +9,6 @@ Claude does that, without knowing which answer each one is from. The rest is cou
 import hashlib
 import json
 import random
-import subprocess
 import sys
 import tempfile
 import tomllib

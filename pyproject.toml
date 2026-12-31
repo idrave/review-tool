@@ -17,7 +17,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest"]
+dev = ["pytest", "pytest-xdist", "ruff>=0.17,<0.18"]
 
 [project.scripts]
 review-tool = "review_tool.cli:main"
@@ -28,3 +28,8 @@ packages = ["src/review_tool"]
 [tool.pytest.ini_options]
 pythonpath = ["src"]
 testpaths = ["tests"]
+
+[tool.ruff.lint]
+# Likely mistakes only, not style.
+select = ["E9", "F", "PLE", "B"]
+ignore = ["B905"]

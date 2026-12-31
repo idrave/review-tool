@@ -201,5 +201,11 @@ To make a new baseline, copy the runs that you accept to `evals/baseline`.
 
 ```sh
 pip install -e '.[dev]'
-pytest
+ruff check
+pytest -n auto
+cd extension && npm ci && npm test
 ```
+
+[These run](.github/workflows/checks.yml) on every pull request, with the oldest and newest Python
+that the tool is meant for. They don't ask Claude anything, so a change of prompt or model still needs
+the comparison above.
