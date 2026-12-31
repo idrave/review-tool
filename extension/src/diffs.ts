@@ -1,7 +1,7 @@
 import * as path from 'node:path';
 import * as vscode from 'vscode';
 import { git } from './git';
-import { FileChange, mapLine, Part, Review } from './model';
+import { FileChange, hardLines, mapLine, Part, Review, toMarkdown } from './model';
 
 export const BASE = 'review-tool-base';
 
@@ -23,10 +23,21 @@ export class Diffs implements vscode.TextDocumentContentProvider {
     isWholeLine: true,
     borderStyle: 'solid', borderWidth: '0 0 0 4px', borderColor: new vscode.ThemeColor('focusBorder'),
   });
+  private readonly hover = vscode.window.createTextEditorDecorationType({});
+  private readonly hard: vscode.TextEditorDecorationType;
   private focus = new Set<string>();
-  private readonly onEditors = vscode.window.onDidChangeVisibleTextEditors(() => this.drawFocus());
+  private readonly onEditors = vscode.window.onDidChangeVisibleTextEditors(() => this.draw());
 
-  constructor(private readonly tree: string, private readonly review: Review) {}
+  private readonly onClick = vscode.window.onDidChangeTextEditorSelection((e) => this.explain(e));
+
+  constructor(private readonly tree: string, private readonly review: Review, media: vscode.Uri) {
+    this.hard = vscode.window.createTextEditorDecorationType({
+      backgroundColor: 'rgba(160, 100, 255, 0.35)', borderRadius: '3px',
+      overviewRulerColor: new vscode.ThemeColor('charts.purple'), overviewRulerLane: vscode.OverviewRulerLane.Center,
+      // Not in the margin, as VS Code gives an icon there no hover and no click.
+      before: { contentIconPath: vscode.Uri.joinPath(media, 'hard.svg'), width: '1.1em', height: '1.1em' },
+    });
+  }
 
   async provideTextDocumentContent(uri: vscode.Uri): Promise<string> {
     // A file that the change adds has no old version, and one it removes has no new one.
@@ -66,10 +77,10 @@ export class Diffs implements vscode.TextDocumentContentProvider {
   /** Makes the parts of one change stand out, and fades those of the others. */
   setFocus(ids: string[]) {
     this.focus = new Set(ids);
-    this.drawFocus();
+    this.draw();
   }
 
-  private drawFocus() {
+  private draw() {
     for (const editor of vscode.window.visibleTextEditors) {
       const at = this.locate(editor.document.uri);
       if (!at) continue;
@@ -79,7 +90,38 @@ export class Diffs implements vscode.TextDocumentContentProvider {
       const ranges = (list: Part[]) => list.map((p) => new vscode.Range(p[at.side]![0] - 1, 0, p[at.side]![1] - 1, 0));
       editor.setDecorations(this.focused, ranges(parts.filter((p) => this.focus.has(p.id))));
       editor.setDecorations(this.faded, ranges(parts.filter((p) => !this.focus.has(p.id))));
+      if (at.side !== 'new') continue;
+      const hard = this.explained(editor.document, at.path);
+      editor.setDecorations(this.hover, hard);
+      editor.setDecorations(this.hard, hard.map(({ range }) => {
+        const start = editor.document.lineAt(range.start.line).firstNonWhitespaceCharacterIndex;
+        // The icon goes in the space before the code, so that the code stays where it is.
+        const margin = start ? '0 0.2em 0 -1.3em' : '0 0.2em 0 0';
+        return { range: range.with(range.start.with({ character: start })), renderOptions: { before: { margin } } };
+      }));
     }
+  }
+
+  /** The lines that are hard to follow, each with its explanation to read on hover. */
+  private explained(doc: vscode.TextDocument, path: string): vscode.DecorationOptions[] {
+    return [...hardLines(this.review, path)].filter(([line]) => line <= doc.lineCount).map(([line, texts]) => (
+      { range: doc.lineAt(line - 1).range, hoverMessage: texts.map((t) => new vscode.MarkdownString(toMarkdown(t))) }));
+  }
+
+  /** Shows the explanation when a marked line, its icon or its number is clicked. */
+  private async explain({ textEditor: editor, selections: [selection], kind }: vscode.TextEditorSelectionChangeEvent) {
+    const at = kind === vscode.TextEditorSelectionChangeKind.Mouse && this.locate(editor.document.uri);
+    if (!at || at.side !== 'new') return;
+    const { start, end } = selection;
+    // A click on its number selects all of it. Any other selection is for something else, such as a note.
+    const whole = start.character === 0 && end.isEqual(editor.document.lineAt(start.line).rangeIncludingLineBreak.end);
+    const line = this.explained(editor.document, at.path).find(({ range }) => range.start.line === start.line);
+    if (!line || !(selection.isEmpty || whole)) return;
+    // A click can also be the start of a double click, or of dragging over the code.
+    await new Promise((resolve) => setTimeout(resolve, 250));
+    if (!editor.selection.isEqual(selection) || vscode.window.activeTextEditor !== editor) return;
+    if (whole) editor.selection = new vscode.Selection(line.range.start, line.range.start); // the hover opens at the cursor
+    await vscode.commands.executeCommand('editor.action.showHover', { focus: 'noAutoFocus' });
   }
 
   async show(p: string, side: 'new' | 'old' = 'new', line = 1, mark = false): Promise<void> {
@@ -116,7 +158,7 @@ export class Diffs implements vscode.TextDocumentContentProvider {
     const same = (uri: vscode.Uri) => editors.filter((e) => e.document.uri.toString() === uri.toString());
     for (const e of [...same(left), ...same(right)]) e.setDecorations(this.cited, []);
     for (const e of same(right)) e.revealRange(at, vscode.TextEditorRevealType.InCenterIfOutsideViewport);
-    this.drawFocus();
+    this.draw();
     if (mark) {
       const range = new vscode.Range(line - 1, 0, line - 1, 0);
       for (const e of same(side === 'old' ? left : right)) e.setDecorations(this.cited, [range]);
@@ -140,5 +182,5 @@ export class Diffs implements vscode.TextDocumentContentProvider {
     editor.revealRange(new vscode.Range(line - 1, 0, line - 1, 0), vscode.TextEditorRevealType.AtTop);
   }
 
-  dispose() { for (const d of [this.cited, this.asserted, this.faded, this.focused, this.onEditors]) d.dispose(); }
+  dispose() { for (const d of [this.cited, this.asserted, this.faded, this.focused, this.hard, this.hover, this.onEditors, this.onClick]) d.dispose(); }
 }

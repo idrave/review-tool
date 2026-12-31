@@ -5,7 +5,7 @@ import { BASE, Diffs } from './diffs';
 import { git } from './git';
 import { ChangeList, FileList } from './lists';
 import { FromMap, ReviewMap } from './map';
-import { Change, doubt, interfacesOf, isRest, needsTest, Note, notesPrompt, onlyUnitTested, Place, placesFor, placesOf, startOf, tick } from './model';
+import { Change, doubt, interfacesOf, isRest, needsTest, Note, notesPrompt, onlyUnitTested, Place, placesFor, placesOf, startOf, tick, toMarkdown } from './model';
 import { NoteComment, Notes } from './notes';
 import { FromPanel, Panel } from './panel';
 import { Saved, sharedRoot, Store, WORKSPACE } from './store';
@@ -151,7 +151,7 @@ async function remove(store: Store) {
 async function activateReview(context: vscode.ExtensionContext, store: Store, saved: Saved) {
   const review = await store.review(saved.dir);
   const done = new Set(await store.load<string[]>(saved.dir, 'done.json', []));
-  const diffs = new Diffs(saved.tree, review);
+  const diffs = new Diffs(saved.tree, review, vscode.Uri.joinPath(context.extensionUri, 'media'));
   const notes = new Notes(await store.notes(saved.dir), diffs, (all) => store.save(saved.dir, 'notes.json', all));
   let current: Change | undefined;
   let at = ''; // the diff that is open
@@ -303,10 +303,8 @@ async function activateReview(context: vscode.ExtensionContext, store: Store, sa
       provideHover: (doc, position) => {
         const at = diffs.locate(doc.uri);
         const here = (h: { path: string; line: number | null }) => at?.side === 'new' && h.path === at.path && h.line === position.line + 1;
-        const texts = new Set([
-          ...review.changes.flatMap((c) => c.problems ?? []).filter(here).map((p) => `Possible bug: ${p.effect} ${p.trigger}`),
-          ...review.changes.flatMap((c) => c.hard_parts).filter(here).map((h) => h.explanation)]);
-        return texts.size ? new vscode.Hover([...texts].map((t) => new vscode.MarkdownString().appendText(t))) : undefined;
+        const texts = new Set(review.changes.flatMap((c) => c.problems ?? []).filter(here).map((p) => `Possible bug: ${p.effect} ${p.trigger}`));
+        return texts.size ? new vscode.Hover([...texts].map((t) => new vscode.MarkdownString(toMarkdown(t)))) : undefined;
       },
     }),
     command('reviewTool.showChange', showChange),
