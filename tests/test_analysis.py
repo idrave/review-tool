@@ -1,12 +1,15 @@
+import io
 import json
 import subprocess
 
 import pytest
 
-from review_tool import claude
+from review_tool import analysis as analysis_module
+from review_tool import claude, cli
 from review_tool.analysis import Analysis, find_line
 from review_tool.cli import main
 from review_tool.git import GitError, Repo
+from review_tool.report import render
 
 OLD = "def half(n):\n    return n // 2\n"
 NEW = "def half(n):\n    if n < 0:\n        raise ValueError(n)\n    return n // 2\n"
@@ -33,16 +36,19 @@ def repo(tmp_path):
 def answer(**changes):
     condition = {
         "kind": "precondition", "change": "added", "text": "n is not negative.", "before": "",
-        "on_violation": "Raises ValueError.", "side": "new", "line": "if n < 0:",
+        "owner": "half", "on_violation": "Raises ValueError.", "path": "half.py", "side": "new", "line": "if n < 0:",
         "tests": [{"path": "test_half.py", "name": "test_negative", "lines": ["with raises(ValueError):"]}],
         "coverage": "full", "missing": "", **changes,
     }
-    return {"symbols": [{"id": "s1", "summary": "Halves n.", "conditions": [condition], "hard_parts": []}]}
+    return {"changes": [{
+        "title": "Negative numbers are refused", "summary": "Halves n.", "conditions": [condition],
+        "untested": "", "parts": [{"id": "p1", "note": "Checks n."}], "hard_parts": [],
+    }]}
 
 
 def check(repo, **changes):
     review = Analysis(repo, "HEAD^", "HEAD").run(lambda prompt: answer(**changes))
-    return review["symbols"][0]["conditions"][0]
+    return review["changes"][0]["conditions"][0]
 
 
 def test_cited_lines_are_located(repo):
@@ -73,23 +79,51 @@ def test_a_definition_wins_over_a_mention(repo):
     repo.run("-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "commit.gpgsign=false",
              "commit", "-qam", "three")
     review = Analysis(repo, "HEAD^^", "HEAD").run(lambda prompt: answer())
-    assert review["symbols"][0]["conditions"][0]["tests"][0]["line"] == 5
+    assert review["changes"][0]["conditions"][0]["tests"][0]["line"] == 5
 
 
 def test_a_line_outside_the_function_is_not_located(repo):
     assert check(repo, line="import os")["line"] is None
 
 
-def test_unanswered_symbols_and_other_files_are_reported(repo):
-    review = Analysis(repo, "HEAD^", "HEAD").run(lambda prompt: {"symbols": []})
-    assert review["symbols"][0]["answered"] is False
-    assert review["not_analysed"] == ["notes.txt"]
+def test_code_that_is_in_no_change_is_reported(repo):
+    review = Analysis(repo, "HEAD^", "HEAD").run(lambda prompt: {"changes": []})
+    assert review["unexplained"] == ["p1", "p2", "p3", "p4"]
+    assert review["parts"][0] == {"id": "p1", "path": "half.py", "kind": "code", "symbol": "half",
+                                  "old": None, "new": [2, 3], "what": ""}
+    assert [(p["path"], p["kind"], p["symbol"]) for p in review["parts"][1:]] == [
+        ("notes.txt", "other", ""), ("test_half.py", "test", "test_half"),
+        ("test_half.py", "test", "test_negative")]
+    assert review["not_analysed"] == []
+    assert "put in no change:\n    half.py:2-3  half" in render(review)
+    assert Analysis(repo, "HEAD^", "HEAD").run(lambda prompt: answer())["unexplained"] == ["p2", "p3", "p4"]
+
+
+def test_changes_in_behaviour_come_first(repo):
+    both = answer()["changes"]
+    both.insert(0, {**both[0], "title": "Tidying", "conditions": [], "parts": [{"id": "p9", "note": ""}]})
+    review = Analysis(repo, "HEAD^", "HEAD").run(lambda prompt: {"changes": both})
+    assert [(c["id"], c["title"]) for c in review["changes"]] == [
+        ("c1", "Negative numbers are refused"), ("c2", "Tidying")]
+    assert review["changes"][1]["parts"] == []  # there is no p9
+
+
+def test_new_code_is_split_at_its_functions(repo):
+    (repo.path / "new.py").write_text("import os\n\ndef a():\n    pass\n\ndef b():\n    pass\n")
+    (repo.path / "half.py").unlink()
+    repo.run("add", "-A")
+    repo.run("-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "commit.gpgsign=false",
+             "commit", "-qm", "more")
+    parts = Analysis(repo, "HEAD^", "HEAD").parts
+    assert [(p["path"], p["symbol"], p["old"], p["new"]) for p in parts] == [
+        ("half.py", "half", [1, 4], None), ("new.py", "", None, [1, 2]),
+        ("new.py", "a", None, [3, 5]), ("new.py", "b", None, [6, 7])]
 
 
 def test_prompt_has_the_symbol_the_change_and_its_tests(repo):
     prompts = []
     Analysis(repo, "HEAD^", "HEAD").run(lambda p: prompts.append(p) or answer())
-    assert '"id": "s1"' in prompts[0]
+    assert '"id": "p1"' in prompts[0]
     assert "+    if n < 0:" in prompts[0]
     assert "+def test_negative():" in prompts[0]
 
@@ -121,8 +155,8 @@ def fake_claude(monkeypatch, reply, seen):
 
 def test_claude_can_only_read(monkeypatch, tmp_path):
     seen = {}
-    fake_claude(monkeypatch, {"structured_output": {"symbols": []}}, seen)
-    assert claude.ask("hi", tmp_path) == {"symbols": []}
+    fake_claude(monkeypatch, {"structured_output": {"changes": []}}, seen)
+    assert claude.ask("hi", tmp_path) == {"changes": []}
     command = seen["command"]
     assert command[command.index("--tools") + 1] == "Read,Grep,Glob"
     assert {"--restricted", "--safe-mode", "--strict-mcp-config"} <= set(command)
@@ -143,3 +177,146 @@ def test_command_line(repo, tmp_path, capsys):
     assert main(["show", str(out)]) == 0
     assert "test: test_half.py:4 test_negative (lines 5)" in capsys.readouterr().out
     assert main(["analyse", "nowhere", "-C", str(repo.path)]) == 1
+
+
+def test_ask_sends_the_symbol_its_diff_and_the_question(repo, tmp_path, monkeypatch, capsys):
+    review = Analysis(repo, "HEAD^", "HEAD").run(lambda prompt: answer())
+    file = tmp_path / "review.json"
+    file.write_text(json.dumps(review))
+    asked = []
+    monkeypatch.setattr(cli, "ask_text", lambda prompt, tree, model: asked.append(
+        prompt + (tree / "half.py").read_text()) or "Because.")
+    repo.run("checkout", "-q", "HEAD^")  # the user may be on another version
+    monkeypatch.setattr("sys.stdin", io.StringIO("Why this?"))
+    assert cli.main(["ask", str(file), "c1", "-C", str(repo.path)]) == 0
+    assert asked[0].endswith(NEW)
+    assert capsys.readouterr().out == "Because.\n"
+    assert "Why this?" in asked[0] and "@@" in asked[0] and "n is not negative." in asked[0]
+    assert cli.main(["ask", str(file), "c99", "-C", str(repo.path)]) == 1
+
+
+def test_internal_code_gets_no_conditions(repo):
+    analysis = Analysis(repo, "HEAD^", "HEAD")
+    analysis.known.update({"half": True, "a::b::open": False, "a::b::shut": True})
+    change = analysis.run(lambda prompt: answer())["changes"][0]
+    assert change["summary"] and change["conditions"] == []
+    assert analysis._is_internal("b::shut") and not analysis._is_internal("b::open")
+    assert not analysis._is_internal("not_in_the_diff")
+
+
+def test_a_repeated_line_is_found_in_the_function_it_is_about(repo):
+    path = repo.path / "half.py"
+    path.write_text(NEW + "\ndef a(n):\n    return n\n\ndef b(n):\n    return n\n")
+    repo.run("-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "commit.gpgsign=false",
+             "commit", "-qam", "more")
+    line = lambda owner: Analysis(repo, "HEAD^^", "HEAD").run(
+        lambda prompt: answer(owner=owner, line="return n"))["changes"][0]["conditions"][0]["line"]
+    assert (line("a"), line("b()"), line("Alias::b"), line("elsewhere")) == (7, 10, 10, None)
+
+
+def test_the_first_condition_follows_from_nothing(repo):
+    reply = answer(follows=True, kind="postcondition")
+    reply["changes"][0]["conditions"] *= 2
+    review = Analysis(repo, "HEAD^", "HEAD").run(lambda prompt: reply)
+    assert [c["follows"] for c in review["changes"][0]["conditions"]] == [False, True]
+    reply["changes"][0]["conditions"] = answer(follows=True)["changes"][0]["conditions"] * 2
+    review = Analysis(repo, "HEAD^", "HEAD").run(lambda prompt: reply)
+    assert not review["changes"][0]["conditions"][1]["follows"]  # it is a precondition
+
+
+def test_lines_of_the_next_test_do_not_count(repo):
+    test = {"path": "test_half.py", "name": "test_half", "lines": ["with raises(ValueError):"]}
+    found = check(repo, tests=[test])["tests"][0]
+    assert found["line"] == 1 and not found["found"]
+
+
+@pytest.mark.parametrize("text, end", [
+    ("  def test_a(self):\n    def inner(): pass\n    x\n  async def test_b(self): y\n", 3),
+    ("fn a() {\n  x\n}\npub(crate) fn b() {}\n", 3),
+    ("TEST_CASE(\"a\") {\n  x\n}\nTEST_CASE(\"b\") {}\n", 3),
+    ("def test_a():\n  x\n", 2),
+])
+def test_where_a_test_ends(text, end):
+    assert analysis_module._end_of_test(text, 1) == end
+
+
+def test_a_line_elsewhere_in_the_file_counts_only_if_it_is_unique(repo):
+    path = repo.path / "half.py"
+    commit = lambda: repo.run("-c", "user.name=t", "-c", "user.email=t@example.com", "-c",
+                              "commit.gpgsign=false", "commit", "-qam", "more")
+    path.write_text(NEW + "\ndef other(n):\n    if n > 9:\n        pass\n")
+    commit()
+    line = lambda base: Analysis(repo, base, "HEAD").run(
+        lambda prompt: answer(line="if n > 9:"))["changes"][0]["conditions"][0]["line"]
+    assert line("HEAD^^") == 7
+    path.write_text(path.read_text() + "    if n > 9:\n        pass\n")
+    commit()
+    assert line("HEAD^^^") is None
+
+
+def test_every_changed_line_and_file_is_in_a_part(repo):
+    path, run = repo.path, repo.run
+    commit = lambda: (run("add", "-A"), run("-c", "user.name=t", "-c", "user.email=t@example.com", "-c",
+                                            "commit.gpgsign=false", "commit", "-qm", "more"))
+    (path / "logo.png").write_bytes(b"\0\1")
+    (path / "run.sh").write_text("echo\n")
+    (path / "move.txt").write_text("a long enough line to be found again\n" * 5)
+    (path / "gone.toml").write_text("x = 1\n")
+    (path / "page.md").write_text("one\n\ftwo\nthree\n")
+    commit()
+    (path / "logo.png").write_bytes(b"\0\2")
+    (path / "run.sh").chmod(0o755)
+    (path / "move.txt").rename(path / "moved.txt")
+    (path / "gone.toml").unlink()
+    (path / "page.md").write_text("one\n\ftwo\n3\n")
+    (path / "empty.txt").write_text("")
+    (path / "big.lock").write_text("x\n" * 500)
+    (path / "half.py").write_text("LIMIT = 3\n" + NEW)
+    commit()
+    prompts = []
+    analysis = Analysis(repo, "HEAD^", "HEAD")
+    review = analysis.run(lambda p: prompts.append(p) or {"changes": []})
+    assert {p["path"]: p["what"] or (p["old"], p["new"]) for p in review["parts"]} == {
+        "logo.png": "binary, changed", "run.sh": "mode 100644 to 100755",
+        "moved.txt": "renamed from move.txt", "gone.toml": ([1, 1], None),
+        "page.md": ([3, 3], [3, 3]), "empty.txt": "empty file, added",
+        "big.lock": (None, [1, 500]), "half.py": (None, [1, 1])}
+    assert review["unexplained"] == [p["id"] for p in review["parts"]]
+    assert review["not_analysed"] == ["big.lock"] and "big.lock" not in prompts[0]
+    assert "logo.png  (binary, changed)" in render(review)
+    # The parts add up to what git counts.
+    counts = [l.split("\t") for l in run("diff", "--numstat", "HEAD^", "HEAD").decode().splitlines()]
+    lines = lambda side: sum(p[side][1] - p[side][0] + 1 for p in review["parts"] if p[side])
+    assert lines("new") == sum(int(c[0]) for c in counts if c[0] != "-")
+    assert lines("old") == sum(int(c[1]) for c in counts if c[1] != "-")
+
+
+def test_a_missing_line_stops_the_analysis(repo, monkeypatch):
+    parts = Analysis._parts
+    monkeypatch.setattr(Analysis, "_parts", lambda *a: [
+        {**p, "new": p["new"] and [p["new"][0] + 1, p["new"][1]]} for p in parts(*a)])
+    with pytest.raises(ValueError, match="notes.txt.*bug in review-tool"):
+        Analysis(repo, "HEAD^", "HEAD")
+
+
+def test_odd_files_do_not_fail_the_check(repo):
+    path, run = repo.path, repo.run
+    commit = lambda: (run("add", "-A"), run("-c", "user.name=t", "-c", "user.email=t@example.com", "-c",
+                                            "commit.gpgsign=false", "commit", "-qm", "more"))
+    for name in ("a*.txt", "ab.txt", "[i].py", "i.py", "tab\there.md", "ñ.md", "folder", "link", "to_file"):
+        (path / name).write_text("x = 1\ny = 2\n")
+    (path / "crlf.txt").write_bytes(b"a\r\nb\r\n")
+    (path / "latin.txt").write_bytes(b"\xe9\nb\n")
+    commit()
+    for name in ("a*.txt", "ab.txt", "[i].py", "i.py", "tab\there.md", "ñ.md"):
+        (path / name).write_text("x = 1\ny = 3")
+    (path / "folder").unlink()
+    (path / "folder").mkdir()
+    (path / "folder" / "inside.py").write_text("z = 1\n")
+    (path / "link").unlink()
+    (path / "link").symlink_to("i.py")
+    (path / "crlf.txt").write_bytes(b"a\nb\r\n")
+    (path / "latin.txt").write_bytes(b"\xe9\nc\n")
+    commit()
+    review = Analysis(repo, "HEAD^", "HEAD").run(lambda p: {"changes": []})
+    assert {p["path"] for p in review["parts"]} == {f["new_path"] or f["old_path"] for f in review["files"]}

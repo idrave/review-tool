@@ -84,3 +84,65 @@ def test_test_paths():
         assert is_test_path(path), path
     for path in ("src/contest.py", "src/latest/a.rs", "attest.cpp"):
         assert not is_test_path(path), path
+
+
+def public(source, language):
+    return [s.name for s in symbols(source.encode(), language) if not s.internal]
+
+
+def test_python_internal_names():
+    source = """\
+class A:
+    def __init__(self): pass
+    def __private(self): pass
+    def _helper(self): pass
+    def get(self): pass
+    class _Link:
+        def insert(self): pass
+def _module_helper(): pass
+def f(): pass
+"""
+    assert public(source, "python") == ["A", "A.__init__", "A.get", "f"]
+
+
+def test_cpp_access_sections_and_namespaces():
+    source = """\
+class A {
+    int hidden() { return 1; }
+public:
+    A() {}
+    static int make() { return 1; }
+    template <class T> int get(T t) { return 1; }
+private:
+    template <class T> int put(T t) { return 1; }
+    struct Node { int f() { return 1; } };
+    friend bool operator==(A a, A b) { return true; }
+};
+struct S { int open() { return 1; } protected: int shut() { return 1; } };
+namespace { int a() { return 1; } }
+namespace detail { class T { int b() { return 1; } }; }
+static int c() { return 1; }
+static inline int d() { return 1; }
+"""
+    assert public(source, "cpp") == ["A", "A::A", "A::make", "A::get", "A::operator==", "S", "S::open", "detail::T", "d"]
+
+
+def test_rust_visibility():
+    source = """\
+pub struct S;
+struct Hidden;
+impl S { pub fn new() -> S { S } fn grow(&self) {} pub(crate) fn near(&self) {} }
+impl Clone for S { fn clone(&self) -> S { S } }
+impl Hidden { pub fn f(&self) {} }
+pub trait T { fn need(&self); }
+fn free() {}
+"""
+    assert public(source, "rust") == ["S", "S::new", "S::near", "S::clone", "T", "T::need"]
+
+
+def test_a_change_in_a_private_helper_class_reports_the_class_around_it():
+    old = "class A:\n    class _Link:\n        def insert(self):\n            return 1\n\n    def f(self):\n        return 1\n"
+    changes = changed_symbols(old.encode(), old.replace("1", "2", 1).encode(), "a.py", "python")
+    assert [(c.symbol.name, c.internal) for c in changes] == [
+        ("A", False), ("A._Link", True), ("A._Link.insert", True)]
+    assert not changes[0].constructor_changed

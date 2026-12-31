@@ -6,20 +6,54 @@ from dataclasses import asdict
 
 from .claude import build_prompt
 from .git import GitError, Repo
-from .symbols import SymbolChange, changed_symbols, is_test_path, language_of
+from .symbols import Symbol, SymbolChange, changed_symbols, is_test_path, language_of, symbols
 
-BATCH = 8  # symbols in one question
+HUNK = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@", re.M)
+
+
+# A changed file that is not code or a test goes to Claude unless it changes more lines than this.
+# Lock files and generated files are long, and say little.
+MOST_LINES = 400
+
+
+def _lines(text: str) -> list[str]:
+    # As git and editors count them. splitlines() also breaks at form feeds and the like.
+    return text.removesuffix("\n").split("\n")
 
 
 def _same(a: str, b: str) -> bool:
     return " ".join(a.split()) == " ".join(b.split())
 
 
+# The start of a function or a test macro, such as TEST(...) or TEST_CASE(...).
+DEFINITION = re.compile(r"\s*((\w[\w()]*\s+)*(def|fn)\s|TEST\w*\s*\()")
+
+
+def _end_of_test(text: str, start: int) -> int:
+    """The line before the next test or function that is not inside the one at `start`."""
+    lines = _lines(text)
+    indent = lambda line: len(line) - len(line.lstrip())
+    for number, line in enumerate(lines[start:], start + 1):
+        if DEFINITION.match(line) and indent(line) <= indent(lines[start - 1]):
+            return number - 1
+    return len(lines)
+
+
+def _last_name(name: str) -> str:
+    return re.split(r"::|\.", name.removesuffix("()"))[-1]
+
+
+def _is_named(name: str, given: str) -> bool:
+    """Whether a name is the one given, which in C++ may lack its namespace."""
+    given = given.removesuffix("()")
+    return name == given or name.endswith(f"::{given}")
+
+
 def find_line(text: str, line: str, start: int = 1, end: int | None = None) -> int | None:
     """The number of the first line equal to `line`, spacing aside, from start to end."""
     if not line.strip():
         return None
-    for number, candidate in enumerate(text.splitlines()[start - 1 : end], start):
+    for number, candidate in enumerate(_lines(text)[start - 1 : end], start):
         if _same(candidate, line):
             return number
     return None
@@ -35,21 +69,101 @@ class Analysis:
         self.files = repo.changes(self.base, self.head)
         self._texts: dict[tuple[str, str], str | None] = {}
         self.changes: list[SymbolChange] = []
+        self.known: dict[str, bool] = {}  # every function and class, and if it is internal
+        self.ranges: dict[tuple[str, str], list[Symbol]] = {}  # by side and path
+        self.parts: list[dict] = []  # the changed lines, in pieces that can be told apart
         self.skipped: list[str] = []
         for file in self.files:
             path = file.new_path or file.old_path
             language = language_of(path)
-            if is_test_path(path):
-                continue
+            kind = "test" if is_test_path(path) else "code" if language else "other"
             if not language:
-                self.skipped.append(path)
+                parts = self._parts(file, kind, [], [])
+                size = sum(b - a + 1 for p in parts for a, b in filter(None, (p["old"], p["new"])))
+                if kind == "other" and size > MOST_LINES:
+                    self.skipped.append(path)
+                self.parts += parts
                 continue
             old = repo.show(self.base, file.old_path) if file.old_path else None
             new = repo.show(self.head, file.new_path) if file.new_path else None
-            found = changed_symbols(old, new, path, language)
-            self.changes += found
-            if not found:
-                self.skipped.append(path)
+            before = symbols(old, language) if old is not None else []
+            after = symbols(new, language) if new is not None else []
+            self.parts += self._parts(file, kind, before, after)
+            if kind == "test":
+                continue
+            self.changes += changed_symbols(old, new, path, language)
+            self.ranges["old", file.old_path] = before
+            self.ranges["new", file.new_path] = after
+            for symbol in before + after:
+                self.known[symbol.name] = self.known.get(symbol.name, True) and symbol.internal
+        for number, part in enumerate(self.parts, 1):
+            part["id"] = f"p{number}"
+        self._check_all_covered()
+
+    def _check_all_covered(self) -> None:
+        """Compare the parts with git's own count, so that no change can go missing unnoticed."""
+        counted = self.repo.line_counts(self.base, self.head)
+        wrong = []
+        for path in sorted({f.new_path or f.old_path for f in self.files} | set(counted)):
+            parts = [p for p in self.parts if p["path"] == path]
+            # The numbers of the lines, so that a line in two parts does not make up for a missing one.
+            lines = lambda side: len({n for p in parts if p[side]
+                                      for n in range(p[side][0], p[side][1] + 1)})
+            if not parts or (lines("new"), lines("old")) != counted.get(path, (0, 0)):
+                wrong.append(path)
+        if wrong:
+            raise ValueError("The review would not cover every changed line of "
+                             f"{', '.join(wrong)}. This is a bug in review-tool.")
+
+    def _parts(self, file, kind: str, before: list[Symbol], after: list[Symbol]) -> list[dict]:
+        """The changed lines of a file, with no unchanged ones between them.
+
+        A file always has at least one part, so that no change can be overlooked. If git shows
+        no lines for it, `what` says how it changed.
+        """
+        path = file.new_path or file.old_path
+        paths = sorted({p for p in (file.old_path, file.new_path) if p})
+        lines = {side: _lines(self.text(side, p) or "") if p else []
+                 for side, p in (("old", file.old_path), ("new", file.new_path))}
+        parts = []
+        diff = self.repo.diff(self.base, self.head, paths, context=0)
+        for match in HUNK.finditer(diff):
+            old_start, old_count, start, count = (int(g) if g else 1 for g in match.groups())
+            known, first, size = (after, start, count) if count else (before, old_start, old_count)
+            # New or deleted code can hold many functions. Each is a part of its own.
+            cuts = [first]
+            if not count or not old_count:
+                cuts += sorted({s.start for s in known if first < s.start < first + size})
+            for a, b in zip(cuts, [*cuts[1:], first + size]):
+                # Blank lines at the ends say nothing about which function this is.
+                here = lines["new" if count else "old"]
+                full = [n for n in range(a, b) if n <= len(here) and here[n - 1].strip()]
+                top, bottom = (full[0], full[-1]) if full else (a, b - 1)
+                around = [s for s in known if s.start <= top and bottom <= s.end]
+                around = around or [s for s in known if s.start <= top <= s.end]
+                inside = min(around, key=lambda s: s.end - s.start, default=None)
+                parts.append({
+                    "id": "",
+                    "path": path,
+                    "kind": kind,
+                    "symbol": inside.name if inside else "",
+                    "old": (None if not old_count else [old_start, old_start + old_count - 1]
+                            if count else [a, b - 1]),
+                    "new": [a, b - 1] if count else None,
+                    "what": "",
+                })
+        if not parts:
+            how = {"A": "added", "D": "removed", "R": "renamed", "C": "copied"}.get(file.status, "changed")
+            what = f"{how} from {file.old_path}" if file.status in "RC" else how
+            if re.search(r"^(Binary files .* differ|GIT binary patch)$", diff, re.M):
+                what = f"binary, {what}"
+            elif file.status in "AD":
+                what = f"empty file, {what}"
+            elif modes := re.search(r"^old mode (\d+)\nnew mode (\d+)$", diff, re.M):
+                what = f"{'' if how == 'changed' else what + ', '}mode {modes[1]} to {modes[2]}"
+            parts.append({"id": "", "path": path, "kind": kind, "symbol": "", "old": None,
+                          "new": None, "what": what})
+        return parts
 
     def text(self, side: str, path: str) -> str | None:
         # Read from git, not from disk, so a cited path cannot leave the repository.
@@ -64,14 +178,14 @@ class Analysis:
 
     def targets(self) -> list[dict]:
         targets = []
-        for number, change in enumerate(self.changes, 1):
+        for change in self.changes:
             symbol = change.symbol
             targets.append(
                 {
-                    "id": f"s{number}",
                     "name": symbol.name,
                     "kind": symbol.kind,
                     "change": change.change,
+                    "internal": change.internal,
                     "path": change.path,
                     "language": change.language,
                     "start": symbol.start,
@@ -96,76 +210,102 @@ class Analysis:
             name = rf"(?<!\w){re.escape(test['name'].strip())}(?!\w)"
             # The definition if there is one, before a comment that mentions the name.
             for pattern in (rf"\b(def|fn)\s+{name}|\bTEST\w*\s*\(.*{name}", name):
-                matches = (n for n, l in enumerate(text.splitlines(), 1) if re.search(pattern, l))
+                matches = (n for n, l in enumerate(_lines(text), 1) if re.search(pattern, l))
                 if at := next(matches, None):
                     break
         lines = []
+        end = _end_of_test(text, at) if text and at else None
         for line in test["lines"]:
-            number = find_line(text, line, at) if text and at else None
+            number = find_line(text, line, at, end) if text and at else None
             lines.append({"text": line, "line": number})
         found = bool(at and lines and all(l["line"] for l in lines))
         return {"path": test["path"], "name": test["name"], "line": at, "lines": lines, "found": found}
 
-    def _check(self, target: dict, answer: dict) -> dict:
+    def _locate(self, path: str, side: str, line: str, parts: list[dict], owner="") -> int | None:
+        """Where a cited line is: in the change's parts, in its owner, or the only one in the file."""
+        path_then = self._old_path(path) if side == "old" else path
+        text = self.text(side, path_then)
+        if text is None:
+            return None
+        for part in parts:
+            if part["path"] == path and part[side]:
+                if number := find_line(text, line, *part[side]):
+                    return number
+        # A class can be known by an alias, so fall back on the name of the method alone.
+        known = self.ranges.get((side, path_then), []) if owner else []
+        named = [s for s in known if _is_named(s.name, owner)] or [
+            s for s in known if _last_name(s.name) == _last_name(owner)]
+        for symbol in named:
+            if number := find_line(text, line, symbol.start, symbol.end):
+                return number
+        first = find_line(text, line)
+        return first if first and find_line(text, line, first + 1) is None else None
+
+    def _is_internal(self, owner: str) -> bool:
+        found = [internal for name, internal in self.known.items() if _is_named(name, owner)]
+        return bool(found) and all(found)
+
+    def _check(self, answer: dict) -> dict:
+        by_id = {p["id"]: p for p in self.parts}
+        given_parts = [p for p in answer["parts"] if p["id"] in by_id]
+        parts = [by_id[p["id"]] for p in given_parts]
         conditions = []
         for given in answer["conditions"]:
-            old = given["side"] == "old"
-            path = self._old_path(target["path"]) if old else target["path"]
-            text = self.text(given["side"], path)
-            start, end = (target["old_start"], target["old_end"]) if old else (target["start"], target["end"])
-            line = None
-            if text is not None and start and not (target["change"] == "removed" and not old):
-                line = find_line(text, given["line"], start, end)
-                # A class may be bound by code outside its own lines, as a Rust impl is.
-                if line is None and target["kind"] == "class":
-                    line = find_line(text, given["line"])
+            # Only the public interface has conditions, whatever Claude answers.
+            if self._is_internal(given["owner"]):
+                continue
             tests = [self._check_test(t) for t in given["tests"]]
             coverage = given["coverage"]
             if coverage != "none" and not any(t["found"] for t in tests):
                 coverage = "unconfirmed"
             conditions.append(
                 {
-                    **{k: given[k] for k in ("kind", "change", "text", "before", "on_violation",
-                                             "side", "missing")},
+                    **{k: given[k] for k in ("kind", "owner", "change", "text", "before",
+                                             "on_violation", "path", "side", "missing")},
                     "code": given["line"],
-                    "line": line,
+                    "line": self._locate(given["path"], given["side"], given["line"], parts,
+                                          given["owner"]),
+                    "follows": given.get("follows", False) and bool(conditions)
+                    and given["kind"] != "precondition",
                     "tests": tests,
                     "coverage": coverage,
                 }
             )
         hard = []
-        for part in answer["hard_parts"]:
-            text = self.text("new", target["path"]) or ""
-            number = find_line(text, part["line"], target["start"], target["end"])
-            if number and target["change"] != "removed":
-                hard.append({"line": number, "code": part["line"], "explanation": part["explanation"]})
-        return {"summary": answer["summary"], "conditions": conditions, "hard_parts": hard}
+        for given in answer["hard_parts"]:
+            if number := self._locate(given["path"], "new", given["line"], parts):
+                hard.append({"path": given["path"], "line": number, "code": given["line"],
+                             "explanation": given["explanation"]})
+        return {
+            "title": answer["title"],
+            "summary": answer["summary"],
+            "conditions": conditions,
+            "untested": answer["untested"],
+            "parts": given_parts,
+            "hard_parts": hard,
+        }
 
     def run(self, ask: Callable[[str], dict], progress: Callable[[str], None] = lambda _: None) -> dict:
         targets = self.targets()
-        answers: dict[str, dict] = {}
-        for at in range(0, len(targets), BATCH):
-            batch = targets[at : at + BATCH]
-            names = ", ".join(t["name"].rsplit("::")[-1] for t in batch)
-            progress(f"Asking about {at + 1} to {at + len(batch)} of {len(targets)}: {names}")
-            paths = {t["path"] for t in batch} | {self._old_path(t["path"]) for t in batch}
-            tests = [p for f in self.files for p in (f.old_path, f.new_path) if p and is_test_path(p)]
-            diff = self.repo.diff(self.base, self.head, sorted(paths | set(tests)))
-            wanted = {t["id"] for t in batch}
-            for answer in ask(build_prompt(batch, diff))["symbols"]:
-                if answer["id"] in wanted:
-                    answers[answer["id"]] = answer
-        symbols = []
-        for target in targets:
-            answer = answers.get(target["id"])
-            checked = self._check(target, answer) if answer else {
-                "summary": "", "conditions": [], "hard_parts": []}
-            symbols.append({**target, "answered": answer is not None, **checked})
+        changes = []
+        shown = [p for p in self.parts if p["path"] not in self.skipped]
+        if shown:
+            files = [f for f in self.files if (f.new_path or f.old_path) not in self.skipped]
+            progress(f"Asking about {len(shown)} changed parts in {len(files)} files")
+            paths = {p for f in files for p in (f.old_path, f.new_path) if p}
+            diff = self.repo.diff(self.base, self.head, sorted(paths))
+            changes = [self._check(c) for c in ask(build_prompt(shown, targets, diff))["changes"]]
+        # Changes in behaviour first, whatever order they came in.
+        changes.sort(key=lambda c: not c["conditions"])
+        explained = {p["id"] for c in changes for p in c["parts"]}
         return {
-            "version": 1,
+            "version": 3,
             "base": self.base,
             "head": self.head,
             "files": [asdict(f) for f in self.files],
             "not_analysed": self.skipped,
-            "symbols": symbols,
+            "symbols": targets,
+            "parts": self.parts,
+            "changes": [{"id": f"c{n}", **c} for n, c in enumerate(changes, 1)],
+            "unexplained": [p["id"] for p in self.parts if p["id"] not in explained],
         }

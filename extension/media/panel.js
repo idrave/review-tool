@@ -1,0 +1,95 @@
+// Draws the panel. What Claude and the code say is always added as text, never as HTML.
+{
+  const vscode = acquireVsCodeApi();
+  const main = document.getElementById('main');
+  const answers = new Map(); // by change
+  let current;
+
+  const el = (tag, props = {}, ...children) => {
+    const node = Object.assign(document.createElement(tag), props);
+    node.append(...children.filter(Boolean));
+    return node;
+  };
+  const send = (message) => () => vscode.postMessage(message);
+  const coverage = { full: 'Tested', partial: 'Partly tested', none: 'No test', unconfirmed: 'Test not found' };
+  const title = (s) => s[0].toUpperCase() + s.slice(1);
+
+  const card = (c, index) => {
+    const gap = c.coverage !== 'full' && c.change !== 'removed';
+    const box = el('section', { className: 'card' });
+    box.append(
+      el('button', { className: 'head', onclick: () => {
+        document.querySelectorAll('.card').forEach((n) => n.classList.toggle('on', n === box));
+        vscode.postMessage({ type: 'condition', index });
+      } },
+        el('span', { className: 'row' },
+          el('span', {}, `${title(c.kind)} of ${c.owner.split('::').slice(-2).join('::')}, `, el('span', { className: 'changed' }, c.change)),
+          el('span', { className: gap ? 'gap' : 'ok' }, c.change === 'removed' ? '' : coverage[c.coverage])),
+        el('span', { className: 'text' }, c.text)),
+      c.before ? el('p', { className: 'dim' }, `Before: ${c.before}`) : '',
+      c.on_violation ? el('p', { className: 'dim' }, `Otherwise: ${c.on_violation}`) : '',
+      c.line ? '' : el('p', { className: 'gap' }, 'The line that Claude cited for this was not found in the code.'),
+      ...c.tests.map((t, test) => el('button', { className: 'test', disabled: !t.line, onclick: send({ type: 'test', index, test }) },
+        el('code', {}, t.name), el('span', { className: 'dim' }, t.found ? t.path : `${t.path}, not confirmed`))),
+      gap && c.missing ? el('p', { className: 'gap' }, c.missing) : '',
+      gap ? el('button', { className: 'secondary', onclick: send({ type: 'note', index }) }, 'Draft a note asking for a test') : '');
+    return box;
+  };
+
+  const cards = (all, wanted) => all.map((c, i) => wanted(c) && card(c, i)).filter(Boolean);
+  const summaryOf = (list) => {
+    const gaps = list.filter((c) => c.coverage !== 'full' && c.change !== 'removed').length;
+    return `${list.length} more that ${list.length === 1 ? 'follows' : 'follow'} from this${gaps ? `, ${gaps} to test` : ''}`;
+  };
+
+  const drawAnswers = () => {
+    const list = document.getElementById('answers');
+    if (list) list.replaceChildren(...[...(answers.get(current) ?? new Map()).values()].map((a) => el('div', { className: 'answer' },
+      el('p', { className: 'question' }, a.question),
+      el('p', { className: a.state === 'failed' ? 'gap' : a.state === 'waiting' ? 'dim' : '' }, a.state === 'waiting' ? 'Claude is reading the code...' : a.text))));
+  };
+
+  const draw = ({ change: c, places }) => {
+    current = c.id;
+    // What has no test stays in view.
+    const folded = (k) => k.follows && (k.coverage === 'full' || k.coverage === 'partial');
+    const follow = c.conditions.filter(folded);
+    const input = el('textarea', { id: 'question', rows: 2, placeholder: 'Why is this needed?' });
+    const ask = () => {
+      const question = input.value.trim();
+      if (question) { vscode.postMessage({ type: 'ask', question }); input.value = ''; }
+    };
+    input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ask(); } });
+    main.replaceChildren(
+      el('h1', {}, c.title),
+      el('p', {}, c.summary),
+      c.conditions.length || c.id.startsWith('rest-') ? '' : el('p', { className: 'dim' }, 'This is an internal change. What callers can rely on stays the same.'),
+      c.untested ? el('p', { className: 'gap' }, `No test would catch a break in this: ${c.untested}`) : '',
+      ...cards(c.conditions, (k) => !folded(k)),
+      follow.length ? el('details', {}, el('summary', {}, summaryOf(follow)), ...cards(c.conditions, folded)) : '',
+      el('h2', {}, 'Code in this change'),
+      ...places.map((p) => el('button', { className: 'test', onclick: send({ type: 'line', path: p.path, side: p.side, line: p.line }) },
+        el('code', {}, p.name), ...p.notes.map((note) => el('span', { className: 'dim' }, note)))),
+      c.hard_parts.length ? el('h2', {}, 'Hard to follow') : '',
+      ...c.hard_parts.map((h) => el('button', { className: 'test', onclick: send({ type: 'line', path: h.path, side: 'new', line: h.line }) },
+        el('span', { className: 'dim' }, `Line ${h.line}`), el('span', {}, h.explanation))),
+      el('h2', {}, 'Ask Claude'),
+      el('label', { htmlFor: 'question', className: 'dim' }, 'A question about this change'),
+      input, el('button', { className: 'primary', onclick: ask }, 'Ask'),
+      el('div', { id: 'answers' }));
+    drawAnswers();
+    scrollTo(0, 0);
+  };
+
+  addEventListener('message', ({ data }) => {
+    if (data.type === 'change') draw(data);
+    else if (data.type === 'answer') {
+      const [change] = data.id.split('/');
+      if (!answers.has(change)) answers.set(change, new Map());
+      answers.get(change).set(data.id, data);
+      drawAnswers();
+      if (change === current) document.querySelector('#answers > :last-child')?.scrollIntoView({ block: 'nearest' });
+    }
+  });
+  vscode.postMessage({ type: 'ready' });
+}
