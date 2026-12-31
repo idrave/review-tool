@@ -1,0 +1,322 @@
+{
+ "run": {
+  "tool": "a740250",
+  "prompt": "822cc73658",
+  "code": "6e608160f3",
+  "model": "default"
+ },
+ "version": 5,
+ "base": "086bcd2052ce4ddba11c7938ac2ac918d7da0b34",
+ "head": "22475d803df668e3d13795fdbd68eed081587f1e",
+ "not_analysed": [],
+ "parts": [
+  {
+   "id": "p1",
+   "path": "tests/integration_tests/tests/connection.rs",
+   "kind": "test",
+   "symbol": "connect_handles_tls",
+   "old": null,
+   "new": [
+    29,
+    33
+   ],
+   "what": ""
+  },
+  {
+   "id": "p2",
+   "path": "tonic/src/transport/channel/endpoint.rs",
+   "kind": "code",
+   "symbol": "Endpoint::new",
+   "old": null,
+   "new": [
+    52,
+    56
+   ],
+   "what": ""
+  },
+  {
+   "id": "p3",
+   "path": "tonic/src/transport/channel/tls.rs",
+   "kind": "code",
+   "symbol": "ClientTlsConfig::with_enabled_roots",
+   "old": null,
+   "new": [
+    84,
+    93
+   ],
+   "what": ""
+  }
+ ],
+ "changes": [
+  {
+   "id": "c1",
+   "title": "Generated clients' `connect` sets up TLS for https URIs",
+   "summary": "`connect` on a generated client now turns on TLS by itself when the destination is an https URI, trusting the roots enabled through tonic's `tls-native-roots` and `tls-webpki-roots` features. Before, such a call failed with \"Connecting to HTTPS without TLS enabled\". It also adds a public method, `ClientTlsConfig::with_enabled_roots`, that switches on every root set compiled in.",
+   "conditions": [
+    {
+     "kind": "postcondition",
+     "owner": "connect() of generated clients",
+     "change": "changed",
+     "text": "With tonic's `tls` feature, `connect(dst)` for an https destination returns a client connected over TLS that trusts the roots of the enabled `tls-*-roots` features, unless `dst` is an `Endpoint` with TLS settings of its own, which are used instead; with `tls` but no roots feature, a `dst` without such settings still gives an error.",
+     "before": "An https destination only worked if `dst` was an `Endpoint` on which the caller had called `tls_config`; a plain https URI gave the error \"Connecting to HTTPS without TLS enabled\".",
+     "on_violation": "",
+     "path": "tonic/src/transport/channel/endpoint.rs",
+     "side": "new",
+     "level": "code",
+     "clients": "",
+     "code": "            return me.tls_config(ClientTlsConfig::new().with_enabled_roots());",
+     "line": 54,
+     "follows": false,
+     "cases": [
+      {
+       "text": "`connect` with an https URI string succeeds against a publicly trusted server",
+       "weak": "Built without tonic's `tls` feature, which the test package does not enable itself, it passes over plain TCP.",
+       "checked": "partial",
+       "tests": [
+        {
+         "path": "tests/integration_tests/tests/connection.rs",
+         "name": "connect_handles_tls",
+         "line": 30,
+         "lines": [
+          {
+           "text": "    TestClient::connect(\"https://example.com\").await.unwrap();",
+           "line": 31
+          }
+         ],
+         "found": true,
+         "level": "unit",
+         "through": ""
+        }
+       ]
+      },
+      {
+       "text": "`connect` with an https `Endpoint` that has its own TLS settings uses those",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      }
+     ],
+     "tests": [
+      {
+       "path": "tests/integration_tests/tests/connection.rs",
+       "name": "connect_handles_tls",
+       "line": 30,
+       "lines": [
+        {
+         "text": "    TestClient::connect(\"https://example.com\").await.unwrap();",
+         "line": 31
+        }
+       ],
+       "found": true,
+       "level": "unit",
+       "through": ""
+      }
+     ],
+     "coverage": "partial",
+     "missing": "Not tested: `connect` with an https `Endpoint` that has its own TLS settings uses those. Weakly tested: `connect` with an https URI string succeeds against a publicly trusted server (Built without tonic's `tls` feature, which the test package does not enable itself, it passes over plain TCP)."
+    },
+    {
+     "kind": "postcondition",
+     "owner": "connect() of generated clients",
+     "change": "added",
+     "text": "With the `tls-native-roots` feature, `connect(dst)` for an https destination without TLS settings of its own returns a transport error, before any connection is opened, if the platform's trusted certificates cannot be loaded, even when `tls-webpki-roots` is enabled too.",
+     "before": "The platform's certificates were not read for such a destination; the call failed for lack of TLS settings.",
+     "on_violation": "",
+     "path": "tonic/src/transport/channel/service/tls.rs",
+     "side": "new",
+     "level": "code",
+     "clients": "",
+     "code": "            roots.add_parsable_certificates(rustls_native_certs::load_native_certs()?);",
+     "line": 37,
+     "follows": false,
+     "cases": [
+      {
+       "text": "`connect` returns an error when the platform certificates cannot be loaded",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      }
+     ],
+     "tests": [],
+     "coverage": "none",
+     "missing": "Not tested: `connect` returns an error when the platform certificates cannot be loaded."
+    },
+    {
+     "kind": "postcondition",
+     "owner": "ClientTlsConfig::with_enabled_roots",
+     "change": "added",
+     "text": "`with_enabled_roots()` returns the configuration it is called on with every root set enabled through a `tls-*-roots` feature switched on and all other settings kept; with no such feature it adds no roots.",
+     "before": "",
+     "on_violation": "",
+     "path": "tonic/src/transport/channel/tls.rs",
+     "side": "new",
+     "level": "code",
+     "clients": "",
+     "code": "    pub fn with_enabled_roots(self) -> Self {",
+     "line": 85,
+     "follows": false,
+     "cases": [
+      {
+       "text": "With `tls-native-roots`, the platform's roots are trusted",
+       "weak": "CI enables both features, so it passes if only the webpki roots are switched on.",
+       "checked": "partial",
+       "tests": [
+        {
+         "path": "tests/integration_tests/tests/connection.rs",
+         "name": "connect_handles_tls",
+         "line": 30,
+         "lines": [
+          {
+           "text": "    TestClient::connect(\"https://example.com\").await.unwrap();",
+           "line": 31
+          }
+         ],
+         "found": true,
+         "level": "unit",
+         "through": ""
+        }
+       ]
+      },
+      {
+       "text": "With `tls-webpki-roots`, the webpki roots are trusted",
+       "weak": "CI enables both features, so it passes if only the platform's roots are switched on.",
+       "checked": "partial",
+       "tests": [
+        {
+         "path": "tests/integration_tests/tests/connection.rs",
+         "name": "connect_handles_tls",
+         "line": 30,
+         "lines": [
+          {
+           "text": "    TestClient::connect(\"https://example.com\").await.unwrap();",
+           "line": 31
+          }
+         ],
+         "found": true,
+         "level": "unit",
+         "through": ""
+        }
+       ]
+      },
+      {
+       "text": "Domain name, CA certificates, identity and `assume_http2` set earlier are kept",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      }
+     ],
+     "tests": [
+      {
+       "path": "tests/integration_tests/tests/connection.rs",
+       "name": "connect_handles_tls",
+       "line": 30,
+       "lines": [
+        {
+         "text": "    TestClient::connect(\"https://example.com\").await.unwrap();",
+         "line": 31
+        }
+       ],
+       "found": true,
+       "level": "unit",
+       "through": ""
+      }
+     ],
+     "coverage": "partial",
+     "missing": "Not tested: Domain name, CA certificates, identity and `assume_http2` set earlier are kept. Weakly tested: With `tls-native-roots`, the platform's roots are trusted (CI enables both features, so it passes if only the webpki roots are switched on). Weakly tested: With `tls-webpki-roots`, the webpki roots are trusted (CI enables both features, so it passes if only the platform's roots are switched on)."
+    }
+   ],
+   "untested": "",
+   "parts": [
+    {
+     "id": "p2",
+     "note": "Generated `connect` calls this doc-hidden constructor, so this is where every https destination gets its TLS settings."
+    },
+    {
+     "id": "p3",
+     "note": "New public builder method that supplies the roots for the automatic configuration."
+    },
+    {
+     "id": "p1",
+     "note": "Needs internet access, and only exercises TLS if another workspace package or `--all-features` enables tonic's TLS features."
+    }
+   ],
+   "problems": [
+    {
+     "condition": 0,
+     "path": "tonic/src/transport/channel/endpoint.rs",
+     "line": 53,
+     "code": "        if me.uri.scheme() == Some(&http::uri::Scheme::HTTPS) {",
+     "trigger": "A caller builds an https `Endpoint` with `tls_config(...)`, for example with a private CA, a client identity or a domain name, and passes it to a generated client's `connect`. The check looks only at the scheme and not at whether `tls` is already set, so `tls_config` is called again and replaces it.",
+     "effect": "The caller's TLS settings are silently dropped, so connections that worked before fail certificate verification or go out without the client certificate, and a server the caller meant to exclude by pinning a CA may be trusted."
+    },
+    {
+     "condition": 2,
+     "path": "tonic/src/transport/channel/tls.rs",
+     "line": 86,
+     "code": "        let config = ClientTlsConfig::new();",
+     "trigger": "A caller sets anything on the configuration before this method, such as `ClientTlsConfig::new().ca_certificate(ca).domain_name(\"x\").with_enabled_roots()`. The method starts from a fresh configuration and never uses `self`.",
+     "effect": "The CA certificates, domain name, client identity and `assume_http2` set earlier are lost without an error, so the connection fails or verifies against the wrong name."
+    }
+   ],
+   "hard_parts": []
+  }
+ ],
+ "unexplained": [],
+ "usage": {
+  "duration_ms": 51079,
+  "num_turns": 13,
+  "total_cost_usd": 0.3315892,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 24847,
+   "cache_read_input_tokens": 54646,
+   "output_tokens": 6093,
+   "output_tokens_details": {
+    "thinking_tokens": 2746
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 24847,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 3783,
+     "cache_read_input_tokens": 30208,
+     "cache_creation_input_tokens": 6566,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 6566
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-6": {
+    "inputTokens": 6,
+    "outputTokens": 6093,
+    "cacheReadInputTokens": 54646,
+    "cacheCreationInputTokens": 24847,
+    "webSearchRequests": 0,
+    "costUSD": 0.3315892,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 2746,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 24847,
+    "canonicalModel": "claude-opus-5-6",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  }
+ }
+}

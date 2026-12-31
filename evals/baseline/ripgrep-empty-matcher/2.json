@@ -1,0 +1,163 @@
+{
+ "run": {
+  "tool": "a740250",
+  "prompt": "822cc73658",
+  "code": "6e608160f3",
+  "model": "default"
+ },
+ "version": 5,
+ "base": "fada8f9386df39e7fc9d0e407de764f005900ce0",
+ "head": "c5e744cb436c4d0cc590676551cf1bc08cd1a560",
+ "not_analysed": [],
+ "parts": [
+  {
+   "id": "p1",
+   "path": "crates/ignore/src/gitignore.rs",
+   "kind": "code",
+   "symbol": "GitignoreBuilder::build",
+   "old": null,
+   "new": [
+    350,
+    352
+   ],
+   "what": ""
+  }
+ ],
+ "changes": [
+  {
+   "id": "c1",
+   "title": "Matchers built without globs lose their root path",
+   "summary": "Building a gitignore matcher from a builder that holds no globs now returns the shared empty matcher, which avoids allocating a scratch pool that would never be used. Matching results and counts stay the same, but `path()` on such a matcher now returns an empty path instead of the root given to the builder.",
+   "conditions": [
+    {
+     "kind": "postcondition",
+     "owner": "GitignoreBuilder::build",
+     "change": "changed",
+     "text": "If no glob was successfully added, `build()` returns a matcher whose `path()` is the empty path, whatever root was given to `GitignoreBuilder::new`; the same holds for matchers from `Gitignore::new`, `Gitignore::global` and `build_global` when the ignore file yields no globs.",
+     "before": "`path()` returned the root given to the builder (without a leading `./`), even if the matcher had no globs.",
+     "on_violation": "",
+     "path": "crates/ignore/src/gitignore.rs",
+     "side": "new",
+     "level": "code",
+     "clients": "",
+     "code": "            return Ok(Gitignore::empty());",
+     "line": 351,
+     "follows": false,
+     "cases": [
+      {
+       "text": "`path()` of a matcher built from a rooted builder with no globs",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      }
+     ],
+     "tests": [],
+     "coverage": "none",
+     "missing": "Not tested: `path()` of a matcher built from a rooted builder with no globs."
+    },
+    {
+     "kind": "postcondition",
+     "owner": "OverrideBuilder::build",
+     "change": "changed",
+     "text": "If no override glob was added, `build()` returns an `Override` whose `path()` is the empty path, whatever directory was given to `OverrideBuilder::new`.",
+     "before": "`Override::path()` returned the directory given to `OverrideBuilder::new` (without a leading `./`), even if there were no globs.",
+     "on_violation": "",
+     "path": "crates/ignore/src/overrides.rs",
+     "side": "new",
+     "level": "code",
+     "clients": "",
+     "code": "        Ok(Override(self.builder.build()?))",
+     "line": 133,
+     "follows": true,
+     "cases": [
+      {
+       "text": "`path()` of an `Override` built from a rooted builder with no globs",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      }
+     ],
+     "tests": [],
+     "coverage": "none",
+     "missing": "Not tested: `path()` of an `Override` built from a rooted builder with no globs."
+    }
+   ],
+   "untested": "",
+   "parts": [
+    {
+     "id": "p1",
+     "note": "Returns `Gitignore::empty()` early when no glob was added, which skips the pool and also drops the builder's root."
+    }
+   ],
+   "problems": [
+    {
+     "condition": null,
+     "path": "crates/ignore/src/gitignore.rs",
+     "line": 351,
+     "code": "            return Ok(Gitignore::empty());",
+     "trigger": "A caller builds a matcher with a real root but no globs, for example `Gitignore::new` on an ignore file that is missing, blank or only comments, or `OverrideBuilder::new(dir).build()`, and then calls `path()`. Such ignore files are common, but nothing in this repository reads `path()` on these matchers, so only outside users of the crate are exposed.",
+     "effect": "`path()` returns an empty path, although `Gitignore::path` and `Override::path` are documented to return the matcher's directory, so a caller that joins or compares against it gets the wrong location."
+    }
+   ],
+   "hard_parts": []
+  }
+ ],
+ "unexplained": [],
+ "usage": {
+  "duration_ms": 44066,
+  "num_turns": 12,
+  "total_cost_usd": 0.3636038,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 34979,
+   "cache_read_input_tokens": 51639,
+   "output_tokens": 3671,
+   "output_tokens_details": {
+    "thinking_tokens": 1254
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 34979,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 2156,
+     "cache_read_input_tokens": 29126,
+     "cache_creation_input_tokens": 16817,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 16817
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-6": {
+    "inputTokens": 6,
+    "outputTokens": 3671,
+    "cacheReadInputTokens": 51639,
+    "cacheCreationInputTokens": 34979,
+    "webSearchRequests": 0,
+    "costUSD": 0.3636038,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 1254,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 34979,
+    "canonicalModel": "claude-opus-5-6",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  }
+ }
+}

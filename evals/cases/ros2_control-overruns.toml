@@ -1,0 +1,21 @@
+about = "C++, ROS parameters read in a real-time loop"
+source = "commit, pull request 2546"
+repo = "https://github.com/ros-controls/ros2_control"
+base = "6077af4a9f392290fa0963594ef5d0bef238e7bb"
+head = "1fcf10f16b75e5c4973156839118a614899a81b6"
+
+[[bugs]]
+id = "params-race"
+verdict = "real"
+text = "write() in the real-time loop now reads params_ while another thread can replace its content, which is a data race."
+fixed_in = "17e2c1a8"
+
+[[bugs]]
+id = "log-wrong-in-simulation"
+verdict = "real"
+text = "The log says that overrun handling is enabled when simulation time is used, although overruns are not handled then."
+
+[[bugs]]
+id = "overrun-still-printed"
+verdict = "doubtful"
+text = 'With overruns.print_warnings off, the "Overrun detected!" message of the main loop is still printed.'

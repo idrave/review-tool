@@ -1,0 +1,448 @@
+{
+ "run": {
+  "tool": "a740250",
+  "prompt": "822cc73658",
+  "code": "6e608160f3",
+  "model": "default"
+ },
+ "version": 5,
+ "base": "3d53b6e83e3d42c33ee5608695dbb6667baeb276",
+ "head": "25dadbea757e15e7b06b5a472398cf8978975019",
+ "not_analysed": [],
+ "parts": [
+  {
+   "id": "p1",
+   "path": "rclcpp/src/rclcpp/parameter_service.cpp",
+   "kind": "code",
+   "symbol": "ParameterService::ParameterService",
+   "old": [
+    52,
+    53
+   ],
+   "new": [
+    52,
+    66
+   ],
+   "what": ""
+  },
+  {
+   "id": "p2",
+   "path": "rclcpp/test/rclcpp/test_parameter_client.cpp",
+   "kind": "test",
+   "symbol": "TEST_F",
+   "old": [
+    476,
+    476
+   ],
+   "new": [
+    476,
+    489
+   ],
+   "what": ""
+  },
+  {
+   "id": "p3",
+   "path": "rclcpp/test/rclcpp/test_parameter_client.cpp",
+   "kind": "test",
+   "symbol": "TEST_F",
+   "old": null,
+   "new": [
+    498,
+    503
+   ],
+   "what": ""
+  },
+  {
+   "id": "p4",
+   "path": "rclcpp/test/rclcpp/test_parameter_client.cpp",
+   "kind": "test",
+   "symbol": "TEST_F",
+   "old": [
+    532,
+    532
+   ],
+   "new": [
+    551,
+    564
+   ],
+   "what": ""
+  }
+ ],
+ "changes": [
+  {
+   "id": "c1",
+   "title": "GetParameters returns PARAMETER_NOT_SET for uninitialized parameters, not an empty reply",
+   "summary": "When a requested parameter is declared but has no value yet, the node's get_parameters service now answers with one value per name and marks that one PARAMETER_NOT_SET. Before, one such parameter emptied the whole reply and hid the values of the others. The node also no longer logs a warning for an uninitialized parameter.",
+   "conditions": [
+    {
+     "kind": "postcondition",
+     "owner": "service <node>/get_parameters (GetParameters), offered by every node with parameter services",
+     "change": "changed",
+     "text": "If some requested parameters are declared but have no value yet, the reply still has one value per requested name, in request order: type PARAMETER_NOT_SET for those, and the current value for each of the others.",
+     "before": "A single declared, statically typed parameter without a value made the reply's values empty, whatever else was requested.",
+     "on_violation": "",
+     "path": "rclcpp/src/rclcpp/parameter_service.cpp",
+     "side": "new",
+     "level": "process",
+     "clients": "A client that took an empty reply to mean \"not initialized\" now gets an entry of type PARAMETER_NOT_SET, and reading that entry as a concrete type fails.",
+     "code": "            response->values.emplace_back();",
+     "line": 60,
+     "follows": false,
+     "cases": [
+      {
+       "text": "The reply has as many values as requested names",
+       "weak": "",
+       "checked": "full",
+       "tests": [
+        {
+         "path": "rclcpp/test/rclcpp/test_parameter_client.cpp",
+         "name": "sync_parameter_get_parameters",
+         "line": 459,
+         "lines": [
+          {
+           "text": "    ASSERT_EQ(1u, parameters.size());",
+           "line": 476
+          },
+          {
+           "text": "    ASSERT_EQ(3u, parameters.size());",
+           "line": 485
+          }
+         ],
+         "found": true,
+         "level": "component",
+         "through": "std::vector<rclcpp::Parameter> parameters = synchronous_client->get_parameters(names, 10s);"
+        },
+        {
+         "path": "rclcpp/test/rclcpp/test_parameter_client.cpp",
+         "name": "sync_parameter_get_parameters_allow_undeclared",
+         "line": 534,
+         "lines": [
+          {
+           "text": "    ASSERT_EQ(1u, parameters.size());",
+           "line": 543
+          },
+          {
+           "text": "    ASSERT_EQ(3u, parameters.size());",
+           "line": 560
+          }
+         ],
+         "found": true,
+         "level": "component",
+         "through": "std::vector<rclcpp::Parameter> parameters = synchronous_client->get_parameters(names, 10s);"
+        }
+       ]
+      },
+      {
+       "text": "The value at the uninitialized parameter's position has type PARAMETER_NOT_SET",
+       "weak": "",
+       "checked": "full",
+       "tests": [
+        {
+         "path": "rclcpp/test/rclcpp/test_parameter_client.cpp",
+         "name": "sync_parameter_get_parameters",
+         "line": 459,
+         "lines": [
+          {
+           "text": "    ASSERT_EQ(rclcpp::ParameterType::PARAMETER_NOT_SET, parameters[0].get_type());",
+           "line": 478
+          },
+          {
+           "text": "    ASSERT_EQ(rclcpp::ParameterType::PARAMETER_NOT_SET, parameters[1].get_type());",
+           "line": 488
+          }
+         ],
+         "found": true,
+         "level": "component",
+         "through": "std::vector<rclcpp::Parameter> parameters = synchronous_client->get_parameters(names, 10s);"
+        },
+        {
+         "path": "rclcpp/test/rclcpp/test_parameter_client.cpp",
+         "name": "sync_parameter_get_parameters_allow_undeclared",
+         "line": 534,
+         "lines": [
+          {
+           "text": "    ASSERT_EQ(rclcpp::ParameterType::PARAMETER_NOT_SET, parameters[0].get_type());",
+           "line": 553
+          },
+          {
+           "text": "    ASSERT_EQ(rclcpp::ParameterType::PARAMETER_NOT_SET, parameters[1].get_type());",
+           "line": 563
+          }
+         ],
+         "found": true,
+         "level": "component",
+         "through": "std::vector<rclcpp::Parameter> parameters = synchronous_client->get_parameters(names, 10s);"
+        }
+       ]
+      },
+      {
+       "text": "Initialized parameters in the same request return their values at their own positions",
+       "weak": "",
+       "checked": "full",
+       "tests": [
+        {
+         "path": "rclcpp/test/rclcpp/test_parameter_client.cpp",
+         "name": "sync_parameter_get_parameters",
+         "line": 459,
+         "lines": [
+          {
+           "text": "    ASSERT_EQ(4, parameters[0].as_int());",
+           "line": 486
+          },
+          {
+           "text": "    ASSERT_EQ(\"this is bar\", parameters[2].as_string());",
+           "line": 489
+          }
+         ],
+         "found": true,
+         "level": "component",
+         "through": "std::vector<rclcpp::Parameter> parameters = synchronous_client->get_parameters(names, 10s);"
+        },
+        {
+         "path": "rclcpp/test/rclcpp/test_parameter_client.cpp",
+         "name": "sync_parameter_get_parameters_allow_undeclared",
+         "line": 534,
+         "lines": [
+          {
+           "text": "    ASSERT_EQ(4, parameters[0].as_int());",
+           "line": 561
+          },
+          {
+           "text": "    ASSERT_EQ(\"this is bar\", parameters[2].as_string());",
+           "line": 564
+          }
+         ],
+         "found": true,
+         "level": "component",
+         "through": "std::vector<rclcpp::Parameter> parameters = synchronous_client->get_parameters(names, 10s);"
+        }
+       ]
+      }
+     ],
+     "tests": [
+      {
+       "path": "rclcpp/test/rclcpp/test_parameter_client.cpp",
+       "name": "sync_parameter_get_parameters",
+       "line": 459,
+       "lines": [
+        {
+         "text": "    ASSERT_EQ(1u, parameters.size());",
+         "line": 476
+        },
+        {
+         "text": "    ASSERT_EQ(3u, parameters.size());",
+         "line": 485
+        },
+        {
+         "text": "    ASSERT_EQ(rclcpp::ParameterType::PARAMETER_NOT_SET, parameters[0].get_type());",
+         "line": 478
+        },
+        {
+         "text": "    ASSERT_EQ(rclcpp::ParameterType::PARAMETER_NOT_SET, parameters[1].get_type());",
+         "line": 488
+        },
+        {
+         "text": "    ASSERT_EQ(4, parameters[0].as_int());",
+         "line": 486
+        },
+        {
+         "text": "    ASSERT_EQ(\"this is bar\", parameters[2].as_string());",
+         "line": 489
+        }
+       ],
+       "found": true,
+       "level": "component",
+       "through": "std::vector<rclcpp::Parameter> parameters = synchronous_client->get_parameters(names, 10s);"
+      },
+      {
+       "path": "rclcpp/test/rclcpp/test_parameter_client.cpp",
+       "name": "sync_parameter_get_parameters_allow_undeclared",
+       "line": 534,
+       "lines": [
+        {
+         "text": "    ASSERT_EQ(1u, parameters.size());",
+         "line": 543
+        },
+        {
+         "text": "    ASSERT_EQ(3u, parameters.size());",
+         "line": 560
+        },
+        {
+         "text": "    ASSERT_EQ(rclcpp::ParameterType::PARAMETER_NOT_SET, parameters[0].get_type());",
+         "line": 553
+        },
+        {
+         "text": "    ASSERT_EQ(rclcpp::ParameterType::PARAMETER_NOT_SET, parameters[1].get_type());",
+         "line": 563
+        },
+        {
+         "text": "    ASSERT_EQ(4, parameters[0].as_int());",
+         "line": 561
+        },
+        {
+         "text": "    ASSERT_EQ(\"this is bar\", parameters[2].as_string());",
+         "line": 564
+        }
+       ],
+       "found": true,
+       "level": "component",
+       "through": "std::vector<rclcpp::Parameter> parameters = synchronous_client->get_parameters(names, 10s);"
+      }
+     ],
+     "coverage": "full",
+     "missing": ""
+    },
+    {
+     "kind": "precondition",
+     "owner": "service <node>/get_parameters (GetParameters), offered by every node with parameter services",
+     "change": "changed",
+     "text": "Every requested name must be declared, unless the node allows undeclared parameters; it no longer needs to have a value.",
+     "before": "Every requested name had to be declared, unless the node allowed undeclared parameters, and a declared, statically typed parameter also had to have a value.",
+     "on_violation": "The reply's values are empty, also for the names that are declared, and the node logs a warning.",
+     "path": "rclcpp/src/rclcpp/parameter_service.cpp",
+     "side": "new",
+     "level": "process",
+     "clients": "",
+     "code": "          } catch (const rclcpp::exceptions::ParameterNotDeclaredException & ex) {",
+     "line": 61,
+     "follows": false,
+     "cases": [
+      {
+       "text": "Values are empty when an undeclared name follows an uninitialized one",
+       "weak": "No reply at all would also pass, as the client returns an empty list after its 10 s timeout.",
+       "checked": "partial",
+       "tests": [
+        {
+         "path": "rclcpp/test/rclcpp/test_parameter_client.cpp",
+         "name": "sync_parameter_get_parameters",
+         "line": 459,
+         "lines": [
+          {
+           "text": "    ASSERT_EQ(0u, parameters.size());",
+           "line": 468
+          }
+         ],
+         "found": true,
+         "level": "component",
+         "through": "std::vector<rclcpp::Parameter> parameters = synchronous_client->get_parameters(names, 10s);"
+        }
+       ]
+      },
+      {
+       "text": "A warning is logged when an undeclared name follows an uninitialized one",
+       "weak": "",
+       "checked": "none",
+       "tests": []
+      }
+     ],
+     "tests": [
+      {
+       "path": "rclcpp/test/rclcpp/test_parameter_client.cpp",
+       "name": "sync_parameter_get_parameters",
+       "line": 459,
+       "lines": [
+        {
+         "text": "    ASSERT_EQ(0u, parameters.size());",
+         "line": 468
+        }
+       ],
+       "found": true,
+       "level": "component",
+       "through": "std::vector<rclcpp::Parameter> parameters = synchronous_client->get_parameters(names, 10s);"
+      }
+     ],
+     "coverage": "partial",
+     "missing": "Not tested: A warning is logged when an undeclared name follows an uninitialized one. Weakly tested: Values are empty when an undeclared name follows an uninitialized one (No reply at all would also pass, as the client returns an empty list after its 10 s timeout)."
+    }
+   ],
+   "untested": "",
+   "parts": [
+    {
+     "id": "p1",
+     "note": "If reading all names at once fails on an uninitialized parameter, reads them one by one and adds a default value message, whose type is PARAMETER_NOT_SET, for each one without a value."
+    },
+    {
+     "id": "p2",
+     "note": ""
+    },
+    {
+     "id": "p3",
+     "note": "Checks that an undeclared name after an uninitialized one still empties the reply."
+    },
+    {
+     "id": "p4",
+     "note": "Repeats the checks on a node that allows undeclared parameters."
+    }
+   ],
+   "problems": [
+    {
+     "condition": null,
+     "path": "rclcpp/src/rclcpp/parameter_service.cpp",
+     "line": 58,
+     "code": "            response->values.push_back(node_params->get_parameter(name).get_value_message());",
+     "trigger": "A request includes an uninitialized parameter, so each name is read under its own lock, while get_parameters() holds one lock for all of them. If another thread calls set_parameters_atomically() on two of the requested parameters between two reads, the reply mixes old and new; this needs a multi-threaded node and a narrow window, so it is rare.",
+     "effect": "The client gets a combination of values that the node never had, although they were set atomically and replies used to be one consistent snapshot."
+    }
+   ],
+   "hard_parts": []
+  }
+ ],
+ "unexplained": [],
+ "usage": {
+  "duration_ms": 52633,
+  "num_turns": 14,
+  "total_cost_usd": 0.5787148,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 54050,
+   "cache_read_input_tokens": 72654,
+   "output_tokens": 6588,
+   "output_tokens_details": {
+    "thinking_tokens": 2085
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 54050,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 4461,
+     "cache_read_input_tokens": 46108,
+     "cache_creation_input_tokens": 20923,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 20923
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-6": {
+    "inputTokens": 6,
+    "outputTokens": 6588,
+    "cacheReadInputTokens": 72654,
+    "cacheCreationInputTokens": 54050,
+    "webSearchRequests": 0,
+    "costUSD": 0.5787148,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 2085,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 54050,
+    "canonicalModel": "claude-opus-5-6",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  }
+ }
+}

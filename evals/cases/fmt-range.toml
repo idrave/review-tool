@@ -1,0 +1,17 @@
+about = "C++ templates, a refactoring that is meant to change nothing"
+source = "commit"
+repo = "https://github.com/fmtlib/fmt"
+base = "13cfaa2ab03d681dc27ee23ae7e675842f32e337"
+head = "11f2f30f0b9e07363dd6dfc8d62891c68ec7cc4b"
+
+[[bugs]]
+id = "move-only-iterator"
+verdict = "real"
+text = "write_debug_string takes the iterator by value and is given a named one, so a range whose iterator can only be moved no longer compiles."
+fixed_in = "fc723fd"
+
+[[bugs]]
+id = "temporary-item"
+verdict = "real"
+text = "The item is passed on as *it and no longer as a named variable, so a range whose iterator returns a temporary no longer compiles."
+fixed_in = "fc723fd"

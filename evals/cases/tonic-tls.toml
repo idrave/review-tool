@@ -1,0 +1,23 @@
+about = "Rust library"
+source = "commit, pull request 1866"
+repo = "https://github.com/hyperium/tonic"
+base = "086bcd2052ce4ddba11c7938ac2ac918d7da0b34"
+head = "22475d803df668e3d13795fdbd68eed081587f1e"
+
+[[bugs]]
+id = "tls-overwritten"
+verdict = "real"
+text = "Endpoint::new replaces the TLS settings of an https endpoint that already has some, such as an Endpoint that is passed to it."
+fixed_in = "67e2ef9"
+
+[[bugs]]
+id = "enabled-roots-drops-settings"
+verdict = "real"
+text = "ClientTlsConfig::with_enabled_roots starts from a new config, so it drops the settings of the one it is called on."
+fixed_in = "67e2ef9"
+
+[[bugs]]
+id = "ipv6-refused"
+verdict = "real"
+text = "An https address with an IPv6 host, such as https://[::1]:50051, now fails with an invalid name error, because the brackets are part of the name."
+fixed_in = "aa5920a"
