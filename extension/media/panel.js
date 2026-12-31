@@ -10,13 +10,39 @@
     node.append(...children.filter(Boolean));
     return node;
   };
+  // Claude marks code and bold text in its answers. The rest stays as it is.
+  const rich = (text) => text.split(/(`[^`\n]+`|\*\*[^*\n]+\*\*)/).filter(Boolean).map((t) =>
+    /^`.+`$/.test(t) ? el('code', {}, t.slice(1, -1)) : /^\*\*.+\*\*$/.test(t) ? el('strong', {}, t.slice(2, -2)) : t);
   const send = (message) => () => vscode.postMessage(message);
   const coverage = { full: 'Tested', partial: 'Partly tested', none: 'No test', unconfirmed: 'Test not found' };
   const title = (s) => s[0].toUpperCase() + s.slice(1);
 
+  const testLevel = { unit: 'Unit test', component: 'Component test', integration: 'Integration test', unconfirmed: 'Not confirmed that it goes through the interface' };
+  let unitOnly = []; // for each condition, whether no test checks it as a client
+
+  let problems = [];
+  const bugs = (condition) => problems.map((p, index) => p.condition === condition && el('div', { className: 'bug' },
+    el('button', { className: 'test', disabled: !p.line, onclick: send({ type: 'line', path: p.path, side: 'new', line: p.line }) },
+      el('span', { className: 'error' }, 'Possible bug'),
+      el('span', {}, p.effect),
+      el('span', { className: 'dim' }, p.trigger),
+      el('span', { className: 'dim' }, p.line ? `${p.path.split('/').pop()}, line ${p.line}` : `${p.path}. The line that Claude cited was not found, or is there more than once.`)),
+    el('button', { className: 'secondary', onclick: send({ type: 'problem', index }) }, 'Draft a note about this bug'))).filter(Boolean);
+
+  const mark = { full: '✓', partial: '~', none: '✗', unconfirmed: '?' };
+  // The extension knows a test by its place in the condition's own list.
+  const testOf = (c, index, t) => el('button', {
+    className: 'test', disabled: !t.line,
+    onclick: send({ type: 'test', index, test: c.tests.findIndex((o) => o.path === t.path && o.name === t.name) }),
+  },
+  el('code', {}, t.name),
+  c.level === 'process' && testLevel[t.level] ? el('span', {}, testLevel[t.level]) : '',
+  el('span', { className: 'dim' }, t.found ? t.path : `${t.path}, not confirmed`));
+
   const card = (c, index) => {
     const gap = c.coverage !== 'full' && c.change !== 'removed';
     const box = el('section', { className: 'card' });
+    box.dataset.index = index;
     box.append(
       el('button', { className: 'head', onclick: () => {
         document.querySelectorAll('.card').forEach((n) => n.classList.toggle('on', n === box));
@@ -26,14 +52,38 @@
           el('span', {}, `${title(c.kind)} of ${c.owner.split('::').slice(-2).join('::')}, `, el('span', { className: 'changed' }, c.change)),
           el('span', { className: gap ? 'gap' : 'ok' }, c.change === 'removed' ? '' : coverage[c.coverage])),
         el('span', { className: 'text' }, c.text)),
+      ...bugs(index),
       c.before ? el('p', { className: 'dim' }, `Before: ${c.before}`) : '',
       c.on_violation ? el('p', { className: 'dim' }, `Otherwise: ${c.on_violation}`) : '',
+      c.clients ? el('p', { className: 'dim' }, `Existing clients: ${c.clients}`) : '',
       c.line ? '' : el('p', { className: 'gap' }, 'The line that Claude cited for this was not found in the code.'),
-      ...c.tests.map((t, test) => el('button', { className: 'test', disabled: !t.line, onclick: send({ type: 'test', index, test }) },
-        el('code', {}, t.name), el('span', { className: 'dim' }, t.found ? t.path : `${t.path}, not confirmed`))),
-      gap && c.missing ? el('p', { className: 'gap' }, c.missing) : '',
-      gap ? el('button', { className: 'secondary', onclick: send({ type: 'note', index }) }, 'Draft a note asking for a test') : '');
+      ...(c.cases ?? []).map((k) => el('div', { className: `case ${k.checked === 'full' ? 'covered' : 'open'}` },
+        el('span', { className: k.checked === 'full' ? 'ok' : 'gap' }, mark[k.checked]),
+        el('div', {}, el('span', {}, k.text),
+          k.checked === 'full' ? '' : el('span', { className: 'gap' }, k.weak && k.checked === 'partial' ? `Weakly tested: ${k.weak}` : k.checked === 'unconfirmed' ? 'The cited test was not found' : 'No test'),
+          ...k.tests.map((t) => testOf(c, index, t))))),
+      ...(c.cases?.length ? [] : c.tests).map((t) => testOf(c, index, t)),
+      unitOnly[index] ? el('p', { className: 'gap' }, 'Only unit tests check this. No test found goes through the interface as a client does.') : '',
+      gap && c.missing && !c.cases?.length ? el('p', { className: 'gap' }, c.missing) : '',
+      c.change === 'removed' ? '' : el('button', { className: 'secondary doubt', onclick: send({ type: 'doubt', index }) }, 'When does this not hold?'),
+      el('div', { className: 'answers', id: `answers-${index}` }),
+      gap || unitOnly[index] ? el('button', { className: 'secondary', onclick: send({ type: 'note', index }) }, 'Draft a note asking for a test') : '');
     return box;
+  };
+
+  const row = (i) => (e) => el('button', { className: 'test', onclick: send({ type: 'line', path: i.path, side: e.side, line: e.line }) },
+      el('span', { className: 'row' }, el('code', {}, e.name), el('span', { className: 'changed' }, `${e.kind} ${e.change}`)),
+      e.before && e.after ? el('code', { className: 'dim' }, `Before: ${e.before}`) : '',
+      e.after || e.before ? el('code', { className: 'dim' }, e.after || e.before) : '',
+      e.risk ? el('span', { className: 'gap' }, e.risk) : '');
+  // New types say little without the calls that use them, so many of them are folded.
+  const changed = (i) => {
+    const types = i.elements.filter((e) => ['message', 'enum'].includes(e.kind) && e.change === 'added');
+    const fold = types.length > 3;
+    return [
+      ...i.elements.filter((e) => !fold || !types.includes(e)).map(row(i)),
+      fold ? el('details', {}, el('summary', {}, `${types.length} new message and enum types`), ...types.map(row(i))) : '',
+      i.effect ? el('p', { className: 'gap' }, i.effect) : ''];
   };
 
   const cards = (all, wanted) => all.map((c, i) => wanted(c) && card(c, i)).filter(Boolean);
@@ -43,16 +93,27 @@
   };
 
   const drawAnswers = () => {
+    const all = [...(answers.get(current) ?? new Map()).values()];
+    // The answer about a condition is under it. Asking again replaces it.
+    const last = new Map(all.filter((a) => a.condition !== undefined).map((a) => [a.condition, a]));
+    document.querySelectorAll('.card').forEach((box) => {
+      const a = last.get(Number(box.dataset.index));
+      box.querySelector('.doubt')?.toggleAttribute('disabled', a?.state === 'waiting');
+      box.querySelector('.answers').replaceChildren(...(a ? [el('p', { className: a.state === 'failed' ? 'gap' : a.state === 'waiting' ? 'dim' : '' },
+        ...(a.state === 'waiting' ? ['Claude is looking for cases...'] : rich(a.text)))] : []));
+    });
     const list = document.getElementById('answers');
-    if (list) list.replaceChildren(...[...(answers.get(current) ?? new Map()).values()].map((a) => el('div', { className: 'answer' },
+    if (list) list.replaceChildren(...all.filter((a) => a.condition === undefined).map((a) => el('div', { className: 'answer' },
       el('p', { className: 'question' }, a.question),
-      el('p', { className: a.state === 'failed' ? 'gap' : a.state === 'waiting' ? 'dim' : '' }, a.state === 'waiting' ? 'Claude is reading the code...' : a.text))));
+      el('p', { className: a.state === 'failed' ? 'gap' : a.state === 'waiting' ? 'dim' : '' }, ...(a.state === 'waiting' ? ['Claude is reading the code...'] : rich(a.text))))));
   };
 
-  const draw = ({ change: c, places }) => {
+  const draw = ({ change: c, places, interfaces, unitOnly: only }) => {
     current = c.id;
-    // What has no test stays in view.
-    const folded = (k) => k.follows && (k.coverage === 'full' || k.coverage === 'partial');
+    unitOnly = only;
+    problems = c.problems ?? [];
+    // What has no test, or a possible bug, stays in view.
+    const folded = (k) => k.follows && !problems.some((p) => c.conditions[p.condition] === k) && !unitOnly[c.conditions.indexOf(k)] && (k.coverage === 'full' || k.coverage === 'partial');
     const follow = c.conditions.filter(folded);
     const input = el('textarea', { id: 'question', rows: 2, placeholder: 'Why is this needed?' });
     const ask = () => {
@@ -63,10 +124,13 @@
     main.replaceChildren(
       el('h1', {}, c.title),
       el('p', {}, c.summary),
-      c.conditions.length || c.id.startsWith('rest-') ? '' : el('p', { className: 'dim' }, 'This is an internal change. What callers can rely on stays the same.'),
+      c.conditions.length || interfaces.length || c.id.startsWith('rest-') ? '' : el('p', { className: 'dim' }, 'This is an internal change. What callers can rely on stays the same.'),
       c.untested ? el('p', { className: 'gap' }, `No test would catch a break in this: ${c.untested}`) : '',
+      ...bugs(null),
       ...cards(c.conditions, (k) => !folded(k)),
       follow.length ? el('details', {}, el('summary', {}, summaryOf(follow)), ...cards(c.conditions, folded)) : '',
+      interfaces.length ? el('h2', {}, 'Interface definitions') : '',
+      ...interfaces.flatMap(changed),
       el('h2', {}, 'Code in this change'),
       ...places.map((p) => el('button', { className: 'test', onclick: send({ type: 'line', path: p.path, side: p.side, line: p.line }) },
         el('code', {}, p.name), ...p.notes.map((note) => el('span', { className: 'dim' }, note)))),
@@ -88,7 +152,7 @@
       if (!answers.has(change)) answers.set(change, new Map());
       answers.get(change).set(data.id, data);
       drawAnswers();
-      if (change === current) document.querySelector('#answers > :last-child')?.scrollIntoView({ block: 'nearest' });
+      if (change === current && data.condition === undefined) document.querySelector('#answers > :last-child')?.scrollIntoView({ block: 'nearest' });
     }
   });
   vscode.postMessage({ type: 'ready' });

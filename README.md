@@ -5,7 +5,8 @@ to review: each change in behaviour, with the preconditions, postconditions and 
 that it alters and the tests that check them, and each internal change. The result is a JSON
 file that a review interface can show beside the diff.
 
-It works on Python, C++ and Rust. It does not build or run the code.
+It works on Python, C++ and Rust, and on what processes offer each other: gRPC services and ROS
+topics, services and actions. It does not build or run the code.
 
 ## Use
 
@@ -32,6 +33,11 @@ Add `--list` to see what changed without asking Claude.
    those of the public interface, in its terms, and only those that the change alters. Private
    code has none: names with a leading underscore in Python, private and protected members,
    unnamed namespaces and `static` functions in C++, and anything without a `pub` in Rust.
+   For each condition it lists the cases that a test has to check, and the tests of each. The
+   tool counts those to call a condition tested, partly tested or not tested, so that you can
+   see what a label rests on.
+   What Claude is told is in [`prompts`](src/review_tool/prompts), one file for each subject. The
+   review has a `usage` entry with the tokens and the cost at list price.
 3. **Check the answer.** Claude has to copy each line it relies on. The tool looks those
    lines up, so line numbers are real, and a test that is not in the code is marked
    `unconfirmed`. This shows that a test exists, not that Claude judged it correctly. Parts
@@ -42,6 +48,36 @@ puts tests, documentation and configuration with the change that they serve. A f
 neither code nor a test is not sent if it changes more than 400 lines, as lock files often do.
 Those are in `not_analysed` too. Before Claude is asked, the parts are compared with git's own
 count of added and removed lines in each file, and the command stops with an error if any differ.
+
+### Possible bugs
+
+If Claude can follow the code to a wrong result, it lists that as a possible bug, with what
+triggers it, what goes wrong and the condition that it breaks. The tool does not run the code, so
+this is a claim to check. A condition can be fully tested and still have a possible bug, such as
+one that depends on timing.
+
+### What a process promises to others
+
+A condition is at one of two levels. `code` is for the classes and functions that other code
+calls. `process` is for what a running program offers to other programs, such as an RPC or a ROS
+topic: status codes, defaults, what is done when the reply arrives, or what a late subscriber
+gets. The code that handles a call is often private, so these conditions are kept even then.
+
+- **Guarantees.** What a topic or event stream promises to its readers is called a guarantee, as no
+  call returns there. What a call does for its client is a postcondition.
+- **Definitions.** The tool compares `.proto`, `.msg`, `.srv` and `.action` files itself, and
+  says what a change does to programs that are not updated. This follows [protobuf's rules][proto]
+  and does not depend on Claude. For ROS, any change to the fields means a rebuild of every node.
+- **Tests.** Each test is `unit` if it calls the code directly, handlers included, `component`
+  if it goes through a real client, publisher or subscriber, and `integration` if it runs several
+  processes. Claude has to copy the line that shows this, and the tool looks it up. A process
+  condition that only unit tests check is reported as such.
+- **Components.** ROS nodes and programs that each have code of their own for the same behaviour
+  are separate changes, even if they share a definition. That definition is then in each.
+- **Generated code.** Files that say near the top that a tool wrote them are listed, but Claude
+  does not read them.
+
+[proto]: https://protobuf.dev/programming-guides/proto3/#updating
 
 ### Prepare pull requests ahead of time
 
@@ -85,6 +121,10 @@ The VS Code extension in [`extension/`](extension/README.md) shows a review besi
 - C++ is parsed before the preprocessor runs. When macros or `#if` get in the way, the tool
   reads only the longest branch of each `#if`. A
   function that exists only in another branch is not named.
+- A message that moves to another `.proto` file is listed as removed from one and added to the
+  other. Types that a definition takes from other files are compared by name only.
+- Topic names, QoS settings and status codes are not in the definitions, so finding a change to
+  them is up to Claude.
 - Libraries do put public classes in a `detail` namespace, so what is in one is also left to
   Claude.
 - When a C++ function is defined outside its class, the tool does not know whether it is

@@ -38,8 +38,11 @@ def answer(**changes):
         "kind": "precondition", "change": "added", "text": "n is not negative.", "before": "",
         "owner": "half", "on_violation": "Raises ValueError.", "path": "half.py", "side": "new", "line": "if n < 0:",
         "tests": [{"path": "test_half.py", "name": "test_negative", "lines": ["with raises(ValueError):"]}],
-        "coverage": "full", "missing": "", **changes,
+        **changes,
     }
+    # Most of these tests need only one case.
+    tests = condition.pop("tests")
+    condition.setdefault("cases", [{"text": "ValueError is raised", "weak": "", "tests": tests}])
     return {"changes": [{
         "title": "Negative numbers are refused", "summary": "Halves n.", "conditions": [condition],
         "untested": "", "parts": [{"id": "p1", "note": "Checks n."}], "hard_parts": [],
@@ -71,6 +74,23 @@ def test_a_test_that_is_not_there_does_not_count(repo, test):
     found = check(repo, tests=[test])
     assert not found["tests"][0]["found"]
     assert found["coverage"] == "unconfirmed"
+
+
+def test_coverage_is_counted_from_the_cases(repo):
+    good = {"path": "test_half.py", "name": "test_negative", "lines": ["with raises(ValueError):"]}
+    case = lambda text, tests=(), weak="": {"text": text, "weak": weak, "tests": list(tests)}
+    covered = lambda *cases: check(repo, cases=list(cases))
+    assert covered(case("a", [good]), case("b", [good]))["coverage"] == "full"
+    found = covered(case("a", [good]), case("b."), case("c", [good], "any error passes"))
+    assert found["coverage"] == "partial"
+    assert [c["checked"] for c in found["cases"]] == ["full", "none", "partial"]
+    assert found["missing"] == "Not tested: b. Weakly tested: c (any error passes)."
+    assert len(found["tests"]) == 1  # one test for two cases is one test
+    assert covered(case("a", [good], "any error passes"))["coverage"] == "partial"
+    assert covered(case("a"), case("b", weak="x"))["coverage"] == "none"
+    assert covered()["coverage"] == "none"
+    review = Analysis(repo, "HEAD^", "HEAD").run(lambda p: answer(cases=[case("a", [good]), case("b")]))
+    assert "[x] a\n" in render(review) and "[ ] b\n" in render(review)
 
 
 def test_a_definition_wins_over_a_mention(repo):
@@ -155,8 +175,12 @@ def fake_claude(monkeypatch, reply, seen):
 
 def test_claude_can_only_read(monkeypatch, tmp_path):
     seen = {}
-    fake_claude(monkeypatch, {"structured_output": {"changes": []}}, seen)
-    assert claude.ask("hi", tmp_path) == {"changes": []}
+    fake_claude(monkeypatch, {"structured_output": {"changes": []}, "num_turns": 3}, seen)
+    answer = claude.ask("hi", tmp_path)
+    assert answer["changes"] == [] and answer["usage"]["num_turns"] == 3
+    # Every module of the prompt is there, and then the change.
+    assert all(f"- {key}:" in seen["input"].decode() for key in ("conditions", "cases", "problems", "hard_parts"))
+    assert seen["input"].endswith(b"hi")
     command = seen["command"]
     assert command[command.index("--tools") + 1] == "Read,Grep,Glob"
     assert {"--restricted", "--safe-mode", "--strict-mcp-config"} <= set(command)
@@ -222,6 +246,34 @@ def test_the_first_condition_follows_from_nothing(repo):
     reply["changes"][0]["conditions"] = answer(follows=True)["changes"][0]["conditions"] * 2
     review = Analysis(repo, "HEAD^", "HEAD").run(lambda prompt: reply)
     assert not review["changes"][0]["conditions"][1]["follows"]  # it is a precondition
+
+
+def test_a_possible_bug_stays_with_the_condition_that_it_breaks(repo):
+    reply = answer()
+    change = reply["changes"][0]
+    change["conditions"].insert(0, {**change["conditions"][0], "owner": "hidden"})
+    problem = {"condition": 2, "path": "half.py", "line": "if n < 0:", "trigger": "n is NaN.", "effect": "No error."}
+    change["problems"] = [problem, {**problem, "condition": 1}, {**problem, "condition": 0, "line": "nowhere"}]
+    analysis = Analysis(repo, "HEAD^", "HEAD")
+    analysis.known["hidden"] = True  # so its condition is left out, and the other moves up
+    review = analysis.run(lambda prompt: reply)
+    assert [(p["condition"], p["line"]) for p in review["changes"][0]["problems"]] == [(0, 2), (None, 2), (None, None)]
+    text = render(review)
+    assert text.count("POSSIBLE BUG: No error.") == 3 and "half.py:2: n is NaN." in text
+
+
+def test_a_bug_on_an_unchanged_line_is_found_in_the_function_that_changed(repo):
+    path = repo.path / "half.py"
+    path.write_text("def a(n):\n    if n:\n        return 1\n\ndef b(n):\n    if n:\n        return 2\n")
+    commit = ["-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "commit.gpgsign=false", "commit", "-qam", "x"]
+    repo.run(*commit)
+    path.write_text(path.read_text().replace("return 2", "return 3"))
+    repo.run(*commit)
+    reply = answer()
+    problem = {"condition": 0, "path": "half.py", "line": "if n:", "trigger": "", "effect": ""}
+    reply["changes"][0]["problems"] = [problem]
+    review = Analysis(repo, "HEAD^", "HEAD").run(lambda prompt: reply)
+    assert review["changes"][0]["problems"][0]["line"] == 6
 
 
 def test_lines_of_the_next_test_do_not_count(repo):
@@ -320,3 +372,78 @@ def test_odd_files_do_not_fail_the_check(repo):
     commit()
     review = Analysis(repo, "HEAD^", "HEAD").run(lambda p: {"changes": []})
     assert {p["path"] for p in review["parts"]} == {f["new_path"] or f["old_path"] for f in review["files"]}
+
+
+SERVER = "def _stop(request):\n    return 1\n"
+
+
+@pytest.fixture
+def service(repo):
+    """A second change, to a process: its definition, private handler, stubs and a test script."""
+    (repo.path / "Stop.srv").write_text("---\n")
+    (repo.path / "server.py").write_text(SERVER)
+    commit = ("-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "commit.gpgsign=false", "commit", "-qm")
+    repo.run("add", "-A")
+    repo.run(*commit, "server")
+    (repo.path / "Stop.srv").write_text("---\nint32 code\n")
+    (repo.path / "server.py").write_text(SERVER.replace("1", "2"))
+    (repo.path / "stop_pb2.py").write_text("# Generated by the protocol buffer compiler.  DO NOT EDIT!\nX = 1\n")
+    (repo.path / "e2e").mkdir()
+    (repo.path / "e2e" / "stop.sh").write_text("start_server\ncall stop | grep 2\n")
+    repo.run("add", "-A")
+    repo.run(*commit, "stop")
+    return repo
+
+
+def of_service(service, level="component", through="start_server", **changes):
+    given = {"level": "process", "owner": "service ~/stop", "clients": "They have to be rebuilt.",
+             "path": "server.py", "line": "return 2",
+             "tests": [{"path": "e2e/stop.sh", "name": "stop.sh", "lines": ["call stop | grep 2"],
+                        "level": level, "through": {"path": "e2e/stop.sh", "line": through}}], **changes}
+    seen = []
+    review = Analysis(service, "HEAD^", "HEAD").run(lambda prompt: seen.append(prompt) or answer(**given))
+    return review, review["changes"][0]["conditions"], seen[0]
+
+
+def test_a_process_condition_is_kept_although_its_handler_is_private(service):
+    review, [found], prompt = of_service(service)
+    assert (found["owner"], found["line"], found["clients"]) == ("service ~/stop", 2, "They have to be rebuilt.")
+    assert found["tests"][0]["found"] and found["tests"][0]["level"] == "component"
+    assert "NO COMPONENT TEST" not in render(review)
+    assert "Stop.Response.code" in prompt
+    assert review["interfaces"][0]["elements"][0]["name"] == "Stop.Response.code"
+    assert "added field Stop.Response.code: int32 code" in render(review)
+
+
+def test_a_code_condition_of_private_code_is_still_dropped(service):
+    given = answer(owner="_stop", level="code", path="server.py", line="return 2")
+    review = Analysis(service, "HEAD^", "HEAD").run(lambda prompt: given)
+    assert review["changes"][0]["conditions"] == []
+
+
+def test_generated_code_is_listed_but_not_sent(service):
+    review, _, prompt = of_service(service)
+    assert review["not_analysed"] == ["stop_pb2.py"]
+    assert "X = 1" not in prompt
+    [part] = [p for p in review["parts"] if p["path"] == "stop_pb2.py"]
+    assert part["kind"] == "generated" and part["id"] in review["unexplained"]
+    assert "Generated code:\n    stop_pb2.py" in render(review)
+
+
+@pytest.mark.parametrize("level, through, expected", [
+    ("unit", "", "unit"), ("component", "invented()", "unconfirmed")])
+def test_only_a_confirmed_call_as_a_client_counts_as_more_than_a_unit_test(service, level, through, expected):
+    review, [found], _ = of_service(service, level, through)
+    assert found["tests"][0]["level"] == expected
+    assert "NO COMPONENT TEST" in render(review)
+
+
+def test_parts_of_a_definition_are_named_by_what_they_are_in(service):
+    parts = Analysis(service, "HEAD^", "HEAD").parts
+    assert [(p["symbol"], p["kind"]) for p in parts if p["path"] == "Stop.srv"] == [("Stop.Response", "code")]
+
+
+def test_a_topic_has_guarantees(repo):
+    review = Analysis(repo, "HEAD^", "HEAD").run(
+        lambda prompt: answer(kind="guarantee", owner="topic ~/state", level="process"))
+    assert "guarantee of topic ~/state, added" in render(review)

@@ -6,7 +6,9 @@ from dataclasses import asdict
 
 from .claude import build_prompt
 from .git import GitError, Repo
-from .symbols import Symbol, SymbolChange, changed_symbols, is_test_path, language_of, symbols
+from .interfaces import compare, elements, is_interface, symbols_of
+from .symbols import (Symbol, SymbolChange, changed_symbols, is_generated, is_test_path, language_of,
+                      symbols)
 
 HUNK = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@", re.M)
 
@@ -37,6 +39,33 @@ def _end_of_test(text: str, start: int) -> int:
         if DEFINITION.match(line) and indent(line) <= indent(lines[start - 1]):
             return number - 1
     return len(lines)
+
+
+def _coverage(cases: list[dict]) -> str:
+    """How well a condition is tested, counted from its cases and not judged by Claude."""
+    checked = {c["checked"] for c in cases} or {"none"}
+    if checked <= {"full"}:
+        return "full"
+    if checked & {"full", "partial"}:
+        return "partial"
+    return "unconfirmed" if "unconfirmed" in checked else "none"
+
+
+def _missing(cases: list[dict]) -> str:
+    says = lambda text: text.strip().rstrip(".")
+    none = "; ".join(says(c["text"]) for c in cases if c["checked"] in {"none", "unconfirmed"})
+    weak = [f"Weakly tested: {says(c['text'])} ({says(c['weak'])})." for c in cases if c["checked"] == "partial"]
+    return " ".join(([f"Not tested: {none}."] if none else []) + weak)
+
+
+def _merged(tests: list[dict]) -> list[dict]:
+    """The tests of all cases, each once, with the lines from all of them."""
+    merged: dict[tuple[str, str], dict] = {}
+    for test in tests:
+        known = merged.setdefault((test["path"], test["name"]), {**test, "lines": []})
+        known["lines"] += [l for l in test["lines"] if l not in known["lines"]]
+        known["found"] = known["found"] or test["found"]
+    return list(merged.values())
 
 
 def _last_name(name: str) -> str:
@@ -73,9 +102,28 @@ class Analysis:
         self.ranges: dict[tuple[str, str], list[Symbol]] = {}  # by side and path
         self.parts: list[dict] = []  # the changed lines, in pieces that can be told apart
         self.skipped: list[str] = []
+        self.interfaces: list[dict] = []  # what changed in .proto files and ROS interfaces
         for file in self.files:
             path = file.new_path or file.old_path
             language = language_of(path)
+            if is_generated(self._source("new" if file.new_path else "old", path)):
+                self.skipped.append(path)
+                self.parts += self._parts(file, "generated", [], [])
+                continue
+            if is_interface(path):
+                # A file that was something else before says nothing about the interface then.
+                old = self.text("old", file.old_path) if file.old_path and is_interface(file.old_path) else None
+                new = self.text("new", file.new_path) if file.new_path else None
+                before = symbols_of(elements(old, file.old_path)) if old is not None else []
+                after = symbols_of(elements(new, file.new_path)) if new is not None else []
+                # An interface that only tests use promises nothing to anyone else.
+                kind = "test" if is_test_path(path) else "code"
+                self.parts += self._parts(file, kind, before, after)
+                self.ranges["old", file.old_path] = before
+                self.ranges["new", file.new_path] = after
+                if kind == "code":
+                    self.interfaces.append(compare(old, new, path, file.old_path))
+                continue
             kind = "test" if is_test_path(path) else "code" if language else "other"
             if not language:
                 parts = self._parts(file, kind, [], [])
@@ -99,6 +147,13 @@ class Analysis:
         for number, part in enumerate(self.parts, 1):
             part["id"] = f"p{number}"
         self._check_all_covered()
+
+    def _source(self, side: str, path: str | None) -> bytes | None:
+        """What is in a file, or None if it is not there or is not a plain file."""
+        try:
+            return self.repo.show(self.head if side == "new" else self.base, path) if path else None
+        except GitError:  # such as a submodule
+            return None
 
     def _check_all_covered(self) -> None:
         """Compare the parts with git's own count, so that no change can go missing unnoticed."""
@@ -206,7 +261,9 @@ class Analysis:
     def _check_test(self, test: dict) -> dict:
         text = self.text("new", test["path"])
         at = None
-        if text and test["name"].strip():
+        if text and test["name"].strip() == test["path"].rsplit("/", 1)[-1]:
+            at = 1  # a script, which is one test
+        elif text and test["name"].strip():
             name = rf"(?<!\w){re.escape(test['name'].strip())}(?!\w)"
             # The definition if there is one, before a comment that mentions the name.
             for pattern in (rf"\b(def|fn)\s+{name}|\bTEST\w*\s*\(.*{name}", name):
@@ -219,7 +276,18 @@ class Analysis:
             number = find_line(text, line, at, end) if text and at else None
             lines.append({"text": line, "line": number})
         found = bool(at and lines and all(l["line"] for l in lines))
-        return {"path": test["path"], "name": test["name"], "line": at, "lines": lines, "found": found}
+        # What makes it more than a unit test has to be there too. It may be in a helper elsewhere.
+        level, through = test.get("level", "unit"), test.get("through") or {"path": "", "line": ""}
+        if level != "unit" and not find_line(self.text("new", through["path"]) or "", through["line"]):
+            level = "unconfirmed"
+        return {"path": test["path"], "name": test["name"], "line": at, "lines": lines, "found": found,
+                "level": level, "through": through["line"].strip() if level != "unit" else ""}
+
+    def _check_case(self, case: dict) -> dict:
+        tests = [self._check_test(t) for t in case["tests"]]
+        found = [t for t in tests if t["found"]]
+        checked = "none" if not tests else "unconfirmed" if not found else "partial" if case["weak"] else "full"
+        return {"text": case["text"], "weak": case["weak"] if found else "", "checked": checked, "tests": tests}
 
     def _locate(self, path: str, side: str, line: str, parts: list[dict], owner="") -> int | None:
         """Where a cited line is: in the change's parts, in its owner, or the only one in the file."""
@@ -241,6 +309,20 @@ class Analysis:
         first = find_line(text, line)
         return first if first and find_line(text, line, first + 1) is None else None
 
+    def _locate_near(self, path: str, line: str, parts: list[dict]) -> int | None:
+        """Where a cited line is, which may be an unchanged one in a function that the change is in."""
+        if number := self._locate(path, "new", line, parts):
+            return number
+        text = self.text("new", path)
+        for name in dict.fromkeys(p["symbol"] for p in parts if p["path"] == path and p["symbol"]):
+            for symbol in self.ranges.get(("new", path), []):
+                if symbol.name != name or text is None:
+                    continue
+                first = find_line(text, line, symbol.start, symbol.end)
+                if first and find_line(text, line, first + 1, symbol.end) is None:
+                    return first
+        return None
+
     def _is_internal(self, owner: str) -> bool:
         found = [internal for name, internal in self.known.items() if _is_named(name, owner)]
         return bool(found) and all(found)
@@ -250,27 +332,38 @@ class Analysis:
         given_parts = [p for p in answer["parts"] if p["id"] in by_id]
         parts = [by_id[p["id"]] for p in given_parts]
         conditions = []
-        for given in answer["conditions"]:
+        places = {}  # of the conditions that are kept, by the number that Claude knows them by
+        for number, given in enumerate(answer["conditions"], 1):
             # Only the public interface has conditions, whatever Claude answers.
-            if self._is_internal(given["owner"]):
+            # What a process offers has no such mark: the code that handles a call is often private.
+            level = given.get("level", "code")
+            if level == "code" and self._is_internal(given["owner"]):
                 continue
-            tests = [self._check_test(t) for t in given["tests"]]
-            coverage = given["coverage"]
-            if coverage != "none" and not any(t["found"] for t in tests):
-                coverage = "unconfirmed"
+            places[number] = len(conditions)
+            cases = [self._check_case(c) for c in given["cases"]]
+            tests = _merged([t for c in cases for t in c["tests"]])
             conditions.append(
                 {
                     **{k: given[k] for k in ("kind", "owner", "change", "text", "before",
-                                             "on_violation", "path", "side", "missing")},
+                                             "on_violation", "path", "side")},
+                    "level": level,
+                    "clients": given.get("clients", "") if level == "process" else "",
                     "code": given["line"],
                     "line": self._locate(given["path"], given["side"], given["line"], parts,
                                           given["owner"]),
                     "follows": given.get("follows", False) and bool(conditions)
                     and given["kind"] != "precondition",
+                    "cases": cases,
                     "tests": tests,
-                    "coverage": coverage,
+                    "coverage": _coverage(cases),
+                    "missing": _missing(cases),
                 }
             )
+        # A bug is worth showing even if the line that Claude gave for it is not there.
+        problems = [{"condition": places.get(given["condition"]), "path": given["path"],
+                     "line": self._locate_near(given["path"], given["line"], parts),
+                     "code": given["line"], "trigger": given["trigger"], "effect": given["effect"]}
+                    for given in answer.get("problems", [])]
         hard = []
         for given in answer["hard_parts"]:
             if number := self._locate(given["path"], "new", given["line"], parts):
@@ -282,30 +375,35 @@ class Analysis:
             "conditions": conditions,
             "untested": answer["untested"],
             "parts": given_parts,
+            "problems": problems,
             "hard_parts": hard,
         }
 
     def run(self, ask: Callable[[str], dict], progress: Callable[[str], None] = lambda _: None) -> dict:
         targets = self.targets()
-        changes = []
+        changes, usage = [], None
         shown = [p for p in self.parts if p["path"] not in self.skipped]
         if shown:
             files = [f for f in self.files if (f.new_path or f.old_path) not in self.skipped]
             progress(f"Asking about {len(shown)} changed parts in {len(files)} files")
             paths = {p for f in files for p in (f.old_path, f.new_path) if p}
             diff = self.repo.diff(self.base, self.head, sorted(paths))
-            changes = [self._check(c) for c in ask(build_prompt(shown, targets, diff))["changes"]]
+            answer = ask(build_prompt(shown, targets, diff, self.interfaces))
+            changes = [self._check(c) for c in answer["changes"]]
+            usage = answer.get("usage")
         # Changes in behaviour first, whatever order they came in.
         changes.sort(key=lambda c: not c["conditions"])
         explained = {p["id"] for c in changes for p in c["parts"]}
         return {
-            "version": 3,
+            "version": 5,
             "base": self.base,
             "head": self.head,
             "files": [asdict(f) for f in self.files],
             "not_analysed": self.skipped,
             "symbols": targets,
+            "interfaces": self.interfaces,
             "parts": self.parts,
             "changes": [{"id": f"c{n}", **c} for n, c in enumerate(changes, 1)],
             "unexplained": [p["id"] for p in self.parts if p["id"] not in explained],
+            "usage": usage,
         }

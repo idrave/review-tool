@@ -4,7 +4,7 @@ import * as vscode from 'vscode';
 import { BASE, Diffs } from './diffs';
 import { git } from './git';
 import { ChangeList, FileList } from './lists';
-import { Change, isRest, Note, notesPrompt, Place, placesOf, startOf } from './model';
+import { Change, doubt, interfacesOf, isRest, needsTest, Note, notesPrompt, onlyUnitTested, Place, placesOf, startOf } from './model';
 import { NoteComment, Notes } from './notes';
 import { FromPanel, Panel } from './panel';
 import { Saved, sharedRoot, Store, WORKSPACE } from './store';
@@ -160,21 +160,21 @@ async function activateReview(context: vscode.ExtensionContext, store: Store, sa
     if (t?.line) await diffs.showTest(t.path, t.line, t.lines.flatMap((l) => l.line ?? []));
   };
 
-  const ask = async (change: Change, question: string) => {
+  const ask = async (change: Change, question: string, condition?: number) => {
     const id = `${change.id}/${++asked}`;
-    panel.answer(id, question, '', 'waiting');
+    panel.answer(id, question, '', 'waiting', condition);
     try {
       const model = setting('model');
       const text = await reviewTool(['ask', '-C', saved.tree, ...(model ? [`--model=${model}`] : []), path.join(saved.dir, 'review.json'), change.id], { input: question });
-      panel.answer(id, question, text.trim(), 'done');
+      panel.answer(id, question, text.trim(), 'done', condition);
     } catch (error) {
-      panel.answer(id, question, (error as Error).message, 'failed');
+      panel.answer(id, question, (error as Error).message, 'failed', condition);
     }
   };
 
   const onPanel = guard(async (m: FromPanel) => {
     if (!current) return;
-    const c = 'index' in m ? current.conditions[m.index] : undefined;
+    const c = 'index' in m && m.type !== 'problem' ? current.conditions[m.index] : undefined;
     if (m.type === 'condition' && c) {
       const first = c.tests.findIndex((t) => t.line);
       if (first >= 0) await showTest(m.index, first);
@@ -186,9 +186,17 @@ async function activateReview(context: vscode.ExtensionContext, store: Store, sa
       const at = c.line ? { path: c.path, side: c.side, line: c.line } : part && { path: part.path, ...startOf(part) };
       if (!at) return;
       await notes.add(at.side, at.path, at.line, at.line,
-        `Please add a test for this ${c.kind} of ${c.owner}: ${c.text}${c.missing ? `\nNot covered: ${c.missing}` : ''}`);
+        `Please add a ${onlyUnitTested(c) ? 'component or integration test, which goes through the interface as a client does,' : 'test'} for this ${c.kind} of ${c.owner}: ${c.text}${needsTest(c) && c.missing ? `\nNot covered: ${c.missing}` : ''}`);
       await diffs.show(at.path, at.side, at.line);
-    } else if (m.type === 'ask') {
+    } else if (m.type === 'problem') {
+      const p = current.problems?.[m.index];
+      const part = review.parts.find((o) => o.id === current!.parts[0]?.id);
+      const at = p?.line ? { path: p.path, side: 'new' as const, line: p.line } : part && { path: part.path, ...startOf(part) };
+      if (!p || !at) return;
+      await notes.add(at.side, at.path, at.line, at.line, `This looks like a bug. ${p.effect}\nHow it happens: ${p.trigger}`);
+      await diffs.show(at.path, at.side, at.line);
+    } else if (m.type === 'doubt' && c) await ask(current, doubt(c), m.index);
+    else if (m.type === 'ask') {
       if (isRest(current.id)) panel.answer(`${current.id}/${++asked}`, m.question, 'Claude has no summary of this code to start from. Select one of the other changes to ask about it.', 'failed');
       else await ask(current, m.question);
     }
@@ -213,7 +221,7 @@ async function activateReview(context: vscode.ExtensionContext, store: Store, sa
     if (!change) return;
     if (current !== change) {
       current = change;
-      panel.show(change, placesOf(review, change));
+      panel.show(change, placesOf(review, change), interfacesOf(review, change));
       diffs.setFocus(change.parts.map((p) => p.id));
     }
     const first = review.parts.find((p) => p.id === change.parts[0]?.id);
@@ -259,9 +267,11 @@ async function activateReview(context: vscode.ExtensionContext, store: Store, sa
     vscode.languages.registerHoverProvider({ scheme: 'file' }, {
       provideHover: (doc, position) => {
         const at = diffs.locate(doc.uri);
-        const parts = review.changes.flatMap((c) => c.hard_parts)
-          .filter((h) => at?.side === 'new' && h.path === at.path && h.line === position.line + 1);
-        return parts.length ? new vscode.Hover(parts.map((h) => new vscode.MarkdownString().appendText(h.explanation))) : undefined;
+        const here = (h: { path: string; line: number | null }) => at?.side === 'new' && h.path === at.path && h.line === position.line + 1;
+        const texts = new Set([
+          ...review.changes.flatMap((c) => c.problems ?? []).filter(here).map((p) => `Possible bug: ${p.effect} ${p.trigger}`),
+          ...review.changes.flatMap((c) => c.hard_parts).filter(here).map((h) => h.explanation)]);
+        return texts.size ? new vscode.Hover([...texts].map((t) => new vscode.MarkdownString().appendText(t))) : undefined;
       },
     }),
     command('reviewTool.showChange', showChange),

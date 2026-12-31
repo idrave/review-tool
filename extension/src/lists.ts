@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import { Change, describe, FileChange, isRest, needsTest, Place, placesOf, Review, shortName, startOf } from './model';
+import { Change, describe, FileChange, isRest, needsTest, onlyUnitTested, Place, placesOf, Review, shortName, startOf } from './model';
 
 /** The changes to review, each with the code it is in and a checkbox. */
 export class ChangeList implements vscode.TreeDataProvider<Change | Place> {
@@ -21,8 +21,9 @@ export class ChangeList implements vscode.TreeDataProvider<Change | Place> {
     item.description = describe(change);
     item.tooltip = change.summary;
     item.iconPath = isRest(change.id) ? new vscode.ThemeIcon('question')
+      : change.problems?.length ? new vscode.ThemeIcon('bug', new vscode.ThemeColor('list.errorForeground'))
       : !change.conditions.length ? new vscode.ThemeIcon('wrench')
-        : change.conditions.some(needsTest)
+        : change.conditions.some((c) => needsTest(c) || onlyUnitTested(c))
           ? new vscode.ThemeIcon('warning', new vscode.ThemeColor('list.warningForeground'))
           : new vscode.ThemeIcon('symbol-event');
     item.checkboxState = {

@@ -12,8 +12,37 @@ COVERAGE = {
 REST = {
     "code": "Changed code that Claude put in no change",
     "test": "Other changes to tests",
+    "generated": "Generated code",
     "other": "Other files",
 }
+
+
+TESTED_BY = {"unit": "unit test", "component": "component test", "integration": "integration test",
+             "unconfirmed": "test, UNCONFIRMED that it goes through the interface"}
+
+
+def only_unit_tested(condition: dict) -> bool:
+    """Whether tests check what a process promises, but none of them does so as a client."""
+    return (condition.get("level") == "process" and condition["change"] != "removed"
+            and condition["coverage"] in {"full", "partial"}
+            and not any(t["found"] and t["level"] in {"component", "integration"} for t in condition["tests"]))
+
+
+MARK = {"full": "x", "partial": "~", "none": " ", "unconfirmed": "?"}
+
+
+def _tests(tests: list[dict]) -> list[str]:
+    out = []
+    for t in tests:
+        lines = ", ".join(str(l["line"] or "?") for l in t["lines"])
+        out.append(f"    {TESTED_BY[t.get('level', 'unit')]}: {t['path']}:{t['line'] or '?'} {t['name']} (lines {lines})")
+    return out
+
+
+def _problem(problem: dict) -> list[str]:
+    where = f"{problem['path']}:{problem['line']}" if problem["line"] else (
+        f"{problem['path']}, UNCONFIRMED: the cited line was not found")
+    return [f"    POSSIBLE BUG: {problem['effect']}", f"      {where}: {problem['trigger']}"]
 
 
 def _place(part: dict) -> str:
@@ -28,19 +57,35 @@ def _place(part: dict) -> str:
 def render(review: dict) -> str:
     parts = {p["id"]: p for p in review["parts"]}
     out = [f"{review['base'][:10]}..{review['head'][:10]}"]
+    for interface in review.get("interfaces", []):
+        if interface["elements"] or interface["effect"]:
+            out += ["", f"{interface['path']}:"]
+        for e in interface["elements"]:
+            text = " -> ".join(filter(None, [e["before"], e["after"]]))
+            out += [f"    {e['change']} {e['kind']} {e['name']}{': ' if text else ''}{text}"] + ([f"      {e['risk']}"] if e["risk"] else [])
+        out += [f"    {interface['effect']}"] if interface["effect"] else []
     for change in review["changes"]:
         sort = "behaviour" if change["conditions"] else "internal only"
         out += ["", f"{change['id']}. {change['title']} ({sort})", f"  {change['summary']}"]
-        for c in change["conditions"]:
+        problems = change.get("problems", [])
+        for p in problems:
+            out += ["", *_problem(p)] if p["condition"] is None else []
+        for n, c in enumerate(change["conditions"]):
             where = f"{c['path']}:{c['line']}" if c["line"] else "UNCONFIRMED: the cited line was not found"
             out += ["", f"  {'so, ' if c['follows'] else ''}{c['kind']} of {c['owner']}, {c['change']}: {c['text']}",
                     f"    {where}, {COVERAGE[c['coverage']]}"]
             out += [f"    before: {c['before']}"] if c["before"] else []
             out += [f"    otherwise: {c['on_violation']}"] if c["on_violation"] else []
-            for t in c["tests"]:
-                lines = ", ".join(str(l["line"] or "?") for l in t["lines"])
-                out.append(f"    test: {t['path']}:{t['line'] or '?'} {t['name']} (lines {lines})")
-            out += [f"    missing: {c['missing']}"] if c["missing"] else []
+            out += [f"    existing clients: {c['clients']}"] if c.get("clients") else []
+            for p in problems:
+                out += _problem(p) if p["condition"] == n else []
+            for case in c.get("cases") or [{"tests": c["tests"]}]:
+                if "text" in case:
+                    weak = f" (would pass: {case['weak']})" if case["weak"] else ""
+                    out.append(f"    [{MARK[case['checked']]}] {case['text']}{weak}")
+                out += _tests(case["tests"])
+            out += ["    NO COMPONENT TEST: only unit tests check this"] if only_unit_tested(c) else []
+            out += [f"    missing: {c['missing']}"] if c["missing"] and not c.get("cases") else []
         if change["untested"]:
             out += ["", f"  NO TEST would catch: {change['untested']}"]
         out += ["", "  code:"]
