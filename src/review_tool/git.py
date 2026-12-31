@@ -18,6 +18,13 @@ class FileChange:
     old_path: str | None
     new_path: str | None
 
+    @property
+    def path(self) -> str:
+        """Where the file is now, or where it was if it is gone."""
+        path = self.new_path or self.old_path
+        assert path is not None  # git names at least one
+        return path
+
 
 class Repo:
     def __init__(self, path):

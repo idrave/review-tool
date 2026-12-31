@@ -32,7 +32,7 @@ You need `review-tool` (see the [main README](../README.md)), Claude Code, signe
 Node.js 20 or later to build the extension.
 
 ```sh
-uv tool install --editable .   # the review-tool command, or: pip install -e .
+uv tool install --python 3.14 --editable .   # the review-tool command, or: pip install -e .
 cd extension
 npm install
 npm run package

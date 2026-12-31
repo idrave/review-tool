@@ -2,6 +2,7 @@
 
 import json
 import subprocess
+from collections.abc import Sequence
 from pathlib import Path
 
 LINE = {"type": "string", "description": "One whole line, copied exactly from the file."}
@@ -81,7 +82,7 @@ def _lines(items: list[dict]) -> str:
     return "\n".join(json.dumps({k: v for k, v in item.items() if v}) for item in items)
 
 
-def _interfaces(interfaces: list[dict]) -> str:
+def _interfaces(interfaces: Sequence[dict]) -> str:
     rows = [{"path": i["path"], **{k: r[k] for k in ("kind", "name", "change", "before", "after", "risk")}}
             for i in interfaces for r in i["elements"]]
     if not rows:
@@ -90,7 +91,7 @@ def _interfaces(interfaces: list[dict]) -> str:
             "list, so do not repeat it. Say what the code does with each:\n" + _lines(rows))
 
 
-def build_prompt(parts: list[dict], symbols: list[dict], diff: str, interfaces: list[dict] = ()) -> str:
+def build_prompt(parts: list[dict], symbols: list[dict], diff: str, interfaces: Sequence[dict] = ()) -> str:
     listed = [{k: s[k] for k in ("name", "kind", "change", "internal", "path", "signature",
                                  "old_signature")} for s in symbols]
     return (

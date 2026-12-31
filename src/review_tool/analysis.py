@@ -5,7 +5,7 @@ from collections.abc import Callable
 from dataclasses import asdict
 
 from .claude import build_prompt
-from .git import GitError, Repo
+from .git import FileChange, GitError, Repo
 from .interfaces import compare, elements, is_interface, symbols_of
 from .symbols import (Symbol, SymbolChange, changed_symbols, is_generated, is_test_path, language_of,
                       symbols)
@@ -90,7 +90,7 @@ def find_line(text: str, line: str, start: int = 1, end: int | None = None) -> i
 
 def _in_order(given: list[dict], known: dict[str, dict]) -> list[dict]:
     """The parts of a change in reading order, each once and with a sound `after`."""
-    parts = {}
+    parts: dict[str, dict] = {}
     for part in given:
         if part["id"] in known:
             parts.setdefault(part["id"], {"id": part["id"], "note": part["note"],
@@ -122,7 +122,7 @@ class Analysis:
         self.skipped: list[str] = []
         self.interfaces: list[dict] = []  # what changed in .proto files and ROS interfaces
         for file in self.files:
-            path = file.new_path or file.old_path
+            path = file.path
             language = language_of(path)
             if is_generated(self._source("new" if file.new_path else "old", path)):
                 self.skipped.append(path)
@@ -130,17 +130,16 @@ class Analysis:
                 continue
             if is_interface(path):
                 # A file that was something else before says nothing about the interface then.
-                old = self.text("old", file.old_path) if file.old_path and is_interface(file.old_path) else None
-                new = self.text("new", file.new_path) if file.new_path else None
-                before = symbols_of(elements(old, file.old_path)) if old is not None else []
-                after = symbols_of(elements(new, file.new_path)) if new is not None else []
+                was = self.text("old", file.old_path) if file.old_path and is_interface(file.old_path) else None
+                now = self.text("new", file.new_path) if file.new_path else None
+                before = symbols_of(elements(was, file.old_path)) if file.old_path and was is not None else []
+                after = symbols_of(elements(now, file.new_path)) if file.new_path and now is not None else []
                 # An interface that only tests use promises nothing to anyone else.
                 kind = "test" if is_test_path(path) else "code"
                 self.parts += self._parts(file, kind, before, after)
-                self.ranges["old", file.old_path] = before
-                self.ranges["new", file.new_path] = after
+                self._keep_ranges(file, before, after)
                 if kind == "code":
-                    self.interfaces.append(compare(old, new, path, file.old_path))
+                    self.interfaces.append(compare(was, now, path, file.old_path))
                 continue
             kind = "test" if is_test_path(path) else "code" if language else "other"
             if not language:
@@ -158,13 +157,18 @@ class Analysis:
             if kind == "test":
                 continue
             self.changes += changed_symbols(old, new, path, language)
-            self.ranges["old", file.old_path] = before
-            self.ranges["new", file.new_path] = after
+            self._keep_ranges(file, before, after)
             for symbol in before + after:
                 self.known[symbol.name] = self.known.get(symbol.name, True) and symbol.internal
         for number, part in enumerate(self.parts, 1):
             part["id"] = f"p{number}"
         self._check_all_covered()
+
+    def _keep_ranges(self, file: FileChange, before: list[Symbol], after: list[Symbol]) -> None:
+        if file.old_path:
+            self.ranges["old", file.old_path] = before
+        if file.new_path:
+            self.ranges["new", file.new_path] = after
 
     def _source(self, side: str, path: str | None) -> bytes | None:
         """What is in a file, or None if it is not there or is not a plain file."""
@@ -177,7 +181,7 @@ class Analysis:
         """Compare the parts with git's own count, so that no change can go missing unnoticed."""
         counted = self.repo.line_counts(self.base, self.head)
         wrong = []
-        for path in sorted({f.new_path or f.old_path for f in self.files} | set(counted)):
+        for path in sorted({f.path for f in self.files} | set(counted)):
             parts = [p for p in self.parts if p["path"] == path]
             # The numbers of the lines, so that a line in two parts does not make up for a missing one.
             lines = lambda side: len({n for p in parts if p[side]  # noqa: B023 - only called in this round
@@ -188,13 +192,13 @@ class Analysis:
             raise ValueError("The review would not cover every changed line of "
                              f"{', '.join(wrong)}. This is a bug in review-tool.")
 
-    def _parts(self, file, kind: str, before: list[Symbol], after: list[Symbol]) -> list[dict]:
+    def _parts(self, file: FileChange, kind: str, before: list[Symbol], after: list[Symbol]) -> list[dict]:
         """The changed lines of a file, with no unchanged ones between them.
 
         A file always has at least one part, so that no change can be overlooked. If git shows
         no lines for it, `what` says how it changed.
         """
-        path = file.new_path or file.old_path
+        path = file.path
         paths = sorted({p for p in (file.old_path, file.new_path) if p})
         lines = {side: _lines(self.text(side, p) or "") if p else []
                  for side, p in (("old", file.old_path), ("new", file.new_path))}
@@ -264,7 +268,7 @@ class Analysis:
                     "start": symbol.start,
                     "end": symbol.end,
                     "signature": symbol.signature,
-                    "old_signature": change.old.signature if change.signature_changed else None,
+                    "old_signature": change.old.signature if change.old and change.signature_changed else None,
                     "old_start": change.old.start if change.old else None,
                     "old_end": change.old.end if change.old else None,
                     "changed_methods": change.changed_methods,
@@ -350,7 +354,7 @@ class Analysis:
         given_parts = _in_order(answer["parts"], by_id)
         parts = [by_id[p["id"]] for p in given_parts]
         own = {p["id"] for p in parts}
-        conditions = []
+        conditions: list[dict] = []
         places = {}  # of the conditions that are kept, by the number that Claude knows them by
         for number, given in enumerate(answer["conditions"], 1):
             # Only the public interface has conditions, whatever Claude answers.
@@ -386,8 +390,8 @@ class Analysis:
                     for given in answer.get("problems", [])]
         hard = []
         for given in answer["hard_parts"]:
-            if number := self._locate(given["path"], "new", given["line"], parts):
-                hard.append({"path": given["path"], "line": number, "code": given["line"],
+            if at := self._locate(given["path"], "new", given["line"], parts):
+                hard.append({"path": given["path"], "line": at, "code": given["line"],
                              "explanation": given["explanation"]})
         return {
             "title": answer["title"],
@@ -404,7 +408,7 @@ class Analysis:
         changes, usage = [], None
         shown = [p for p in self.parts if p["path"] not in self.skipped]
         if shown:
-            files = [f for f in self.files if (f.new_path or f.old_path) not in self.skipped]
+            files = [f for f in self.files if f.path not in self.skipped]
             progress(f"Asking about {len(shown)} changed parts in {len(files)} files")
             paths = {p for f in files for p in (f.old_path, f.new_path) if p}
             diff = self.repo.diff(self.base, self.head, sorted(paths))

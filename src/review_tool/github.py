@@ -74,7 +74,7 @@ def waiting_for_me() -> list[PullRequest]:
 
 def remotes(repo: Repo) -> dict[tuple[str, str], str]:
     """The remotes of a clone: which repository on which host each one is."""
-    found = {}
+    found: dict[tuple[str, str], str] = {}
     for name in repo.run("remote").decode().split():
         match = REMOTE.match(repo.run("remote", "get-url", name).decode().strip())
         if match:
@@ -96,10 +96,10 @@ def look_up(target: str, repo: Repo | None) -> PullRequest:
         known = remotes(repo)
         by_name = {remote: place for place, remote in known.items()}
         # In a clone of a fork, pull requests are usually in the repository it comes from.
-        place = by_name.get("upstream") or by_name.get("origin") or next(iter(known), None)
-        if not place:
+        source = by_name.get("upstream") or by_name.get("origin") or next(iter(known), None)
+        if not source:
             raise GitHubError("This repository has no remote. Give the pull request's link.")
-        host, name = place
+        host, name = source
     else:
         raise GitHubError(f"{target} is not the link or number of a pull request")
     owner, short = name.split("/", 1)
@@ -112,8 +112,9 @@ def look_up(target: str, repo: Repo | None) -> PullRequest:
 
 def fetch(pr: PullRequest, repo: Repo) -> None:
     """Get a pull request's commits, without changing any branch or ref of the clone."""
-    host, _, _ = split_url(pr.url)
-    remote = remotes(repo).get((host, pr.repo.lower()))
+    place = split_url(pr.url)
+    assert place is not None  # the link is GitHub's own
+    remote = remotes(repo).get((place[0], pr.repo.lower()))
     if not remote:
         raise GitHubError(f"{repo.path.resolve()} is not a clone of {pr.repo}. Give a clone of it with -C.")
     repo.run("fetch", "--quiet", "--no-tags", "--no-write-fetch-head", "--refmap=", remote,
