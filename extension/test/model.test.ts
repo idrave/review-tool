@@ -4,7 +4,7 @@ import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { test } from 'node:test';
-import { Condition, describe, doubt, interfacesOf, mapLine, Note, notesPrompt, onlyUnitTested, parseReview, Part, Place, placesFor, placesOf, rowsOf, shortName, tick } from '../src/model';
+import { Condition, describe, doubt, hardLines, interfacesOf, mapLine, Note, notesPrompt, onlyUnitTested, parseReview, Part, Place, placesFor, placesOf, rowsOf, shortName, tick, toMarkdown } from '../src/model';
 import { Store } from '../src/store';
 
 test('parts are grouped by function, and code in no change gets an entry of its own', () => {
@@ -141,6 +141,22 @@ test('places are in reading order, each after what leads to it', () => {
   assert.deepEqual(placesOf(flat, flat.changes[0]).map((p) => [p.symbol, p.depth]), [['h', 0], ['f', 0]]);
   assert.deepEqual(placesFor(placesOf(review, review.changes[0]), { parts: ['p4', 'p9'] } as Condition), ['c1/a.py/f']);
   assert.equal(placesFor([], {} as Condition), undefined);
+});
+
+test('what is hard to follow is found by file and line, each explanation once', () => {
+  const hard = (path: string, line: number, explanation: string) => ({ path, line, code: '', explanation });
+  const review = parseReview(JSON.stringify({
+    version: 5, files: [], unexplained: [], parts: [], changes: [
+      { id: 'c1', parts: [], hard_parts: [hard('a.py', 3, 'One.'), hard('b.py', 3, 'Other.')] },
+      { id: 'c2', parts: [], hard_parts: [hard('a.py', 3, 'One.'), hard('a.py', 3, 'Two.'), hard('a.py', 9, 'Three.')] }],
+  }));
+  assert.deepEqual([...hardLines(review, 'a.py')], [[3, ['One.', 'Two.']], [9, ['Three.']]]);
+  assert.equal(hardLines(review, 'c.py').size, 0);
+});
+
+test('what Claude says keeps its code, and nothing else in it is Markdown', () => {
+  assert.equal(toMarkdown('`a*b*` is *not*\n[x](y) <b>'), '`a*b*` is \\*not\\* \\[x\\]\\(y\\) \\<b\\>');
+  assert.equal(toMarkdown('a ` b'), 'a \\` b');
 });
 
 test('a change is reviewed when all of its diffs are', () => {

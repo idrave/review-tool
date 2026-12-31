@@ -117,6 +117,23 @@ export function interfacesOf(review: Review, change: Change): Interface[] {
     .filter((i) => i.elements.length || i.effect);
 }
 
+/** What Claude says as Markdown, with its code in code spans and the rest as it is. */
+export function toMarkdown(text: string): string {
+  return text.replace(/\s+/g, ' ').split(/(`[^`]+`)/)
+    .map((t) => /^`.+`$/.test(t) ? t : t.replace(/[\\`*_{}[\]()#+\-.!<>|~&]/g, '\\$&')).join('');
+}
+
+/** What to know at each line of a file that is hard to follow. Two changes can each say something about one line. */
+export function hardLines(review: Review, path: string): Map<number, string[]> {
+  const lines = new Map<number, string[]>();
+  for (const h of review.changes.flatMap((c) => c.hard_parts)) {
+    if (h.path !== path) continue;
+    const texts = lines.get(h.line) ?? [];
+    if (!texts.includes(h.explanation)) lines.set(h.line, [...texts, h.explanation]);
+  }
+  return lines;
+}
+
 /** The name without the scopes around its class, which can be long in C++. */
 export function shortName(name: string): string {
   const at = name.search(/<|$/); // what is between < and > can have names of its own
