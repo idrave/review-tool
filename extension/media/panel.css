@@ -6,14 +6,25 @@ h2 { margin-top: 10px; font-size: 1em; font-weight: 600; }
 code { font: 0.92em var(--vscode-editor-font-family); overflow-wrap: anywhere; }
 button { font: inherit; color: inherit; text-align: left; background: none; border: 0; padding: 0; cursor: pointer; }
 button:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 1px solid var(--vscode-focusBorder); outline-offset: 1px; }
-.card { gap: 8px; padding: 12px; border: 1px solid var(--vscode-widget-border, var(--vscode-panel-border)); border-radius: 6px; background: var(--vscode-editor-background); }
-.card.on { border-color: var(--vscode-focusBorder); }
+.items { display: flex; flex-direction: column; margin: 0 -8px; }
+.items:empty { display: none; }
+.owner { margin: 8px 8px 2px; font-weight: 400; color: var(--vscode-descriptionForeground); }
+.card { gap: 0; border: 1px solid transparent; border-radius: 6px; scroll-margin: 6px; }
+.card.on { margin: 4px 0; border-color: var(--vscode-widget-border, var(--vscode-panel-border)); background: var(--vscode-editor-background); }
+.active .card.on { border-color: var(--vscode-focusBorder); }
 .head, .row { display: flex; }
-.head { flex-direction: column; gap: 4px; }
+.head { gap: 8px; align-items: baseline; padding: 5px 8px; border-radius: 5px; }
+.head:hover { background: var(--vscode-list-hoverBackground); }
+.tag { flex: none; width: 2.6em; font-size: 0.9em; color: var(--vscode-descriptionForeground); }
+.head > .text { flex: 1; min-width: 0; overflow: hidden; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
+.on > .head > .text { display: block; }
+.icons { display: flex; flex: none; gap: 5px; align-self: flex-start; padding-top: 0.15em; }
+.icon { width: 1.2em; height: 1.2em; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.body { display: none; flex-direction: column; gap: 8px; padding: 4px 8px 12px; }
+.on > .body { display: flex; }
 .row { justify-content: space-between; gap: 12px; }
 .row > :first-child { min-width: 0; overflow-wrap: anywhere; }
 .row > :last-child { flex: none; white-space: nowrap; }
-.text { font-size: 1.05em; }
 .dim { color: var(--vscode-descriptionForeground); }
 .changed { color: var(--vscode-textLink-foreground); }
 .ok, .gap { font-weight: 600; }
@@ -38,7 +49,9 @@ details { display: flex; flex-direction: column; }
 .case > :first-child { width: 1em; flex: none; }
 .case > div { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 4px; }
 .case > div > .gap { font-weight: 400; }
-details .card, details .test { margin-top: 10px; }
+details > .test, details > .gap { margin-top: 10px; }
+.items > details > summary { padding: 6px 8px; }
+summary > h2 { display: inline; }
 details > .test { width: 100%; box-sizing: border-box; }
 summary { cursor: pointer; padding: 4px 0; }
 .answers:empty { display: none; }
@@ -50,10 +63,9 @@ summary { cursor: pointer; padding: 4px 0; }
 .question { font-weight: 600; }
 input[type=checkbox] { accent-color: var(--vscode-focusBorder); flex: none; margin: 8px 0 0; }
 .vscode-dark, .vscode-high-contrast { color-scheme: dark; }
-.actions { display: flex; align-self: end; gap: 6px; }
+.actions { display: flex; gap: 6px; }
 .actions .secondary { padding: 3px 9px; }
-.reading { display: none; flex-direction: column; gap: 2px; }
-.card.on .reading { display: flex; }
+.reading { display: flex; flex-direction: column; gap: 2px; }
 .diffs { display: flex; flex-direction: column; }
 .diff { display: flex; gap: 8px; position: relative; padding: 0 8px 0 calc(6px + var(--depth) * 18px); }
 .diff > button { display: flex; flex-direction: column; flex: 1; min-width: 0; padding: 5px 0; line-height: 1.4; }

@@ -14,17 +14,59 @@ Shows a code change beside the conditions it alters and the tests that check the
   an explanation, such as the idea behind it or what happens elsewhere.
 - **Conditions** has the invariants, preconditions, postconditions and guarantees (of topics and
   streams) that the change alters.
-  Select one to see its line and its test. A possible bug is shown on the condition that it breaks,
-  with what triggers it. You can draft a note from it.
+  Each is one entry with icons: a tick, a half-filled circle or a cross for whether tests check it, and a
+  bug for a possible bug that breaks it. Select one to see everything about it, with its line in
+  the diff, its test, and its diff highlighted in the map. You can draft a note from it.
   **When does this not hold?** asks Claude to look for cases that break one condition. It finds bugs
   that the review missed, but also lists unlikely ones, so check them. You can also ask Claude about the change.
-  Below them are the same diffs in reading order. A selected condition shows only the diffs that it
-  rests on. **Next** (`Alt+J`) and **Previous** (`Alt+K`) go through them, also into the next change.
+  Below them are the interface definitions and the same diffs in reading order, both folded. A selected
+  condition shows only the diffs that it rests on.
 - **Map** shows the diffs of the change as boxes, with an arrow from each to those that it leads to.
   It opens under the diff, from the Conditions panel or the top of the Changes list. Select a box to
-  open its diff. When a condition is selected, the other diffs fade. **Names only** hides the code.
+  open its diff. When a condition is selected, the other diffs fade.
 - **Notes** are drafts on lines of the diff. Send them to Claude when you are done, and it
   works through them in a terminal in your repository, with its usual permission prompts.
+
+## Keyboard
+
+These work everywhere in a review, also beside the Vim extension, which leaves them alone:
+
+| Key | What it does |
+| --- | --- |
+| `Alt+J`, `Alt+K` | goes to the next or previous diff in reading order |
+| `Alt+Shift+J`, `Alt+Shift+K` | goes to the next or previous condition or bug |
+| `Alt+N`, `Alt+P` | goes to the next or previous change |
+| `Alt+I` | goes to the Conditions panel, and back to the diff |
+| `Alt+M` | goes to the map, and back to the diff |
+| `Alt+X` | marks the open diff as reviewed, or not |
+
+In the Conditions panel and the map, plain keys work too. The diff follows, and the keyboard stays
+where it is until `Enter` or `Esc` goes to the diff.
+
+| Key | Conditions | Map |
+| --- | --- | --- |
+| `j`, `k` | next or previous condition or bug | down or up in the column |
+| `h`, `l` | | back or forward along the arrows |
+| `g`, `G` | | first or last diff |
+| `x` | mark the open diff as reviewed | the same |
+| `t` | open its next test | |
+| `n` | draft its note | |
+| `d` | ask when it does not hold | |
+| `i` | write a question, `Esc` to stop | |
+| `+`, `-`, `0`, `a` | | zoom in, zoom out, fit, show all |
+
+With the Vim extension, its window keys also work from the map (`Ctrl+W` then `k` for the diff, `h` for
+the Changes list or `l` for the conditions) and from the Conditions panel (`Ctrl+W` then `h` for the diff).
+
+To change a key, open **Keyboard Shortcuts** and search for "Review Tool". For keys of
+your own in Vim's normal mode, add them to your settings:
+
+```json
+"vim.normalModeKeyBindingsNonRecursive": [
+  { "before": ["]", "r"], "commands": ["reviewTool.nextCondition"] },
+  { "before": ["[", "r"], "commands": ["reviewTool.previousCondition"] }
+]
+```
 
 ## Install
 
@@ -36,7 +78,7 @@ uv tool install --editable .   # the review-tool command, or: pip install -e .
 cd extension
 npm install
 npm run package
-code --install-extension review-tool-0.10.0.vsix
+code --install-extension review-tool-0.11.0.vsix
 ```
 
 If `review-tool` is in a virtual environment, set **Review Tool: Command** to its full path,
