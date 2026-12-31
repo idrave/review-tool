@@ -188,7 +188,10 @@ def _function_name(node: Node, language: str) -> str:
             (c for c in declarator.named_children if c.type.endswith("declarator")), None
         )
     if declarator:
-        return _squash(_text(declarator.child_by_field_name("declarator")))
+        name = _squash(_text(declarator.child_by_field_name("declarator")))
+        if re.fullmatch(r"(TYPED_)?TEST(_[A-Z]+)?", name):  # TEST_F(Fixture, name) and the like
+            name = _squash(_text(declarator.child_by_field_name("parameters")).strip("()").split(",")[-1]) or name
+        return name
     return _squash(_text(node.child_by_field_name("declarator")))
 
 

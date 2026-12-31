@@ -11,7 +11,8 @@ button:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 1
 .head, .row { display: flex; }
 .head { flex-direction: column; gap: 4px; }
 .row { justify-content: space-between; gap: 12px; }
-.row > :last-child { white-space: nowrap; }
+.row > :first-child { min-width: 0; overflow-wrap: anywhere; }
+.row > :last-child { flex: none; white-space: nowrap; }
 .text { font-size: 1.05em; }
 .dim { color: var(--vscode-descriptionForeground); }
 .changed { color: var(--vscode-textLink-foreground); }
@@ -47,3 +48,20 @@ summary { cursor: pointer; padding: 4px 0; }
 .answer { gap: 4px; }
 .answer p { white-space: pre-wrap; }
 .question { font-weight: 600; }
+input[type=checkbox] { accent-color: var(--vscode-focusBorder); flex: none; margin: 8px 0 0; }
+.vscode-dark, .vscode-high-contrast { color-scheme: dark; }
+.actions { display: flex; align-self: end; gap: 6px; }
+.actions .secondary { padding: 3px 9px; }
+.reading { display: none; flex-direction: column; gap: 2px; }
+.card.on .reading { display: flex; }
+.diffs { display: flex; flex-direction: column; }
+.diff { display: flex; gap: 8px; position: relative; padding: 0 8px 0 calc(6px + var(--depth) * 18px); }
+.diff > button { display: flex; flex-direction: column; flex: 1; min-width: 0; padding: 5px 0; line-height: 1.4; }
+.diff code { padding: 0; background: none; font-weight: 600; overflow-wrap: anywhere; }
+.diff:hover { background: var(--vscode-list-hoverBackground); }
+.diff.now { background: var(--vscode-list-activeSelectionBackground); color: var(--vscode-list-activeSelectionForeground); }
+.diff.now .dim { color: inherit; }
+.under::before { content: ""; position: absolute; left: calc(var(--depth) * 18px - 5px); top: 0; width: 7px; height: 15px; border: solid var(--vscode-descriptionForeground); border-width: 0 0 1px 1px; border-bottom-left-radius: 4px; }
+.size { display: flex; gap: 6px; }
+.added { color: var(--vscode-gitDecoration-addedResourceForeground); }
+.removed { color: var(--vscode-gitDecoration-deletedResourceForeground); }

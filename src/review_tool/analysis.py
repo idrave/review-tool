@@ -88,6 +88,24 @@ def find_line(text: str, line: str, start: int = 1, end: int | None = None) -> i
     return None
 
 
+def _in_order(given: list[dict], known: dict[str, dict]) -> list[dict]:
+    """The parts of a change in reading order, each once and with a sound `after`."""
+    parts = {}
+    for part in given:
+        if part["id"] in known:
+            parts.setdefault(part["id"], {"id": part["id"], "note": part["note"],
+                                          "after": part.get("after", ""), "link": part.get("link", "")})
+    for part in parts.values():
+        seen, at = {part["id"]}, part["after"]
+        while at in parts and at not in seen:
+            seen.add(at)
+            at = parts[at]["after"]
+        # It has to lead back to a part to start from, and not in a circle.
+        if part["after"] not in parts or at in seen:
+            part["after"] = part["link"] = ""
+    return list(parts.values())
+
+
 class Analysis:
     def __init__(self, repo: Repo, base: str, head: str, merge_base: bool = True):
         self.repo = repo
@@ -329,8 +347,9 @@ class Analysis:
 
     def _check(self, answer: dict) -> dict:
         by_id = {p["id"]: p for p in self.parts}
-        given_parts = [p for p in answer["parts"] if p["id"] in by_id]
+        given_parts = _in_order(answer["parts"], by_id)
         parts = [by_id[p["id"]] for p in given_parts]
+        own = {p["id"] for p in parts}
         conditions = []
         places = {}  # of the conditions that are kept, by the number that Claude knows them by
         for number, given in enumerate(answer["conditions"], 1):
@@ -348,6 +367,7 @@ class Analysis:
                                              "on_violation", "path", "side")},
                     "level": level,
                     "clients": given.get("clients", "") if level == "process" else "",
+                    "parts": [p for p in given.get("parts", []) if p in own],
                     "code": given["line"],
                     "line": self._locate(given["path"], given["side"], given["line"], parts,
                                           given["owner"]),

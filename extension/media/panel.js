@@ -20,6 +20,35 @@
   const testLevel = { unit: 'Unit test', component: 'Component test', integration: 'Integration test', unconfirmed: 'Not confirmed that it goes through the interface' };
   let unitOnly = []; // for each condition, whether no test checks it as a client
 
+  // The diffs in reading order, all of them or those that one condition rests on.
+  let places = [], read = [], marked = { current: '', done: [] }, lists = 0;
+  const size = (p) => el('span', { className: 'size' }, p.added ? el('span', { className: 'added' }, `+${p.added}`) : '', p.removed ? el('span', { className: 'removed' }, `−${p.removed}`) : '');
+  const diffList = (keys) => {
+    const id = `l${++lists}`;
+    const shown = places.filter((p) => !keys || keys.includes(p.key));
+    const depth = new Map();
+    return el('div', { className: 'diffs' }, ...shown.map((p, i) => {
+      const under = depth.has(p.parent);
+      depth.set(p.key, under ? depth.get(p.parent) + 1 : 0);
+      const box = el('input', { type: 'checkbox', id: `${id}-${i}`, title: 'Reviewed', ariaLabel: `Reviewed: ${p.name}`,
+        onchange: (e) => vscode.postMessage({ type: 'tick', key: p.key, on: e.target.checked }) });
+      const row = el('div', { className: `diff${under ? ' under' : ''}` }, box,
+        el('button', { onclick: send({ type: 'place', key: p.key }), title: [p.path, ...p.notes].join('\n') },
+          under && p.link ? el('span', { className: 'dim' }, p.link) : '',
+          el('code', {}, p.name),
+          el('span', { className: 'row dim' }, el('span', {}, p.what ? `${p.at}, ${p.what}` : p.at), size(p))));
+      row.dataset.key = p.key;
+      row.style.setProperty('--depth', depth.get(p.key));
+      return row;
+    }));
+  };
+  const drawMarks = () => document.querySelectorAll('.diff').forEach((row) => {
+    row.classList.toggle('now', row.dataset.key === marked.current);
+    row.firstChild.checked = marked.done.includes(row.dataset.key);
+  });
+  /** Brings the open diff into view, in the first list that shows it. */
+  const follow = () => [...document.querySelectorAll('.diff.now')].find((row) => row.offsetParent)?.scrollIntoView({ block: 'nearest' });
+
   let problems = [];
   const bugs = (condition) => problems.map((p, index) => p.condition === condition && el('div', { className: 'bug' },
     el('button', { className: 'test', disabled: !p.line, onclick: send({ type: 'line', path: p.path, side: 'new', line: p.line }) },
@@ -65,6 +94,7 @@
       ...(c.cases?.length ? [] : c.tests).map((t) => testOf(c, index, t)),
       unitOnly[index] ? el('p', { className: 'gap' }, 'Only unit tests check this. No test found goes through the interface as a client does.') : '',
       gap && c.missing && !c.cases?.length ? el('p', { className: 'gap' }, c.missing) : '',
+      read[index] ? el('div', { className: 'reading' }, el('span', { className: 'dim' }, 'Diffs to read for this'), diffList(read[index])) : '',
       c.change === 'removed' ? '' : el('button', { className: 'secondary doubt', onclick: send({ type: 'doubt', index }) }, 'When does this not hold?'),
       el('div', { className: 'answers', id: `answers-${index}` }),
       gap || unitOnly[index] ? el('button', { className: 'secondary', onclick: send({ type: 'note', index }) }, 'Draft a note asking for a test') : '');
@@ -108,8 +138,10 @@
       el('p', { className: a.state === 'failed' ? 'gap' : a.state === 'waiting' ? 'dim' : '' }, ...(a.state === 'waiting' ? ['Claude is reading the code...'] : rich(a.text))))));
   };
 
-  const draw = ({ change: c, places, interfaces, unitOnly: only }) => {
+  const draw = ({ change: c, interfaces, unitOnly: only, ...rest }) => {
     current = c.id;
+    ({ places, read } = rest);
+    marked = { current: rest.current, done: rest.done };
     unitOnly = only;
     problems = c.problems ?? [];
     // What has no test, or a possible bug, stays in view.
@@ -131,9 +163,11 @@
       follow.length ? el('details', {}, el('summary', {}, summaryOf(follow)), ...cards(c.conditions, folded)) : '',
       interfaces.length ? el('h2', {}, 'Interface definitions') : '',
       ...interfaces.flatMap(changed),
-      el('h2', {}, 'Code in this change'),
-      ...places.map((p) => el('button', { className: 'test', onclick: send({ type: 'line', path: p.path, side: p.side, line: p.line }) },
-        el('code', {}, p.name), ...p.notes.map((note) => el('span', { className: 'dim' }, note)))),
+      el('div', { className: 'row' }, el('h2', {}, places.some((p) => p.parent) ? 'Diffs, in reading order' : 'Diffs'), el('span', { className: 'actions' },
+        el('button', { className: 'secondary', onclick: send({ type: 'step', by: -1 }) }, 'Previous'),
+        el('button', { className: 'secondary', onclick: send({ type: 'step', by: 1 }) }, 'Next'),
+        el('button', { className: 'secondary', onclick: send({ type: 'map' }) }, 'Map'))),
+      diffList(),
       c.hard_parts.length ? el('h2', {}, 'Hard to follow') : '',
       ...c.hard_parts.map((h) => el('button', { className: 'test', onclick: send({ type: 'line', path: h.path, side: 'new', line: h.line }) },
         el('span', { className: 'dim' }, `Line ${h.line}`), el('span', {}, h.explanation))),
@@ -142,11 +176,18 @@
       input, el('button', { className: 'primary', onclick: ask }, 'Ask'),
       el('div', { id: 'answers' }));
     drawAnswers();
+    drawMarks();
     scrollTo(0, 0);
   };
 
   addEventListener('message', ({ data }) => {
     if (data.type === 'change') draw(data);
+    else if (data.type === 'mark') {
+      const moved = data.current !== marked.current;
+      marked = data;
+      drawMarks();
+      if (moved) follow();
+    }
     else if (data.type === 'answer') {
       const [change] = data.id.split('/');
       if (!answers.has(change)) answers.set(change, new Map());
