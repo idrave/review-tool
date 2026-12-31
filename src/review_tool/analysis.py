@@ -180,7 +180,7 @@ class Analysis:
         for path in sorted({f.new_path or f.old_path for f in self.files} | set(counted)):
             parts = [p for p in self.parts if p["path"] == path]
             # The numbers of the lines, so that a line in two parts does not make up for a missing one.
-            lines = lambda side: len({n for p in parts if p[side]
+            lines = lambda side: len({n for p in parts if p[side]  # noqa: B023 - only called in this round
                                       for n in range(p[side][0], p[side][1] + 1)})
             if not parts or (lines("new"), lines("old")) != counted.get(path, (0, 0)):
                 wrong.append(path)
