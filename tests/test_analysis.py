@@ -1,0 +1,145 @@
+import json
+import subprocess
+
+import pytest
+
+from review_tool import claude
+from review_tool.analysis import Analysis, find_line
+from review_tool.cli import main
+from review_tool.git import GitError, Repo
+
+OLD = "def half(n):\n    return n // 2\n"
+NEW = "def half(n):\n    if n < 0:\n        raise ValueError(n)\n    return n // 2\n"
+TEST = "def test_half():\n    assert half(4) == 2\n\ndef test_negative():\n    with raises(ValueError):\n        half(-1)\n"
+
+
+@pytest.fixture
+def repo(tmp_path):
+    def git(*args):
+        subprocess.run(["git", "-C", tmp_path, "-c", "user.name=t", "-c", "user.email=t@example.com",
+                        "-c", "commit.gpgsign=false", *args], check=True, capture_output=True)
+    git("init", "-q")
+    (tmp_path / "half.py").write_text(OLD)
+    git("add", ".")
+    git("commit", "-qm", "one")
+    (tmp_path / "half.py").write_text(NEW)
+    (tmp_path / "test_half.py").write_text(TEST)
+    (tmp_path / "notes.txt").write_text("hello\n")
+    git("add", ".")
+    git("commit", "-qm", "two")
+    return Repo(tmp_path)
+
+
+def answer(**changes):
+    condition = {
+        "kind": "precondition", "change": "added", "text": "n is not negative.", "before": "",
+        "on_violation": "Raises ValueError.", "side": "new", "line": "if n < 0:",
+        "tests": [{"path": "test_half.py", "name": "test_negative", "lines": ["with raises(ValueError):"]}],
+        "coverage": "full", "missing": "", **changes,
+    }
+    return {"symbols": [{"id": "s1", "summary": "Halves n.", "conditions": [condition], "hard_parts": []}]}
+
+
+def check(repo, **changes):
+    review = Analysis(repo, "HEAD^", "HEAD").run(lambda prompt: answer(**changes))
+    return review["symbols"][0]["conditions"][0]
+
+
+def test_cited_lines_are_located(repo):
+    found = check(repo)
+    assert found["line"] == 2
+    assert found["coverage"] == "full"
+    assert found["tests"][0]["line"] == 4
+    assert found["tests"][0]["lines"] == [{"text": "with raises(ValueError):", "line": 5}]
+
+
+@pytest.mark.parametrize("test", [
+    {"path": "test_half.py", "name": "test_invented", "lines": ["with raises(ValueError):"]},
+    {"path": "test_half.py", "name": "test_negative", "lines": ["assert half(-1) is None"]},
+    {"path": "test_half.py", "name": "test_negative", "lines": ["assert half(4) == 2"]},
+    {"path": "test_half.py", "name": "test_neg", "lines": ["with raises(ValueError):"]},
+    {"path": "test_half.py", "name": "test_negative", "lines": []},
+    {"path": "../../etc/passwd", "name": "root", "lines": ["root"]},
+])
+def test_a_test_that_is_not_there_does_not_count(repo, test):
+    found = check(repo, tests=[test])
+    assert not found["tests"][0]["found"]
+    assert found["coverage"] == "unconfirmed"
+
+
+def test_a_definition_wins_over_a_mention(repo):
+    path = repo.path / "test_half.py"
+    path.write_text("# see test_negative\n" + TEST)
+    repo.run("-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "commit.gpgsign=false",
+             "commit", "-qam", "three")
+    review = Analysis(repo, "HEAD^^", "HEAD").run(lambda prompt: answer())
+    assert review["symbols"][0]["conditions"][0]["tests"][0]["line"] == 5
+
+
+def test_a_line_outside_the_function_is_not_located(repo):
+    assert check(repo, line="import os")["line"] is None
+
+
+def test_unanswered_symbols_and_other_files_are_reported(repo):
+    review = Analysis(repo, "HEAD^", "HEAD").run(lambda prompt: {"symbols": []})
+    assert review["symbols"][0]["answered"] is False
+    assert review["not_analysed"] == ["notes.txt"]
+
+
+def test_prompt_has_the_symbol_the_change_and_its_tests(repo):
+    prompts = []
+    Analysis(repo, "HEAD^", "HEAD").run(lambda p: prompts.append(p) or answer())
+    assert '"id": "s1"' in prompts[0]
+    assert "+    if n < 0:" in prompts[0]
+    assert "+def test_negative():" in prompts[0]
+
+
+def test_checkout_is_removed_and_leaves_the_working_tree_alone(repo):
+    with repo.checkout(repo.commit("HEAD^")) as tree:
+        assert (tree / "half.py").read_text() == OLD
+        assert (repo.path / "half.py").read_text() == NEW
+    assert not tree.exists()
+    assert repo.run("worktree", "list").decode().count("\n") == 1
+
+
+def test_a_ref_is_never_read_as_an_option(repo):
+    with pytest.raises(GitError):
+        repo.commit("--help")
+
+
+def test_find_line_ignores_spacing():
+    assert find_line("a\n  b  c\n", "b c") == 2
+    assert find_line("a\n", "  ") is None
+
+
+def fake_claude(monkeypatch, reply, seen):
+    def run(command, **options):
+        seen.update(command=command, **options)
+        return subprocess.CompletedProcess(command, 0, json.dumps(reply).encode(), b"")
+    monkeypatch.setattr(claude.subprocess, "run", run)
+
+
+def test_claude_can_only_read(monkeypatch, tmp_path):
+    seen = {}
+    fake_claude(monkeypatch, {"structured_output": {"symbols": []}}, seen)
+    assert claude.ask("hi", tmp_path) == {"symbols": []}
+    command = seen["command"]
+    assert command[command.index("--tools") + 1] == "Read,Grep,Glob"
+    assert {"--restricted", "--safe-mode", "--strict-mcp-config"} <= set(command)
+    assert seen["cwd"] == tmp_path
+
+
+@pytest.mark.parametrize("reply", [{"is_error": True, "result": "Not signed in"}, {"result": "Not signed in"}])
+def test_claude_errors_are_passed_on(monkeypatch, tmp_path, reply):
+    fake_claude(monkeypatch, reply, {})
+    with pytest.raises(claude.ClaudeError, match="Not signed in"):
+        claude.ask("hi", tmp_path)
+
+
+def test_command_line(repo, tmp_path, capsys):
+    saved, out = tmp_path / "answer.json", tmp_path / "review.json"
+    saved.write_text(json.dumps(answer()))
+    assert main(["analyse", "HEAD^", "-C", str(repo.path), "--answer", str(saved), "-o", str(out)]) == 0
+    assert main(["show", str(out)]) == 0
+    assert "test: test_half.py:4 test_negative (lines 5)" in capsys.readouterr().out
+    assert main(["analyse", "nowhere", "-C", str(repo.path)]) == 1
