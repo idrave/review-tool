@@ -2,7 +2,7 @@
   "name": "review-tool",
   "displayName": "Review Tool",
   "description": "Review a code change beside its conditions and the tests that check them",
-  "version": "0.10.0",
+  "version": "0.11.2",
   "publisher": "idrave",
   "license": "MIT",
   "repository": {
@@ -61,8 +61,48 @@
         "category": "Review Tool"
       },
       {
+        "command": "reviewTool.nextCondition",
+        "title": "Next Condition or Bug",
+        "category": "Review Tool"
+      },
+      {
+        "command": "reviewTool.previousCondition",
+        "title": "Previous Condition or Bug",
+        "category": "Review Tool"
+      },
+      {
+        "command": "reviewTool.toggleCondition",
+        "title": "Collapse the Condition or Open It Again",
+        "category": "Review Tool"
+      },
+      {
+        "command": "reviewTool.nextChange",
+        "title": "Next Change",
+        "category": "Review Tool"
+      },
+      {
+        "command": "reviewTool.previousChange",
+        "title": "Previous Change",
+        "category": "Review Tool"
+      },
+      {
+        "command": "reviewTool.toggleReviewed",
+        "title": "Mark the Diff as Reviewed or Not",
+        "category": "Review Tool"
+      },
+      {
+        "command": "reviewTool.focusConditions",
+        "title": "Go to the Conditions",
+        "category": "Review Tool"
+      },
+      {
+        "command": "reviewTool.focusDiff",
+        "title": "Go Back to the Diff",
+        "category": "Review Tool"
+      },
+      {
         "command": "reviewTool.openMap",
-        "title": "Open the Map",
+        "title": "Go to the Map",
         "category": "Review Tool",
         "icon": "$(type-hierarchy)"
       },
@@ -250,6 +290,38 @@
           "when": "reviewTool.active"
         },
         {
+          "command": "reviewTool.nextCondition",
+          "when": "reviewTool.active"
+        },
+        {
+          "command": "reviewTool.previousCondition",
+          "when": "reviewTool.active"
+        },
+        {
+          "command": "reviewTool.toggleCondition",
+          "when": "reviewTool.active"
+        },
+        {
+          "command": "reviewTool.nextChange",
+          "when": "reviewTool.active"
+        },
+        {
+          "command": "reviewTool.previousChange",
+          "when": "reviewTool.active"
+        },
+        {
+          "command": "reviewTool.toggleReviewed",
+          "when": "reviewTool.active"
+        },
+        {
+          "command": "reviewTool.focusConditions",
+          "when": "reviewTool.active"
+        },
+        {
+          "command": "reviewTool.focusDiff",
+          "when": "reviewTool.active"
+        },
+        {
           "command": "reviewTool.openMap",
           "when": "reviewTool.active"
         },
@@ -305,6 +377,76 @@
         "command": "reviewTool.previousDiff",
         "key": "alt+k",
         "when": "reviewTool.active"
+      },
+      {
+        "command": "reviewTool.nextCondition",
+        "key": "alt+shift+j",
+        "when": "reviewTool.active"
+      },
+      {
+        "command": "reviewTool.previousCondition",
+        "key": "alt+shift+k",
+        "when": "reviewTool.active"
+      },
+      {
+        "command": "reviewTool.toggleCondition",
+        "key": "alt+u",
+        "when": "reviewTool.active"
+      },
+      {
+        "command": "reviewTool.nextChange",
+        "key": "alt+n",
+        "when": "reviewTool.active"
+      },
+      {
+        "command": "reviewTool.previousChange",
+        "key": "alt+p",
+        "when": "reviewTool.active"
+      },
+      {
+        "command": "reviewTool.toggleReviewed",
+        "key": "alt+x",
+        "when": "reviewTool.active"
+      },
+      {
+        "command": "reviewTool.openMap",
+        "key": "alt+m",
+        "when": "reviewTool.active"
+      },
+      {
+        "command": "reviewTool.focusDiff",
+        "key": "alt+m",
+        "when": "reviewTool.active && reviewTool.mapFocus"
+      },
+      {
+        "command": "reviewTool.focusConditions",
+        "key": "alt+i",
+        "when": "reviewTool.active"
+      },
+      {
+        "command": "reviewTool.focusDiff",
+        "key": "alt+i",
+        "when": "reviewTool.active && reviewTool.conditionsFocus"
+      },
+      {
+        "command": "reviewTool.focusDiff",
+        "key": "ctrl+w k",
+        "when": "reviewTool.active && vim.active && reviewTool.mapFocus"
+      },
+      {
+        "command": "reviewTool.changes.focus",
+        "key": "ctrl+w h",
+        "when": "reviewTool.active && vim.active && reviewTool.mapFocus"
+      },
+      {
+        "command": "reviewTool.focusConditions",
+        "key": "ctrl+w l",
+        "when": "reviewTool.active && vim.active && reviewTool.mapFocus"
+      },
+      {
+        "command": "reviewTool.focusDiff",
+        "key": "ctrl+w h",
+        "when": "reviewTool.active && vim.active && reviewTool.conditionsFocus"
       }
     ]
   },

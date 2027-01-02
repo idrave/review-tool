@@ -45,15 +45,6 @@ export class Diffs implements vscode.TextDocumentContentProvider {
     return git(this.tree, 'cat-file', 'blob', `${this.review.base}:${uri.path.slice(1)}`);
   }
 
-  /** The lines of a changed file before or after the change. They come from git, as a link in the checkout could lead anywhere. */
-  async lines(side: 'new' | 'old', p: string): Promise<string[]> {
-    const file = this.file(p);
-    const own = side === 'new' ? file?.new_path : file?.old_path;
-    if (!own) return [];
-    const text = await git(this.tree, 'cat-file', 'blob', `${side === 'new' ? this.review.head : this.review.base}:${own}`).catch(() => '');
-    return text.replace(/\n$/, '').split('\n');
-  }
-
   private file(p: string): FileChange | undefined {
     return this.review.files.find((f) => f.new_path === p || f.old_path === p);
   }
@@ -124,20 +115,25 @@ export class Diffs implements vscode.TextDocumentContentProvider {
     await vscode.commands.executeCommand('editor.action.showHover', { focus: 'noAutoFocus' });
   }
 
-  async show(p: string, side: 'new' | 'old' = 'new', line = 1, mark = false): Promise<void> {
+  /** Opens a file of the change at a line. With `peek`, the keyboard stays where it is. */
+  async show(p: string, side: 'new' | 'old' = 'new', line = 1, { mark = false, peek = false } = {}): Promise<void> {
     // One at a time, and only the last one asked for, or a slow one could end up on top.
     const turn = ++this.asked;
-    this.showing = this.showing.catch(() => undefined).then(() => turn === this.asked ? this.open(p, side, line, mark) : undefined);
+    this.again = () => this.show(p, side, line, { mark, peek: true });
+    this.showing = this.showing.catch(() => undefined).then(() => turn === this.asked ? this.open(p, side, line, mark, peek) : undefined);
     await this.showing;
   }
 
+  /** Brings the lines that were shown last into view again. */
+  again: () => Promise<void> = async () => undefined;
+
   private asked = 0;
   private showing: Promise<void> = Promise.resolve();
-  private async open(p: string, side: 'new' | 'old', line: number, mark: boolean): Promise<void> {
+  private async open(p: string, side: 'new' | 'old', line: number, mark: boolean, peek: boolean): Promise<void> {
     const file = this.file(p);
     if (this.review.parts.some((part) => part.path === p && part.what?.startsWith('binary'))) {
       // Its old version cannot be shown as text, so show the new one alone, such as an image.
-      if (file?.new_path) await vscode.commands.executeCommand('vscode.open', this.uri('new', p), { viewColumn: vscode.ViewColumn.One, preview: true });
+      if (file?.new_path) await vscode.commands.executeCommand('vscode.open', this.uri('new', p), { viewColumn: vscode.ViewColumn.One, preview: true, preserveFocus: peek });
       else void vscode.window.showInformationMessage(`${p} is a binary file that this change removes.`);
       return;
     }
@@ -150,7 +146,7 @@ export class Diffs implements vscode.TextDocumentContentProvider {
     }
     const at = new vscode.Range(target - 1, 0, target - 1, 0);
     const options: vscode.TextDocumentShowOptions = {
-      viewColumn: vscode.ViewColumn.One, selection: at, preview: true, preserveFocus: false,
+      viewColumn: vscode.ViewColumn.One, selection: at, preview: true, preserveFocus: peek,
     };
     if (file) await vscode.commands.executeCommand('vscode.diff', left, right, `${path.posix.basename(p)} (review)`, options);
     else await vscode.window.showTextDocument(right, options);

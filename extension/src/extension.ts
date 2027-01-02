@@ -5,7 +5,7 @@ import { BASE, Diffs } from './diffs';
 import { git } from './git';
 import { ChangeList, FileList } from './lists';
 import { FromMap, ReviewMap } from './map';
-import { Change, doubt, interfacesOf, isRest, needsTest, Note, notesPrompt, onlyUnitTested, Place, placesFor, placesOf, startOf, tick, toMarkdown } from './model';
+import { Change, doubt, interfacesOf, isRest, itemsOf, needsTest, Note, notesPrompt, onlyUnitTested, Place, placeAt, placesFor, placesOf, startOf, stepItem, tick, toMarkdown } from './model';
 import { NoteComment, Notes } from './notes';
 import { FromPanel, Panel } from './panel';
 import { Saved, sharedRoot, Store, WORKSPACE } from './store';
@@ -155,6 +155,8 @@ async function activateReview(context: vscode.ExtensionContext, store: Store, sa
   const notes = new Notes(await store.notes(saved.dir), diffs, (all) => store.save(saved.dir, 'notes.json', all));
   let current: Change | undefined;
   let at = ''; // the diff that is open
+  let selected: number | undefined; // the open item of the panel
+  let closed: number | undefined; // the one that was open, to go on from there
   const places = new Map(review.changes.map((c) => [c.id, placesOf(review, c)]));
   const all = [...places.values()].flat();
   for (const c of review.changes) if (done.has(c.id)) tick(done, all, c.id, true); // from before each diff had a box
@@ -178,20 +180,25 @@ async function activateReview(context: vscode.ExtensionContext, store: Store, sa
   };
 
   const onPanel = guard(async (m: FromPanel) => {
+    if (m.type === 'focus') await vscode.commands.executeCommand('setContext', 'reviewTool.conditionsFocus', m.on);
     if (!current) return;
     const c = 'index' in m && m.type !== 'problem' ? current.conditions[m.index] : undefined;
-    if (m.type === 'condition' && c) {
-      map.dim(placesFor(places.get(current.id)!, c));
-      const first = c.tests.findIndex((t) => t.line);
-      // The test would open on top of the map.
-      if (first >= 0 && !map.visible) await showTest(m.index, first);
-      if (c.line) await diffs.show(c.path, c.side, c.line, true);
-    } else if (m.type === 'test') await showTest(m.index, m.test);
+    if (m.type === 'item') await select(m.item, true);
+    else if (m.type === 'toggle') await toggleItem(true);
+    else if (m.type === 'next') await nextItem(m.by, true);
+    else if (m.type === 'leave') await focusDiff();
+    else if (m.type === 'reviewed') await toggleReviewed();
+    else if (m.type === 'test') await showTest(m.index, m.test);
     else if (m.type === 'place') await showChange(current.id, m.key);
     else if (m.type === 'tick') await setDone([[m.key, m.on]]);
     else if (m.type === 'step') await step(m.by);
     else if (m.type === 'map') await openMap();
-    else if (m.type === 'line') await diffs.show(m.path, m.side, m.line);
+    else if (m.type === 'line') {
+      // It can also be in code that did not change, which no diff in the map has.
+      const place = places.get(current.id)!.some((p) => p.path === m.path) && placeAt(places.get(current.id)!, m.path, m.side, m.line);
+      if (place) { at = place.key; mark(); }
+      await diffs.show(m.path, m.side, m.line, { mark: true, peek: m.peek });
+    }
     else if (m.type === 'note' && c) {
       const part = review.parts.find((p) => p.id === current!.parts[0]?.id);
       const at = c.line ? { path: c.path, side: c.side, line: c.line } : part && { path: part.path, ...startOf(part) };
@@ -214,8 +221,11 @@ async function activateReview(context: vscode.ExtensionContext, store: Store, sa
   });
   const panel = new Panel(vscode.Uri.joinPath(context.extensionUri, 'media'), onPanel);
 
-  const map = new ReviewMap(vscode.Uri.joinPath(context.extensionUri, 'media'), diffs, review, guard(async (m: FromMap) => {
-    if (m.type === 'place' && current) await showChange(current.id, m.key);
+  const map = new ReviewMap(vscode.Uri.joinPath(context.extensionUri, 'media'), diffs, guard(async (m: FromMap) => {
+    if (m.type === 'focus') await vscode.commands.executeCommand('setContext', 'reviewTool.mapFocus', m.on);
+    else if (m.type === 'place' && current) await showChange(current.id, m.key);
+    else if (m.type === 'move' && current) await showChange(current.id, m.key, true);
+    else if (m.type === 'leave') await focusDiff();
     else if (m.type === 'tick') await setDone([[m.key, m.on]]);
   }));
 
@@ -231,7 +241,12 @@ async function activateReview(context: vscode.ExtensionContext, store: Store, sa
   list.onDidChangeCheckboxState(guard(async ({ items }: vscode.TreeCheckboxChangeEvent<Change | Place>) => {
     await setDone(items.map(([s, state]) => ['id' in s ? s.id : s.key, state === vscode.TreeItemCheckboxState.Checked]));
   }));
-  const mark = () => { panel.mark(at, [...done]); map.mark(at, [...done]); };
+  const mark = () => {
+    panel.mark(at, [...done], selected);
+    map.mark(at, [...done]);
+    const place = all.find((p) => p.key === at);
+    if (place && list.visible) void list.reveal(place, { select: true, focus: false }).then(undefined, () => undefined);
+  };
   const setDone = async (changes: [string, boolean][]) => {
     for (const [id, on] of changes) tick(done, all, id, on);
     progress();
@@ -240,23 +255,67 @@ async function activateReview(context: vscode.ExtensionContext, store: Store, sa
     await store.save(saved.dir, 'done.json', [...done]);
   };
 
-  const showChange = async (id: string, key?: string) => {
-    const change = review.changes.find((c) => c.id === id);
-    if (!change) return;
+  /** Makes a change the one that the panel and the map show. */
+  const enter = (change: Change) => {
     if (current !== change) {
+      const { id } = change;
       current = change;
+      selected = closed = undefined;
       panel.show(change, places.get(id)!, interfacesOf(review, change));
       map.show(change, places.get(id)!);
       diffs.setFocus(change.parts.map((p) => p.id));
     }
+  };
+  /** Opens a diff of a change, or its first one. With `peek`, the keyboard stays where it is. */
+  const showChange = async (id: string, key?: string, peek = false) => {
+    const change = review.changes.find((c) => c.id === id);
+    if (!change) return;
+    enter(change);
     const place = places.get(id)!.find((p) => p.key === key) ?? places.get(id)![0];
     at = place?.key ?? '';
     mark();
-    if (place) await diffs.show(place.path, startOf(place.parts[0]).side, startOf(place.parts[0]).line);
+    if (place) await diffs.show(place.path, startOf(place.parts[0]).side, startOf(place.parts[0]).line, { peek });
   };
+  /** Opens an item of the panel, with its line in the diff and its diff in the map, or closes the open one. */
+  const select = async (item: number | undefined, peek = false) => {
+    if (!current) return;
+    const { kind, index } = itemsOf(current)[item ?? -1] ?? {};
+    closed = kind ? undefined : selected ?? closed;
+    selected = kind && item;
+    const own = places.get(current.id)!;
+    const c = kind === 'condition' ? current.conditions[index!] : undefined;
+    const keys = c && placesFor(own, c);
+    const p = kind === 'problem' ? current.problems![index!] : undefined;
+    const cited = c?.line ? { path: c.path, side: c.side, line: c.line } : p?.line ? { path: p.path, side: 'new' as const, line: p.line } : undefined;
+    const place = cited ? placeAt(own, cited.path, cited.side, cited.line, keys) : own.find((o) => keys?.includes(o.key));
+    if (place) at = place.key;
+    map.dim(keys);
+    mark();
+    const first = c?.tests.findIndex((t) => t.line) ?? -1;
+    // The test would open on top of the map.
+    if (first >= 0 && !map.visible) await showTest(index!, first);
+    if (cited) await diffs.show(cited.path, cited.side, cited.line, { mark: true, peek });
+    else if (place) await diffs.show(place.path, startOf(place.parts[0]).side, startOf(place.parts[0]).line, { peek });
+  };
+  /** Goes to the next or previous condition or possible bug, also into the next change. */
+  const nextItem = async (by: 1 | -1, peek = false) => {
+    const next = current && stepItem(review.changes, current.id, selected ?? closed, by);
+    if (!next) return;
+    enter(review.changes.find((c) => c.id === next.change)!);
+    await select(next.item, peek);
+  };
+  /** Closes the open item, or opens it again. */
+  const toggleItem = async (peek = false) => { await select(selected === undefined ? closed : undefined, peek); };
+  const nextChange = async (by: number) => {
+    const next = review.changes[review.changes.indexOf(current!) + by];
+    if (next) await showChange(next.id);
+  };
+  const toggleReviewed = async () => { if (at) await setDone([[at, !done.has(at)]]); };
+  const focusDiff = () => vscode.commands.executeCommand('workbench.action.focusFirstEditorGroup');
   const openMap = async () => {
+    const open = map.visible;
     await map.open();
-    if (current) await showChange(current.id, at); // the diff now has less room, so its lines may be out of view
+    if (!open) await diffs.again(); // the diff now has less room, so its lines may be out of view
   };
   /** Goes to the next or previous diff in reading order, also into the next change. */
   const step = async (by: number) => {
@@ -310,6 +369,17 @@ async function activateReview(context: vscode.ExtensionContext, store: Store, sa
     command('reviewTool.showChange', showChange),
     command('reviewTool.nextDiff', () => step(1)),
     command('reviewTool.previousDiff', () => step(-1)),
+    command('reviewTool.nextCondition', () => nextItem(1)),
+    command('reviewTool.previousCondition', () => nextItem(-1)),
+    command('reviewTool.toggleCondition', () => toggleItem()),
+    command('reviewTool.nextChange', () => nextChange(1)),
+    command('reviewTool.previousChange', () => nextChange(-1)),
+    command('reviewTool.toggleReviewed', toggleReviewed),
+    command('reviewTool.focusConditions', async () => {
+      await vscode.commands.executeCommand('reviewTool.conditions.focus');
+      panel.focus();
+    }),
+    command('reviewTool.focusDiff', focusDiff),
     command('reviewTool.openMap', openMap),
     command('reviewTool.showFile', (p: string) => diffs.show(p)),
     command('reviewTool.showNote', (n: Note) => diffs.show(n.path, n.side, n.start)),

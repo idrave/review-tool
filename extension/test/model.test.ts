@@ -4,7 +4,7 @@ import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { test } from 'node:test';
-import { Condition, describe, doubt, hardLines, interfacesOf, mapLine, Note, notesPrompt, onlyUnitTested, parseReview, Part, Place, placesFor, placesOf, rowsOf, shortName, tick, toMarkdown } from '../src/model';
+import { Condition, describe, doubt, hardLines, interfacesOf, itemsOf, mapLine, Note, notesPrompt, onlyUnitTested, parseReview, placeAt, placesFor, placesOf, shortName, stepItem, tick, toMarkdown } from '../src/model';
 import { Store } from '../src/store';
 
 test('parts are grouped by function, and code in no change gets an entry of its own', () => {
@@ -175,14 +175,34 @@ test('a change is reviewed when all of its diffs are', () => {
   assert.equal(done.size, 0);
 });
 
-test('the lines of a place show what is removed, where it was, and what is around it', () => {
-  const old = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
-  const now = ['a', 'B', 'BB', 'c', 'd', 'f', 'g', 'H']; // b changed, e removed, h changed
-  const part = (id: string, was: number[] | null, is: number[] | null) => ({ id, symbol: '', path: 'x', old: was, new: is }) as Part;
-  const parts = [part('p1', [2, 2], [2, 3]), part('p2', [5, 5], null), part('p3', [8, 8], [8, 8])];
-  const rows = (ids: string[], context: number) => rowsOf({ parts: parts.filter((p) => ids.includes(p.id)) } as Place, parts, old, now, context)
-    .map((r) => `${r.kind}${r.line || ''}${r.text}`).join(' ');
-  assert.equal(rows(['p1', 'p2', 'p3'], 1), ' 1a -2b +2B +3BB  4c  5d -5e  6f  7g -8h +8H');
-  assert.equal(rows(['p1', 'p3'], 0), '-2b +2B +3BB … -8h +8H');
-  assert.equal(rows(['p2'], 9), ' 1a …  4c  5d -5e  6f  7g');
+test('a condition leads to the diff with its line, or else to the closest one that it rests on', () => {
+  const review = changeOf([{ id: 'p1', note: '' }, { id: 'p2', note: '' }, { id: 'p3', note: '' }]); // lines 1-2, 11-12 and 21-22
+  const places = placesOf(review, review.changes[0]);
+  const at = (line: number, among?: string[], path = 'a.py') => placeAt(places, path, 'new', line, among)?.symbol;
+  const [f, , h] = places.map((p) => p.key);
+  assert.equal(at(12, [h]), 'g');
+  assert.equal(at(14), 'g');
+  assert.equal(at(14, [f, h]), 'h');
+  assert.equal(at(14, [h], 'b.py'), 'h');
+  assert.equal(at(14, undefined, 'b.py'), undefined);
+});
+
+test('conditions and bugs are gone through as the panel shows them, also into the next change', () => {
+  const condition = (coverage: string, follows = false) => ({ kind: 'postcondition', change: 'added', coverage, follows, tests: [] });
+  const bug = (condition: number | null) => ({ condition });
+  const review = changeOf([], { changes: [
+    { id: 'c1', parts: [], conditions: [condition('full', true), condition('none', true), condition('full', true), condition('full')], problems: [bug(2), bug(null)] },
+    { id: 'c2', parts: [], conditions: [] },
+    { id: 'c3', parts: [], conditions: [condition('full')] },
+  ] });
+  const { changes } = review;
+  assert.deepEqual(itemsOf(changes[0]).map((i) => `${i.kind} ${i.index}${i.folded ? ' folded' : ''}`),
+    ['problem 1', 'condition 1', 'condition 2', 'condition 3', 'condition 0 folded']);
+  assert.deepEqual(stepItem(changes, 'c1', undefined, 1), { change: 'c1', item: 0 });
+  assert.deepEqual(stepItem(changes, 'c1', 0, 1), { change: 'c1', item: 1 });
+  assert.deepEqual(stepItem(changes, 'c1', 4, 1), { change: 'c3', item: 0 });
+  assert.deepEqual(stepItem(changes, 'c2', undefined, -1), { change: 'c1', item: 4 });
+  assert.deepEqual(stepItem(changes, 'c2', undefined, 1), { change: 'c3', item: 0 });
+  assert.equal(stepItem(changes, 'c1', 0, -1), undefined);
+  assert.equal(stepItem(changes, 'c3', 0, 1), undefined);
 });

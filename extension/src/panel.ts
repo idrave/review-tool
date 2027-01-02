@@ -1,16 +1,21 @@
 import { randomBytes } from 'node:crypto';
 import * as vscode from 'vscode';
-import { Change, Interface, onlyUnitTested, Place, placesFor, shortName, sizeOf, startOf } from './model';
+import { Change, Interface, itemsOf, onlyUnitTested, Place, placesFor, shortName, sizeOf, startOf } from './model';
 
 export type FromPanel =
   | { type: 'ready' }
-  | { type: 'condition'; index: number }
+  | { type: 'item'; item?: number } // none closes the open one
+  | { type: 'next'; by: 1 | -1 }
+  | { type: 'toggle' } // closes the open item, or opens it again
+  | { type: 'leave' }
+  | { type: 'focus'; on: boolean }
+  | { type: 'reviewed' }
   | { type: 'test'; index: number; test: number }
   | { type: 'place'; key: string }
   | { type: 'tick'; key: string; on: boolean }
   | { type: 'step'; by: 1 | -1 }
   | { type: 'map' }
-  | { type: 'line'; path: string; side: 'new' | 'old'; line: number }
+  | { type: 'line'; path: string; side: 'new' | 'old'; line: number; peek?: boolean }
   | { type: 'note'; index: number }
   | { type: 'problem'; index: number }
   | { type: 'doubt'; index: number }
@@ -27,7 +32,7 @@ export const summary = (p: Place) => ({
 export class Panel implements vscode.WebviewViewProvider {
   private view?: vscode.WebviewView;
   private shown?: { change: Change; places: Place[]; interfaces: Interface[] };
-  private marked = { current: '', done: [] as string[] };
+  private marked = { current: '', done: [] as string[], item: undefined as number | undefined };
   constructor(private readonly media: vscode.Uri, private readonly handle: (message: FromPanel) => unknown) {}
 
   resolveWebviewView(view: vscode.WebviewView) {
@@ -37,18 +42,21 @@ export class Panel implements vscode.WebviewViewProvider {
     const nonce = randomBytes(16).toString('hex');
     const uri = (name: string) => webview.asWebviewUri(vscode.Uri.joinPath(this.media, name));
     webview.onDidReceiveMessage((m: FromPanel) => m.type === 'ready' ? this.draw() : this.handle(m));
-    view.onDidDispose(() => { this.view = undefined; });
+    view.onDidDispose(() => { this.view = undefined; void this.handle({ type: 'focus', on: false }); });
     webview.html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src ${webview.cspSource}; script-src 'nonce-${nonce}'">
 <link rel="stylesheet" href="${uri('panel.css')}"></head><body><main id="main"></main>
 <script nonce="${nonce}" src="${uri('panel.js')}"></script></body></html>`;
   }
 
-  show(change: Change, places: Place[], interfaces: Interface[]) { this.shown = { change, places, interfaces }; this.draw(); }
+  show(change: Change, places: Place[], interfaces: Interface[]) { this.shown = { change, places, interfaces }; this.marked.item = undefined; this.draw(); }
 
-  /** Shows which diff is open and which are reviewed. */
-  mark(current: string, done: string[]) {
-    this.marked = { current, done };
+  /** Gives the panel the keyboard. */
+  focus() { this.view?.show(false); }
+
+  /** Shows which diff is open, which are reviewed, and which item is selected. */
+  mark(current: string, done: string[], item?: number) {
+    this.marked = { current, done, item };
     void this.view?.webview.postMessage({ type: 'mark', ...this.marked });
   }
 
@@ -60,7 +68,7 @@ export class Panel implements vscode.WebviewViewProvider {
     if (!this.shown) return;
     const { change, places, interfaces } = this.shown;
     void this.view?.webview.postMessage({
-      type: 'change', change, interfaces, unitOnly: change.conditions.map(onlyUnitTested),
+      type: 'change', change, interfaces, items: itemsOf(change), unitOnly: change.conditions.map(onlyUnitTested),
       places: places.map(summary), read: change.conditions.map((c) => placesFor(places, c)), ...this.marked,
     });
   }

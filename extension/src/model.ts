@@ -194,6 +194,44 @@ export function placesFor(places: Place[], condition: Condition): string[] | und
   return keys.length ? keys : undefined;
 }
 
+/** The place with a line, or else the closest one in that file. Those in `among` go first. */
+export function placeAt(places: Place[], path: string, side: 'new' | 'old', line: number, among?: string[]): Place | undefined {
+  const distance = (place: Place) => Math.min(...place.parts.map((p) => {
+    const range = p[side];
+    return range ? Math.max(range[0] - line, line - range[1], 0) : Infinity;
+  }));
+  const closest = (list: Place[]) => list.filter((p) => p.path === path).sort((a, b) => distance(a) - distance(b))[0];
+  const best = closest(places);
+  if (best && distance(best) === 0) return best;
+  const own = places.filter((p) => among?.includes(p.key));
+  return closest(own) ?? own[0] ?? best;
+}
+
+/** A line in the panel that opens when it is selected: a condition, or a possible bug that breaks none of them. */
+export interface Item { kind: 'condition' | 'problem'; index: number; folded: boolean }
+
+/** The items of a change in the order in which the panel shows them. */
+export function itemsOf(change: Change): Item[] {
+  const problems = change.problems ?? [];
+  // What has no test, or a possible bug, stays in view.
+  const folded = (c: Condition, index: number) => !!c.follows && !problems.some((p) => p.condition === index)
+    && !onlyUnitTested(c) && (c.coverage === 'full' || c.coverage === 'partial');
+  const conditions = change.conditions.map((c, index): Item => ({ kind: 'condition', index, folded: folded(c, index) }));
+  return [
+    ...problems.flatMap((p, index): Item[] => p.condition === null ? [{ kind: 'problem', index, folded: false }] : []),
+    ...conditions.filter((i) => !i.folded), ...conditions.filter((i) => i.folded),
+  ];
+}
+
+/** The item `by` steps from the selected one, also in another change. With none selected, it is counted from the start of the change. */
+export function stepItem(changes: Change[], change: string, item: number | undefined, by: 1 | -1): { change: string; item: number } | undefined {
+  const at = changes.findIndex((c) => c.id === change);
+  const all = changes.flatMap((c, i) => itemsOf(c).map((_, n) => ({ change: c.id, item: n, i })));
+  const before = all.filter((o) => o.i < at || (o.i === at && item !== undefined && o.item < item)).length;
+  const next = all[by < 0 ? before - 1 : item === undefined ? before : before + 1];
+  return next && { change: next.change, item: next.item };
+}
+
 /** How many lines a place adds and removes. */
 export function sizeOf(place: Place): { added: number; removed: number } {
   const count = (side: 'new' | 'old') => place.parts.reduce((n, p) => n + (p[side] ? p[side]![1] - p[side]![0] + 1 : 0), 0);
@@ -208,39 +246,6 @@ export function tick(done: Set<string>, places: Place[], id: string, on: boolean
   for (const key of keys) if (on) done.add(key); else done.delete(key);
   if (own.length && own.every((p) => done.has(p.key))) done.add(change); else if (own.length) done.delete(change);
 }
-
-export interface Row { kind: ' ' | '+' | '-' | '…'; line: number; text: string }
-
-/** The changed lines of a place, with a few unchanged ones around them. `parts` are all those of its file. */
-export function rowsOf(place: Place, parts: Part[], oldLines: string[], newLines: string[], context: number): Row[] {
-  const rows: Row[] = [];
-  let shift = 0; // from a line of the old file to where it is in the new one
-  let next = 1; // the first new line that is not shown yet
-  const own = new Set(place.parts.map((p) => p.id));
-  const changed = new Set(parts.flatMap((p) => p.new ? range(p.new) : []));
-  const plain = (from: number, to: number) => {
-    for (const n of range([Math.max(from, next), Math.min(to, newLines.length)])) {
-      if (changed.has(n)) continue; // it belongs to another place
-      if (rows.length && n > next) rows.push({ kind: '…', line: 0, text: '' });
-      rows.push({ kind: ' ', line: n, text: newLines[n - 1] });
-      next = n + 1;
-    }
-  };
-  for (const part of parts) {
-    const at = part.new ? part.new[0] : part.old ? part.old[0] + shift : 1; // removed lines were before this one
-    const size = { new: part.new ? part.new[1] - part.new[0] + 1 : 0, old: part.old ? part.old[1] - part.old[0] + 1 : 0 };
-    shift += size.new - size.old;
-    if (!own.has(part.id)) continue;
-    plain(at - context, at - 1);
-    if (rows.length && at > next && rows[rows.length - 1].kind !== '…') rows.push({ kind: '…', line: 0, text: '' });
-    if (part.old) for (const n of range(part.old)) rows.push({ kind: '-', line: n, text: oldLines[n - 1] ?? '' });
-    if (part.new) for (const n of range(part.new)) rows.push({ kind: '+', line: n, text: newLines[n - 1] ?? '' });
-    next = Math.max(next, at + size.new);
-    plain(next, next + context - 1);
-  }
-  return rows;
-}
-const range = ([a, b]: [number, number]) => Array.from({ length: Math.max(0, b - a + 1) }, (_, i) => a + i);
 
 /** Where to go first to see a part. */
 export function startOf(part: Part): { side: 'new' | 'old'; line: number } {

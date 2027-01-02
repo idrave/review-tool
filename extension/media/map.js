@@ -21,52 +21,21 @@
   const map = el('div', { id: 'map' });
   const size = el('div', { id: 'size' }, map);
   const view = el('div', { id: 'view' }, size);
-  const names = el('button', { ariaPressed: 'false', onclick: () => {
-    names.ariaPressed = String(map.classList.toggle('names'));
-    fit();
-  } }, 'Names only');
   const fit = () => { scale = Math.min(1, view.clientWidth / map.offsetWidth, view.clientHeight / map.offsetHeight); place(); };
   document.body.append(
-    el('div', { id: 'bar' }, title, all, names,
+    el('div', { id: 'bar' }, title, all,
       el('button', { ariaLabel: 'Zoom out', onclick: zoom(1 / 1.2) }, '−'), el('button', { ariaLabel: 'Zoom in', onclick: zoom(1.2) }, '+'),
       el('button', { onclick: fit }, 'Fit')),
     view);
-
-  // A little colour makes code easier to read. This is not a parser, as VS Code does not offer its own here.
-  const TOKENS = /(\/\/.*$|\/\*.*?\*\/|(?:^|\s)#(?![[a-z]).*$)|("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.){2,}')|\b(if|else|elif|try|catch|except|finally|return|raise|throw|const|auto|void|template|typename|struct|class|enum|static|constexpr|public|private|namespace|using|this|for|while|break|continue|not|and|or|is|in|def|self|with|as|None|True|False|import|from|lambda|yield|true|false|pub|fn|let|mut|match|use|impl|trait|mod|async|await|move|ref|where|Self|new|delete|nullptr|assert)\b/g;
-  const colour = (text) => {
-    const out = [];
-    let from = 0;
-    for (const m of text.matchAll(TOKENS)) {
-      out.push(text.slice(from, m.index), el('span', { className: m[1] ? 'comment' : m[2] ? 'string' : 'word' }, m[0]));
-      from = m.index + m[0].length;
-    }
-    return [...out, text.slice(from)];
-  };
-
-  const codeOf = (box) => {
-    const width = (text) => text.match(/^\s*/)[0].replaceAll('\t', '    ').length;
-    const least = Math.min(...box.rows.filter((r) => r.text.trim()).map((r) => width(r.text)));
-    return el('button', { className: 'code', onclick: () => vscode.postMessage({ type: 'place', key: box.key }) },
-      ...box.rows.map((r) => {
-        if (r.kind === '…') return el('span', { className: 'rest' }, '⋯');
-        const indent = Math.max(0, width(r.text) - least) || 0;
-        const text = el('span', {}, ...colour(r.text.trim()));
-        text.style.setProperty('--indent', `${indent}ch`);
-        return el('span', { className: `line ${{ '+': 'plus', '-': 'minus' }[r.kind] ?? ''}` }, el('span', {}, String(r.line)), el('span', {}, r.kind), text);
-      }),
-      box.more ? el('span', { className: 'rest' }, `${box.more} more line${box.more > 1 ? 's' : ''}`) : '');
-  };
 
   const boxOf = (box) => {
     const tick = el('input', { type: 'checkbox', title: 'Reviewed', ariaLabel: `Reviewed: ${box.name}`,
       onchange: (e) => vscode.postMessage({ type: 'tick', key: box.key, on: e.target.checked }) });
     const node = el('div', { className: 'box' },
       el('div', { className: 'head' }, tick,
-        el('button', { title: box.path, onclick: () => vscode.postMessage({ type: 'place', key: box.key }) },
+        el('button', { title: [box.path, ...box.notes].join('\n'), onclick: () => vscode.postMessage({ type: 'place', key: box.key }) },
           el('code', {}, box.name), el('span', { className: 'dim' }, box.what ? `${box.at}, ${box.what}` : box.at)),
-        el('span', { className: 'size' }, box.added ? el('span', { className: 'added' }, `+${box.added}`) : '', box.removed ? el('span', { className: 'removed' }, `−${box.removed}`) : '')),
-      box.rows.length ? codeOf(box) : '');
+        el('span', { className: 'size' }, box.added ? el('span', { className: 'added' }, `+${box.added}`) : '', box.removed ? el('span', { className: 'removed' }, `−${box.removed}`) : '')));
     nodes.set(box.key, { node, tick });
     return node;
   };
@@ -113,7 +82,6 @@
       node.classList.toggle('done', marked.done.includes(key));
       tick.checked = marked.done.includes(key);
     }
-    place(); // a box closes when it is reviewed
     if (reveal) nodes.get(marked.current)?.node.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   };
 
@@ -130,13 +98,49 @@
     } else if (data.type === 'dim') {
       keys = data.keys;
       fade();
-      if (keys) nodes.get(keys[0])?.node.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      nodes.get(marked.current)?.node.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     } else if (data.type === 'mark') {
       const moved = data.current !== marked.current;
       marked = data;
       mark(moved);
     }
   });
+  // Keys for when the map has the keyboard. h and l follow the arrows, j and k stay in a column.
+  const go = (find) => () => {
+    const at = boxes.findIndex((b) => b.key === marked.current);
+    const next = at < 0 ? boxes[0] : find(boxes[at], at);
+    if (next) vscode.postMessage({ type: 'move', key: next.key });
+  };
+  const leave = () => vscode.postMessage({ type: 'leave' });
+  const keysOf = {
+    h: go((box) => boxes.find((b) => b.key === box.parent)),
+    l: go((box) => boxes.find((b) => b.parent === box.key)),
+    j: go((box, at) => boxes.slice(at + 1).find((b) => b.depth === box.depth)),
+    k: go((box, at) => boxes.slice(0, at).findLast((b) => b.depth === box.depth)),
+    g: go(() => boxes[0]), G: go(() => boxes[boxes.length - 1]),
+    x: () => { if (nodes.has(marked.current)) vscode.postMessage({ type: 'tick', key: marked.current, on: !marked.done.includes(marked.current) }); },
+    '+': zoom(1.2), '-': zoom(1 / 1.2), 0: fit, a: () => all.click(), Enter: leave, Escape: leave,
+  };
+  Object.assign(keysOf, { ArrowLeft: keysOf.h, ArrowRight: keysOf.l, ArrowDown: keysOf.j, ArrowUp: keysOf.k, '=': keysOf['+'], o: leave });
+  let chord = false;
+  addEventListener('keydown', (e) => {
+    // With the Vim extension, this starts a shortcut of two keys, and the second one is not for here.
+    if (e.key !== 'Control') { const second = chord; chord = e.ctrlKey && e.key === 'w'; if (second) return; }
+    // As in Vim, half a page down or up.
+    if (e.ctrlKey && !e.shiftKey && !e.altKey && (e.key === 'd' || e.key === 'u')) {
+      e.preventDefault();
+      view.scrollBy(0, (e.key === 'd' ? 1 : -1) * view.clientHeight / 2);
+      return;
+    }
+    if (e.ctrlKey || e.altKey || e.metaKey || (e.key === 'Enter' && e.target.closest('button, input'))) return;
+    const run = keysOf[e.key];
+    if (!run) return;
+    e.preventDefault();
+    run();
+  });
+  const focus = () => vscode.postMessage({ type: 'focus', on: document.body.classList.toggle('active', document.hasFocus()) });
+  addEventListener('focus', focus);
+  addEventListener('blur', focus);
   addEventListener('resize', place);
   vscode.postMessage({ type: 'ready' });
 }
