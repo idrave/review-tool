@@ -283,8 +283,14 @@
   addEventListener('keydown', (e) => {
     // With the Vim extension, this starts a shortcut of two keys, and the second one is not for here.
     if (e.key !== 'Control') { const second = chord; chord = e.ctrlKey && e.key === 'w'; if (second) return; }
-    if (e.ctrlKey || e.altKey || e.metaKey || e.isComposing) return;
-    if (e.target.matches('textarea')) { if (e.key === 'Escape') e.target.blur(); return; }
+    if (e.target.matches('textarea')) { if (e.key === 'Escape' && !e.isComposing) e.target.blur(); return; }
+    // As in Vim, half a page down or up.
+    if (e.ctrlKey && !e.shiftKey && !e.altKey && (e.key === 'd' || e.key === 'u')) {
+      e.preventDefault();
+      window.scrollBy(0, (e.key === 'd' ? 1 : -1) * innerHeight / 2);
+      return;
+    }
+    if (e.ctrlKey || e.altKey || e.metaKey) return;
     // Enter does what a focused button says, unless that is to close the selected item.
     if (e.key === 'Enter' && e.target.closest('button, summary, input') && !e.target.closest('.card.on > .head')) return;
     const run = keys[e.key];

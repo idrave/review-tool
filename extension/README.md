@@ -59,6 +59,7 @@ where it is until `Enter` or `Esc` goes to the diff.
 | `n` | draft its note | |
 | `d` | ask when it does not hold | |
 | `i` | write a question, `Esc` to stop | |
+| `Ctrl+D`, `Ctrl+U` | scroll down or up by half a page | the same |
 | `+`, `-`, `0`, `a` | | zoom in, zoom out, fit, show all |
 
 With the Vim extension, its window keys also work from the map (`Ctrl+W` then `k` for the diff, `h` for
@@ -84,7 +85,7 @@ uv tool install --python 3.14 --editable .   # the review-tool command, or: pip 
 cd extension
 npm install
 npm run package
-code --install-extension review-tool-0.11.1.vsix
+code --install-extension review-tool-0.11.2.vsix
 ```
 
 If `review-tool` is in a virtual environment, set **Review Tool: Command** to its full path,

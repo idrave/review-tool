@@ -126,6 +126,12 @@
   addEventListener('keydown', (e) => {
     // With the Vim extension, this starts a shortcut of two keys, and the second one is not for here.
     if (e.key !== 'Control') { const second = chord; chord = e.ctrlKey && e.key === 'w'; if (second) return; }
+    // As in Vim, half a page down or up.
+    if (e.ctrlKey && !e.shiftKey && !e.altKey && (e.key === 'd' || e.key === 'u')) {
+      e.preventDefault();
+      view.scrollBy(0, (e.key === 'd' ? 1 : -1) * view.clientHeight / 2);
+      return;
+    }
     if (e.ctrlKey || e.altKey || e.metaKey || (e.key === 'Enter' && e.target.closest('button, input'))) return;
     const run = keysOf[e.key];
     if (!run) return;
