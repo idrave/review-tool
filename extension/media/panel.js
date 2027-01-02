@@ -51,7 +51,7 @@
 
   let problems = [], conditions = [];
   const bug = (p, index) => el('div', { className: 'bug' },
-    el('button', { className: 'test', disabled: !p.line, onclick: send({ type: 'line', path: p.path, side: 'new', line: p.line }) },
+    el('button', { className: 'test', disabled: !p.line, onclick: () => vscode.postMessage({ type: 'line', path: p.path, side: 'new', line: p.line, peek: stepping }) },
       el('span', { className: 'error' }, 'Possible bug'),
       el('span', {}, p.effect),
       el('span', { className: 'dim' }, p.trigger),
@@ -155,6 +155,7 @@
     const on = Number(box.dataset.item) === marked.item;
     box.classList.toggle('on', on);
     box.querySelector('.head').ariaExpanded = String(on);
+    if (moved) box.querySelectorAll('.here').forEach((n) => n.classList.remove('here'));
     if (!on || !moved) return;
     const folded = box.closest('details');
     if (folded) folded.open = true;
@@ -241,7 +242,8 @@
       marked = data;
       drawMarks();
       drawItem(opened);
-      if (moved && !opened) follow();
+      // What was just opened from a card stays in view.
+      if (moved && !opened && !(document.hasFocus() && document.querySelector('.here'))) follow();
     }
     else if (data.type === 'answer') {
       const [change] = data.id.split('/');
@@ -252,16 +254,27 @@
     }
   });
   // Keys for when the panel has the keyboard. Those with Alt are VS Code's, and work everywhere.
-  let test = -1; // the last one opened with t
+  let stepping = false; // the diff then shows the line, but the keyboard stays here
+  /** Opens the next bug or test of the selected item, after the one that was opened last. */
+  const next = (selector) => () => {
+    const all = [...document.querySelectorAll(`.card.on ${selector}:enabled`)];
+    const button = all[(all.findIndex((n) => n.classList.contains('here')) + 1) % all.length];
+    if (!button) return;
+    button.focus({ focusVisible: true });
+    stepping = true;
+    button.click();
+    stepping = false;
+  };
+  addEventListener('click', (e) => {
+    const button = e.target.closest('.card .test');
+    if (button) document.querySelectorAll('.card .test').forEach((n) => n.classList.toggle('here', n === button));
+  });
   const press = (selector) => document.querySelector(`.card.on ${selector}:enabled`)?.click();
   const keys = {
     j: () => vscode.postMessage({ type: 'next', by: 1 }), k: () => vscode.postMessage({ type: 'next', by: -1 }),
     Enter: send({ type: 'leave' }), Escape: send({ type: 'leave' }), x: send({ type: 'reviewed' }),
-    t: () => {
-      const tests = [...document.querySelectorAll('.card.on .test:enabled')].filter((n) => !n.closest('.bug'));
-      if (tests.length) tests[test = (test + 1) % tests.length].click();
-    },
-    n: () => press('.note'), d: () => press('.doubt'), i: () => document.getElementById('question')?.focus(),
+    b: next('.bug > .test'), t: next(':not(.bug) > .test'),
+    n: () => press(document.querySelector('.bug:has(.here), .bug:focus-within') ? '.bug:is(:has(.here), :focus-within) > .note' : '.note'), d: () => press('.doubt'), i: () => document.getElementById('question')?.focus(),
   };
   Object.assign(keys, { ArrowDown: keys.j, ArrowUp: keys.k, o: keys.Enter });
   let chord = false;
@@ -275,8 +288,7 @@
     const run = keys[e.key];
     if (!run) return;
     e.preventDefault();
-    if (e.key !== 't') test = -1;
-    document.activeElement?.blur();
+    if (e.key !== 'n') document.activeElement?.blur();
     run();
   });
   const focus = () => vscode.postMessage({ type: 'focus', on: document.body.classList.toggle('active', document.hasFocus()) });

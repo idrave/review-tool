@@ -49,6 +49,7 @@ where it is until `Enter` or `Esc` goes to the diff.
 | `h`, `l` | | back or forward along the arrows |
 | `g`, `G` | | first or last diff |
 | `x` | mark the open diff as reviewed | the same |
+| `b` | show the line of its next bug | |
 | `t` | open its next test | |
 | `n` | draft its note | |
 | `d` | ask when it does not hold | |
@@ -78,7 +79,7 @@ uv tool install --python 3.14 --editable .   # the review-tool command, or: pip 
 cd extension
 npm install
 npm run package
-code --install-extension review-tool-0.11.0.vsix
+code --install-extension review-tool-0.11.1.vsix
 ```
 
 If `review-tool` is in a virtual environment, set **Review Tool: Command** to its full path,

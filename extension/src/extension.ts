@@ -191,7 +191,12 @@ async function activateReview(context: vscode.ExtensionContext, store: Store, sa
     else if (m.type === 'tick') await setDone([[m.key, m.on]]);
     else if (m.type === 'step') await step(m.by);
     else if (m.type === 'map') await openMap();
-    else if (m.type === 'line') await diffs.show(m.path, m.side, m.line);
+    else if (m.type === 'line') {
+      // It can also be in code that did not change, which no diff in the map has.
+      const place = places.get(current.id)!.some((p) => p.path === m.path) && placeAt(places.get(current.id)!, m.path, m.side, m.line);
+      if (place) { at = place.key; mark(); }
+      await diffs.show(m.path, m.side, m.line, { mark: true, peek: m.peek });
+    }
     else if (m.type === 'note' && c) {
       const part = review.parts.find((p) => p.id === current!.parts[0]?.id);
       const at = c.line ? { path: c.path, side: c.side, line: c.line } : part && { path: part.path, ...startOf(part) };

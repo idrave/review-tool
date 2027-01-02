@@ -37,6 +37,9 @@ p.gap { font-weight: 400; }
 .test { display: flex; flex-direction: column; gap: 2px; padding: 7px 10px; border: 1px solid var(--vscode-widget-border, var(--vscode-panel-border)); border-radius: 4px; }
 .test > span { max-width: 100%; overflow-wrap: anywhere; }
 .test:hover:enabled { background: var(--vscode-list-hoverBackground); }
+.card .test.here { background: var(--vscode-list-inactiveSelectionBackground); }
+.test:focus-visible, .card .test.here:focus { background: var(--vscode-list-activeSelectionBackground); color: var(--vscode-list-activeSelectionForeground); border-color: var(--vscode-focusBorder); outline: 2px solid var(--vscode-focusBorder); outline-offset: 1px; }
+.test:focus-visible > *, .card .test.here:focus > * { color: inherit; }
 .test:disabled { cursor: default; }
 .primary, .secondary { padding: 6px 12px; border-radius: 3px; text-align: center; }
 .primary { background: var(--vscode-button-background); color: var(--vscode-button-foreground); }

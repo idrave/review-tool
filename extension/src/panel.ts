@@ -14,7 +14,7 @@ export type FromPanel =
   | { type: 'tick'; key: string; on: boolean }
   | { type: 'step'; by: 1 | -1 }
   | { type: 'map' }
-  | { type: 'line'; path: string; side: 'new' | 'old'; line: number }
+  | { type: 'line'; path: string; side: 'new' | 'old'; line: number; peek?: boolean }
   | { type: 'note'; index: number }
   | { type: 'problem'; index: number }
   | { type: 'doubt'; index: number }
