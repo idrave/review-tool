@@ -39,7 +39,7 @@ class Element:
     label: str = ""  # of a field: optional, repeated or required
     number: str = ""
     oneof: str = ""
-    reserved: list = field(default_factory=list)  # of a message or enum: ranges and names
+    reserved: list[str | tuple[int, float]] = field(default_factory=list)  # of a message or enum: ranges and names
 
 
 def is_interface(path: str) -> bool:
@@ -155,8 +155,8 @@ def _proto(text: str) -> list[Element]:
     return found
 
 
-def _reserved(words: list[str]) -> list:
-    given = []
+def _reserved(words: list[str]) -> list[str | tuple[int, float]]:
+    given: list[str | tuple[int, float]] = []
     for part in " ".join(words).split(","):
         if match := re.fullmatch(r"\s*(-?\d+)(?:\s+to\s+(-?\d+|max))?\s*", part):
             low = int(match[1])
@@ -221,6 +221,7 @@ def compare(old: str | None, new: str | None, path: str, old_path: str | None = 
 
 def _row(old: Element | None, new: Element | None, risk: str = "") -> dict:
     item = new or old
+    assert item is not None  # one of them is always given
     return {
         "kind": item.kind,
         "name": item.name,
@@ -312,7 +313,7 @@ def _proto_changes(before: list[Element], after: list[Element]) -> list[dict]:
     old, new = ({e.name: e for e in side} for side in (before, after))
     enums = {n for e in before + after if e.kind == "enum" for n in (e.name, e.name.split(".")[-1])}
     oneofs = {(e.parent, e.oneof) for e in before if e.oneof}
-    numbered = {}
+    numbered: dict[tuple[str, str], Element] = {}
     for e in before:
         if e.kind in {"field", "value"}:
             numbered.setdefault((e.parent, e.number), e)
