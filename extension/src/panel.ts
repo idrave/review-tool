@@ -6,6 +6,7 @@ export type FromPanel =
   | { type: 'ready' }
   | { type: 'item'; item?: number } // none closes the open one
   | { type: 'next'; by: 1 | -1 }
+  | { type: 'toggle' } // closes the open item, or opens it again
   | { type: 'leave' }
   | { type: 'focus'; on: boolean }
   | { type: 'reviewed' }

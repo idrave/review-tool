@@ -156,6 +156,7 @@ async function activateReview(context: vscode.ExtensionContext, store: Store, sa
   let current: Change | undefined;
   let at = ''; // the diff that is open
   let selected: number | undefined; // the open item of the panel
+  let closed: number | undefined; // the one that was open, to go on from there
   const places = new Map(review.changes.map((c) => [c.id, placesOf(review, c)]));
   const all = [...places.values()].flat();
   for (const c of review.changes) if (done.has(c.id)) tick(done, all, c.id, true); // from before each diff had a box
@@ -183,6 +184,7 @@ async function activateReview(context: vscode.ExtensionContext, store: Store, sa
     if (!current) return;
     const c = 'index' in m && m.type !== 'problem' ? current.conditions[m.index] : undefined;
     if (m.type === 'item') await select(m.item, true);
+    else if (m.type === 'toggle') await toggleItem(true);
     else if (m.type === 'next') await nextItem(m.by, true);
     else if (m.type === 'leave') await focusDiff();
     else if (m.type === 'reviewed') await toggleReviewed();
@@ -258,7 +260,7 @@ async function activateReview(context: vscode.ExtensionContext, store: Store, sa
     if (current !== change) {
       const { id } = change;
       current = change;
-      selected = undefined;
+      selected = closed = undefined;
       panel.show(change, places.get(id)!, interfacesOf(review, change));
       map.show(change, places.get(id)!);
       diffs.setFocus(change.parts.map((p) => p.id));
@@ -278,6 +280,7 @@ async function activateReview(context: vscode.ExtensionContext, store: Store, sa
   const select = async (item: number | undefined, peek = false) => {
     if (!current) return;
     const { kind, index } = itemsOf(current)[item ?? -1] ?? {};
+    closed = kind ? undefined : selected ?? closed;
     selected = kind && item;
     const own = places.get(current.id)!;
     const c = kind === 'condition' ? current.conditions[index!] : undefined;
@@ -296,11 +299,13 @@ async function activateReview(context: vscode.ExtensionContext, store: Store, sa
   };
   /** Goes to the next or previous condition or possible bug, also into the next change. */
   const nextItem = async (by: 1 | -1, peek = false) => {
-    const next = current && stepItem(review.changes, current.id, selected, by);
+    const next = current && stepItem(review.changes, current.id, selected ?? closed, by);
     if (!next) return;
     enter(review.changes.find((c) => c.id === next.change)!);
     await select(next.item, peek);
   };
+  /** Closes the open item, or opens it again. */
+  const toggleItem = async (peek = false) => { await select(selected === undefined ? closed : undefined, peek); };
   const nextChange = async (by: number) => {
     const next = review.changes[review.changes.indexOf(current!) + by];
     if (next) await showChange(next.id);
@@ -366,6 +371,7 @@ async function activateReview(context: vscode.ExtensionContext, store: Store, sa
     command('reviewTool.previousDiff', () => step(-1)),
     command('reviewTool.nextCondition', () => nextItem(1)),
     command('reviewTool.previousCondition', () => nextItem(-1)),
+    command('reviewTool.toggleCondition', () => toggleItem()),
     command('reviewTool.nextChange', () => nextChange(1)),
     command('reviewTool.previousChange', () => nextChange(-1)),
     command('reviewTool.toggleReviewed', toggleReviewed),

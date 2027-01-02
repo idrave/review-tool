@@ -71,6 +71,11 @@
         "category": "Review Tool"
       },
       {
+        "command": "reviewTool.toggleCondition",
+        "title": "Collapse the Condition or Open It Again",
+        "category": "Review Tool"
+      },
+      {
         "command": "reviewTool.nextChange",
         "title": "Next Change",
         "category": "Review Tool"
@@ -293,6 +298,10 @@
           "when": "reviewTool.active"
         },
         {
+          "command": "reviewTool.toggleCondition",
+          "when": "reviewTool.active"
+        },
+        {
           "command": "reviewTool.nextChange",
           "when": "reviewTool.active"
         },
@@ -377,6 +386,11 @@
       {
         "command": "reviewTool.previousCondition",
         "key": "alt+shift+k",
+        "when": "reviewTool.active"
+      },
+      {
+        "command": "reviewTool.toggleCondition",
+        "key": "alt+u",
         "when": "reviewTool.active"
       },
       {

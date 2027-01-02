@@ -35,10 +35,14 @@ These work everywhere in a review, also beside the Vim extension, which leaves t
 | --- | --- |
 | `Alt+J`, `Alt+K` | goes to the next or previous diff in reading order |
 | `Alt+Shift+J`, `Alt+Shift+K` | goes to the next or previous condition or bug |
+| `Alt+U` | collapses the open condition or bug, or opens it again |
 | `Alt+N`, `Alt+P` | goes to the next or previous change |
 | `Alt+I` | goes to the Conditions panel, and back to the diff |
 | `Alt+M` | goes to the map, and back to the diff |
 | `Alt+X` | marks the open diff as reviewed, or not |
+
+To read the explanation of a highlighted line, put the cursor anywhere on it and press `Ctrl+K` `Ctrl+I`,
+or `gh` in the normal mode of the Vim extension. `Esc` closes it.
 
 In the Conditions panel and the map, plain keys work too. The diff follows, and the keyboard stays
 where it is until `Enter` or `Esc` goes to the diff.
@@ -49,6 +53,7 @@ where it is until `Enter` or `Esc` goes to the diff.
 | `h`, `l` | | back or forward along the arrows |
 | `g`, `G` | | first or last diff |
 | `x` | mark the open diff as reviewed | the same |
+| `c` | collapse it, or open it again | |
 | `b` | show the line of its next bug | |
 | `t` | open its next test | |
 | `n` | draft its note | |

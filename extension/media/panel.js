@@ -153,6 +153,8 @@
   /** Opens the selected item, and closes the others. */
   const drawItem = (moved) => document.querySelectorAll('.card').forEach((box) => {
     const on = Number(box.dataset.item) === marked.item;
+    // A closed one stays marked, as j and k go on from it.
+    if (moved) box.classList.toggle('closed', marked.item === undefined && box.classList.contains('on'));
     box.classList.toggle('on', on);
     box.querySelector('.head').ariaExpanded = String(on);
     if (moved) box.querySelectorAll('.here').forEach((n) => n.classList.remove('here'));
@@ -273,7 +275,7 @@
   const keys = {
     j: () => vscode.postMessage({ type: 'next', by: 1 }), k: () => vscode.postMessage({ type: 'next', by: -1 }),
     Enter: send({ type: 'leave' }), Escape: send({ type: 'leave' }), x: send({ type: 'reviewed' }),
-    b: next('.bug > .test'), t: next(':not(.bug) > .test'),
+    c: send({ type: 'toggle' }), b: next('.bug > .test'), t: next(':not(.bug) > .test'),
     n: () => press(document.querySelector('.bug:has(.here), .bug:focus-within') ? '.bug:is(:has(.here), :focus-within) > .note' : '.note'), d: () => press('.doubt'), i: () => document.getElementById('question')?.focus(),
   };
   Object.assign(keys, { ArrowDown: keys.j, ArrowUp: keys.k, o: keys.Enter });

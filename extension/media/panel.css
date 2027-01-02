@@ -12,6 +12,8 @@ button:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 1
 .card { gap: 0; border: 1px solid transparent; border-radius: 6px; scroll-margin: 6px; }
 .card.on { margin: 4px 0; border-color: var(--vscode-widget-border, var(--vscode-panel-border)); background: var(--vscode-editor-background); }
 .active .card.on { border-color: var(--vscode-focusBorder); }
+.card.closed { border-color: var(--vscode-widget-border, var(--vscode-panel-border)); }
+.active .card.closed { border-color: var(--vscode-focusBorder); }
 .head, .row { display: flex; }
 .head { gap: 8px; align-items: baseline; padding: 5px 8px; border-radius: 5px; }
 .head:hover { background: var(--vscode-list-hoverBackground); }
