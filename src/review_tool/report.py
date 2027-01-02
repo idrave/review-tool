@@ -89,10 +89,10 @@ def render(review: dict) -> str:
         if change["untested"]:
             out += ["", f"  NO TEST would catch: {change['untested']}"]
         out += ["", "  code:"]
-        depth = {}
+        depth: dict[str, int] = {}
         for p in change["parts"]:
             # In reading order. What leads to a part is above it, one step to the left.
-            depth[p["id"]] = depth.get(p.get("after"), -1) + 1
+            depth[p["id"]] = depth.get(p.get("after", ""), -1) + 1
             indent = "    " + "  " * depth[p["id"]]
             link = f"{p['link']}: " if p.get("link") else ""
             out += [f"{indent}{link}{_place(parts[p['id']])}"] + ([f"{indent}  {p['note']}"] if p["note"] else [])

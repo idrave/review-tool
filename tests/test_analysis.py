@@ -191,7 +191,7 @@ def fake_claude(monkeypatch, reply, seen):
 
 
 def test_claude_can_only_read(monkeypatch, tmp_path):
-    seen = {}
+    seen: dict = {}
     fake_claude(monkeypatch, {"structured_output": {"changes": []}, "num_turns": 3}, seen)
     answer = claude.ask("hi", tmp_path)
     assert answer["changes"] == [] and answer["usage"]["num_turns"] == 3

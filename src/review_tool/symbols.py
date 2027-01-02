@@ -73,7 +73,9 @@ class SymbolChange:
 
     @property
     def symbol(self) -> Symbol:
-        return self.new or self.old
+        symbol = self.new or self.old
+        assert symbol is not None  # one of them is always given
+        return symbol
 
     @property
     def internal(self) -> bool:
@@ -175,7 +177,7 @@ def _squash(text: str) -> str:
 
 
 def _text(node: Node | None) -> str:
-    return node.text.decode(errors="replace") if node else ""
+    return node.text.decode(errors="replace") if node and node.text else ""
 
 
 def _function_name(node: Node, language: str) -> str:
@@ -265,7 +267,7 @@ def symbols(source: bytes, language: str) -> list[Symbol]:
                 body = child.child_by_field_name("body")
                 end = body.start_byte if body else child.end_byte
                 start = child.start_byte
-                if child.parent.type == "template_declaration":
+                if child.parent and child.parent.type == "template_declaration":
                     start = child.parent.start_byte
                 text = source[first.start_byte : last.end_byte].decode(errors="replace")
                 short = parent.rsplit(separator, 1)[-1]
@@ -393,7 +395,7 @@ def changed_symbols(
     for o in removed:
         target = classes if o.kind == "class" else functions
         target.append(SymbolChange("removed", path, language, o, None))
-    kept = []
+    kept: list[SymbolChange] = []
     for item in classes:
         name = item.symbol.name
         # A change inside a private helper class counts as one to the class around it.

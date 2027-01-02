@@ -31,7 +31,9 @@ def answer(*conditions, bugs=(), parts=(("p1", "p2"),)):
 def same_meaning(prompt, *_):
     """A judge for which texts mean the same if they start with the same word."""
     items = [json.loads(l) for l in prompt.split("Conditions:\n")[-1].splitlines() if l.startswith("{")]
-    groups, known, other = {}, [], {}
+    groups: dict[str, list] = {}
+    other: dict[str, list] = {}
+    known = []
     for item in items:
         if item["id"][0] == "c":
             groups.setdefault(item["text"].split()[0], []).append(item["id"])

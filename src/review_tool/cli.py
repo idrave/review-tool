@@ -20,10 +20,10 @@ def prepare_pr(pr: github.PullRequest, repo: str | None, model: str | None, agai
     if current and not again:
         note(f"{pr.repo}#{pr.number} is already prepared")
         return current[0]
-    repo = Repo(repo or ".")
+    clone = Repo(repo or ".")
     note(f"Fetching {pr.repo}#{pr.number}")
-    github.fetch(pr, repo)
-    return reviews.create(repo, pr.base_commit, pr.head_commit,
+    github.fetch(pr, clone)
+    return reviews.create(clone, pr.base_commit, pr.head_commit,
                           lambda prompt, tree: ask(prompt, tree, model), pr=pr, progress=note)
 
 
@@ -171,11 +171,11 @@ def main(argv: list[str] | None = None) -> int:
             print(f"Opened {review['title']}")
             return 0
         if args.command == "delete":
-            review = next((r for r in reviews.saved() if r["id"] == args.review), None)
-            if not review:
+            unwanted = next((r for r in reviews.saved() if r["id"] == args.review), None)
+            if not unwanted:
                 raise ValueError(f"There is no saved review {args.review}")
-            reviews.delete(review)
-            print(f"Deleted {review['title']}")
+            reviews.delete(unwanted)
+            print(f"Deleted {unwanted['title']}")
             return 0
         repo = Repo(args.repo)
         if args.command == "ask":

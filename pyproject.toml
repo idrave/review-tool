@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "Analyse a code change for review: conditions, invariants and the tests that cover them"
 readme = "README.md"
 license = { file = "LICENSE" }
-requires-python = ">=3.11"
+requires-python = ">=3.14"
 dependencies = [
   "tree-sitter>=0.25",
   "tree-sitter-python>=0.25",
@@ -17,7 +17,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest", "pytest-xdist", "ruff>=0.17,<0.18"]
+dev = ["mypy>=2.5,<3", "pytest", "pytest-xdist", "ruff>=0.17,<0.18"]
 
 [project.scripts]
 review-tool = "review_tool.cli:main"
@@ -28,6 +28,17 @@ packages = ["src/review_tool"]
 [tool.pytest.ini_options]
 pythonpath = ["src"]
 testpaths = ["tests"]
+
+[tool.mypy]
+files = ["src", "tests"]
+check_untyped_defs = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+
+[[tool.mypy.overrides]]
+module = ["test_analysis", "test_reviews"]
+# The tests note what a stand-in was asked with `seen.append(x) or answer`.
+disable_error_code = ["func-returns-value"]
 
 [tool.ruff.lint]
 # Likely mistakes only, not style.

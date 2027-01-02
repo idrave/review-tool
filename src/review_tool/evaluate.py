@@ -205,7 +205,7 @@ def judge(case: dict, answers: list[dict], cache: Path, model: str = JUDGE, ask:
     known = {b["id"] for b in case["bugs"]}
     by_known = {k["id"]: [i for i in k["known"] if i in known] for k in verdict["known_bugs"]}
     same, other = names(verdict["conditions"], "c", len(conditions)), names(verdict["other_bugs"], "r", len(bugs))
-    result = [{"conditions": {}, "bugs": {}} for _ in answers]
+    result: list[dict[str, dict]] = [{"conditions": {}, "bugs": {}} for _ in answers]
     for i, (a, c, n, _) in enumerate(conditions):
         result[a]["conditions"][c, n] = same[f"c{i}"]
     for i, (a, c, n, _) in enumerate(bugs):
@@ -224,7 +224,9 @@ def _made(answer: dict) -> str:
 def graph(answer: dict, names: dict) -> dict:
     """What an answer says, as sets that can be compared with those of another answer."""
     place = {p["id"]: (p["path"], *(tuple(p[side] or ()) for side in ("old", "new"))) for p in answer["parts"]}
-    together, sorts, conditions, texts, bugs = set(), set(), {}, {}, set()
+    together, sorts, bugs = set(), set(), set()
+    conditions: dict[str, dict[str, set]] = {}
+    texts: dict[str, str] = {}
     for c, change in enumerate(answer["changes"]):
         parts = sorted({place[p["id"]] for p in change["parts"]})
         together |= set(combinations(parts, 2))

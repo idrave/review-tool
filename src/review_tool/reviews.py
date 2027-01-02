@@ -73,12 +73,12 @@ def create(repo: Repo, base: str, head: str, ask: Callable[[str, Path], dict], *
     tree = folder / "tree"
     try:
         repo.run("worktree", "add", "--detach", "--quiet", str(tree), analysis.head)
-        review = analysis.run(lambda prompt: ask(prompt, tree), progress)
+        analysed = analysis.run(lambda prompt: ask(prompt, tree), progress)
         title = pr.title if pr else repo.run("log", "-1", "--format=%s", analysis.head).decode().strip()
         name = home.name.removesuffix(".git")
         write = lambda name, value: (folder / name).write_text(
             json.dumps(value, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-        write("review.json", review)
+        write("review.json", analysed)
         # The settings are for this review's window only. The notes have a list of their own,
         # so VS Code's comments panel need not open for them.
         write(WORKSPACE, {
@@ -97,7 +97,9 @@ def create(repo: Repo, base: str, head: str, ask: Callable[[str, Path], dict], *
     except BaseException:  # also when it is interrupted
         _remove(repo, folder)
         raise
-    return _load(folder)
+    review = _load(folder)
+    assert review is not None  # it was just written
+    return review
 
 
 def _remove(repo: Repo, folder: Path) -> None:
